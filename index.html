@@ -480,7 +480,15 @@ const berry = (() => {
   }
   // Giữ các hạt của thân quả và hạt vàng để nhìn thấy cùng một bề mặt từ bên trong.
   const flesh = P.slice();
-  for (const p of flesh) p.flesh = true;
+  // Giữ sắc độ và kích thước riêng cho mỗi hạt khi mặt trong bắt sáng.
+  for (const p of flesh) {
+    p.flesh = true;
+    const glint = p.ph / (2 * Math.PI);
+    p.innerColor = p.sd
+      ? ci(36 + glint * 14, 66 + glint * 27)
+      : ci(348 + glint * 10, 42 + 40 * glint);
+    p.innerSize = p.sd ? 1.9 + glint : .95 + 2.1 * glint ** 3;
+  }
   // 5) đài hoa xanh nhiều tầng: tầng dưới dài và ôm sát vai, tầng trên ngắn dần và vươn cao
   const TIERS = [
     { n: 7, L: 1.05, w: .20, lift: .05, arch: .05, ph: .10, n_p: 400, hue: 122, lo: 28, hi: 60 },   // tầng dưới: lá dài ôm sát vai quả
@@ -612,10 +620,12 @@ const berry = (() => {
     const entry = Math.max(0, Math.min(1, (1.45 - Dc) / 1.3));
     const inside = entry * entry * (3 - 2 * entry);
     const points = inside === 1 ? flesh : P;
+    const interiorPixel = Math.max(.85, Math.min(1.6, Math.min(W, H) / 650));
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cvs.width, cvs.height);
     c.translate(cvs.width / 2, cvs.height / 2); c.scale(DPR, DPR);
     if (inside > 0) {
-      c.globalAlpha = inside;
+      // Giữ lớp chữ HAPPY BIRTHDAY trên canvas nền nhìn xuyên qua mặt trong.
+      c.globalAlpha = .16 * inside;
       c.fillStyle = "#100205";
       c.fillRect(-W / 2, -H / 2, W, H);
       c.globalAlpha = 1;
@@ -640,12 +650,16 @@ const berry = (() => {
       const m = F / dep, s = Math.min(m / sc, 2.4), X = x1 * m, Y = y2 * m;
       const near = Math.max(0, Math.min(1, (1.2 - z2) / 2.4));
       if (Math.abs(X) > W / 2 + 16 || Math.abs(Y) > H / 2 + 16) continue;
-      const innerLight = p.sd ? .94 : .52;
+      const innerLight = p.sd ? 1 : .72 + .28 * (p.ph / (2 * Math.PI));
       const wall = 1 - inside + (p.flesh ? inside * innerLight : 0);
       const tw = p.sd ? .75 + .25 * Math.sin(t * 3 + p.ph) : 1;
-      if (p.ci !== cur) { cur = p.ci; c.fillStyle = pal[cur]; }
-      c.globalAlpha = Math.min(1, p.a * (.8 + .4 * pulse) * (.3 + .8 * near + inside * .32) * tw * wall);
-      const r = p.r * s * (1 + .25 * pulse) * (.85 + .3 * near) * (step > 1 ? 1 + .4 * (step - 1) : 1) * pk;
+      const color = p.flesh && inside > p.ph / (2 * Math.PI) ? p.innerColor : p.ci;
+      if (color !== cur) { cur = color; c.fillStyle = pal[color]; }
+      c.globalAlpha = Math.min(1, p.a * (.8 + .4 * pulse) * ((.3 + .8 * near) * (1 - inside) + 1.25 * inside) * tw * wall);
+      const projectedSize = p.r * s * pk;
+      const innerSize = p.flesh ? p.r * p.innerSize * interiorPixel * Math.min(1.7, 1 / Math.max(.5, dep)) : projectedSize;
+      const size = projectedSize + inside * (innerSize - projectedSize);
+      const r = size * (1 + .25 * pulse) * (.85 + .3 * near) * (step > 1 ? 1 + .4 * (step - 1) : 1);
       c.fillRect(X - r / 2, Y - r / 2, r, r);
     }
     if (ue > .02) {                                       // vũ trụ chấm đỏ - vàng quanh người đứng ở tâm
