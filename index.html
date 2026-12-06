@@ -45,7 +45,6 @@
   #viewer #vclose { position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); }
   #rotate { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 8; padding: 8px 16px; border-radius: 20px; background: rgba(216, 24, 47, .35); border: 1px solid #ff4d63; color: #ffd0d6; font-size: 14px; opacity: 0; transition: opacity .6s; pointer-events: none; white-space: nowrap; }
   #rotate.on { opacity: 1; }
-  #zoombar button.act { background: rgba(255, 200, 60, .45); border-color: #ffd36b; }
   /* điện thoại xoay ngang: màn hình thấp nên thu gọn tiêu đề, bánh sinh nhật to hơn */
   @media (orientation: landscape) and (max-height: 520px) {
     body { gap: 6px; }
@@ -77,7 +76,7 @@
   <canvas id="berry" class="hide"></canvas>
 </div>
 
-<div id="zoombar" class="hide"><button id="gybtn" class="hide" aria-label="Nghiêng điện thoại để nhìn quanh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></button><button id="fsbtn" aria-label="Toàn màn hình, xoay ngang"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zin" aria-label="Phóng to">+</button><button id="zout" aria-label="Thu nhỏ">−</button></div>
+<div id="zoombar" class="hide"><button id="fsbtn" aria-label="Toàn màn hình, xoay ngang"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zin" aria-label="Phóng to">+</button><button id="zout" aria-label="Thu nhỏ">−</button></div>
 <p id="rotate">📱 Xoay ngang điện thoại để xem rõ hơn</p>
 <p id="zhint">🔍 Phóng to để bước vào tâm quả dâu · kéo để nhìn quanh · bấm vào ảnh để xem</p>
 <div id="viewer" class="hide">
@@ -501,14 +500,14 @@ const berry = (() => {
     const t = Math.random(), th = rnd(0, 6.28), rr = .06 * (1 - .3 * t);
     add(rr * Math.cos(th) + .04 * t * t, TOPY - .05 - t * .2, rr * Math.sin(th), rnd(1, 1.8), 100, rnd(40, 62), 1, 1.0);
   }
-  // ảnh kỷ niệm xếp theo 3 dải xoắn ốc (ribbon) quanh TÂM quả dâu: đứng ở tâm nhìn ra thấy các dải ảnh cuộn quanh mình, dải mở rộng dần ra xa
-  const ARMS = 3;
-  const armPos = (k, s) => ({ az: k * 2.0944 + s * 7.85, el: .62 * Math.sin(s * 9.4 + k * 2.09), R: .45 + .5 * s, Rin: 2.0 + 3.6 * s, c: .42 - .08 * s });   // R: bán kính khi nhìn từ ngoài; Rin: khi đứng ở tâm
-  const cnt = [0, 0, 0], seen = [0, 0, 0];
-  MEMORIES.forEach((_, i) => cnt[i % ARMS]++);
+  // ảnh kỷ niệm xếp thành nhiều tầng cầu quanh TÂM quả dâu (3 tầng, so le nhau): đứng ở tâm nhìn ra sẽ thấy ảnh bao quanh 360°
+  const SHELLS = [{ R: .5, c: .42, Rin: 2.2 }, { R: .72, c: .38, Rin: 3.4 }, { R: .95, c: .34, Rin: 5.0 }];   // R: bán kính khi nhìn từ ngoài; Rin: khi đứng ở tâm (ảnh bay ra xa); c: cỡ ảnh theo góc nhìn
+  const cnt = SHELLS.map(() => 0), seen = SHELLS.map(() => 0);
+  MEMORIES.forEach((_, i) => cnt[i % 3]++);
   const PH = MEMORIES.map((m, i) => {
-    const k = i % ARMS, j = seen[k]++, s = (j + .5) / cnt[k], a = armPos(k, s), ch = Math.cos(a.el);
-    const ph = { x: a.R * ch * Math.cos(a.az), y: a.R * Math.sin(a.el), z: a.R * ch * Math.sin(a.az), R: a.R, w: a.R * a.c, ratio: a.Rin / a.R, k, stag: (i % 7) * .07, img: new Image(), ok: false };
+    const k = i % 3, j = seen[k]++, n = cnt[k], R = SHELLS[k].R;
+    const az = (j + .5 * k) / n * 6.2832 + k * .9, el = -.75 + 1.5 * ((j * .618 + k * .31) % 1), ch = Math.cos(el);
+    const ph = { x: R * ch * Math.cos(az), y: R * Math.sin(el), z: R * ch * Math.sin(az), R, w: R * SHELLS[k].c, ratio: SHELLS[k].Rin / R, k, stag: (i % 7) * .07, img: new Image(), ok: false };
     ph.img.onload = () => { ph.ok = true; }; ph.img.src = m.src;
     for (let q = 0; q < 26; q++) add(ph.x + gauss() * .05, ph.y + CY + gauss() * .05, ph.z + gauss() * .05, rnd(1.6, 2.6), rnd(345, 355), 86, 1, 1.0, 1);   // ở xa: chỉ là cụm hạt lấp lánh
     return ph;
@@ -536,8 +535,6 @@ const berry = (() => {
   let sens = .012, sgnYaw = -1, sgnPitch = 1;               // độ nhạy kéo và chiều quay (đổi chiều khi đã ở trong tâm)
   const orbit = [0, 0, 0], OMEGA = [.07, -.05, .035];          // 3 tầng ảnh quay quanh người đứng ở tâm, tầng xen kẽ ngược chiều nhau
   let hx = 1e9, hy = 1e9, shoot = [], nextShoot = 0, hovered = false;
-  const gyro = { on: false, has: false, gy: 0, gp: 0, yo: 0, po: 0 };       // gy,gp: hướng nhìn của điện thoại; yo,po: độ lệch do ngón tay kéo thêm
-  const wrapPi = d => ((d + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI;
   let zoom = 1, zt = 1, multi = false, moved = 0, tdown = 0, pinch0 = 1, zt0 = 1;
   const ptrs = new Map(), api = { onZoom: null };
   const setZoom = v => { zt = Math.max(1, Math.min(4.5, v)); if (zt > 1.15 && api.onZoom) api.onZoom(); };
@@ -564,7 +561,6 @@ const berry = (() => {
     const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
     yaw += dx * sens * sgnYaw; vyaw = dx * sens * 60 * sgnYaw;                   // cảnh đi theo ngón tay
     pitch = Math.max(-1.3, Math.min(1.3, pitch + dy * sens * sgnPitch));
-    if (gyro.on) { gyro.yo += dx * sens * sgnYaw; gyro.po += dy * sens * sgnPitch; }
   });
   const up = e => {
     ptrs.delete(e.pointerId);
@@ -577,20 +573,6 @@ const berry = (() => {
   cvs.addEventListener("pointerleave", () => { hx = hy = 1e9; });
   cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", up);
   cvs.addEventListener("wheel", e => { e.preventDefault(); setZoom(zt * Math.exp(-e.deltaY * .0015)); }, { passive: false });   // cuộn chuột / vuốt hai ngón trên touchpad
-  function onDev(e) {                                   // hướng điện thoại -> hướng nhìn (cùng cách tính với DeviceOrientationControls của three.js)
-    if (e.alpha == null) return;
-    const d2r = Math.PI / 180, o = ((window.screen && screen.orientation && screen.orientation.angle) || window.orientation || 0) * d2r;
-    const x = e.beta * d2r, y = e.alpha * d2r, z = -e.gamma * d2r;
-    const c1 = Math.cos(x / 2), c2 = Math.cos(y / 2), c3 = Math.cos(z / 2), s1 = Math.sin(x / 2), s2 = Math.sin(y / 2), s3 = Math.sin(z / 2);
-    const mul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
-    let q = [s1 * c2 * c3 + c1 * s2 * s3, c1 * s2 * c3 - s1 * c2 * s3, c1 * c2 * s3 - s1 * s2 * c3, c1 * c2 * c3 + s1 * s2 * s3];
-    q = mul(q, [-Math.SQRT1_2, 0, 0, Math.SQRT1_2]); q = mul(q, [0, 0, Math.sin(-o / 2), Math.cos(-o / 2)]);
-    const tx = 2 * (q[1] * -1), ty = 2 * (-q[0] * -1), tz = 0;                       // t = 2 * (q.xyz x v) với v = (0,0,-1)
-    const fx = q[3] * tx + (q[1] * tz - q[2] * ty), fy = q[3] * ty + (q[2] * tx - q[0] * tz), fz = -1 + q[3] * tz + (q[0] * ty - q[1] * tx);
-    const gy = Math.atan2(-fx, -fz), gp = Math.asin(Math.max(-1, Math.min(1, -fy)));
-    if (!gyro.has) { gyro.yo = wrapPi(yaw - gy); gyro.po = pitch - gp; gyro.has = true; }
-    gyro.gy = gy; gyro.gp = gp;
-  }
   const rr_ = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
   function card(ph, X, Y, w, a) {                       // tấm ảnh viền trắng như ảnh in, ánh đỏ nhẹ xung quanh
     const x = X - w / 2, y = Y - w / 2, r = w * .08, b = w * .06;
@@ -609,14 +591,10 @@ const berry = (() => {
     if (!running) return;
     const t = (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
     zoom += (zt - zoom) * Math.min(1, dt * 8);
-    const useGyro = gyro.on && gyro.has && zoom > 3;                  // chỉ nhìn quanh bằng cảm biến khi đã đứng ở tâm quả dâu
     if (!dragging) {
       const auto = .55 * Math.max(0, Math.min(1, 2.3 - zoom)) + (zoom > 3.2 ? .08 : 0);   // phóng to thì dừng tự xoay; ở trong tâm chỉ trôi rất chậm
       vyaw += (auto - vyaw) * Math.min(1, dt * 1.6); yaw += vyaw * dt;
-      if (!useGyro) pitch += (-.18 - pitch) * Math.min(1, dt * .4);
-    }
-    if (useGyro) {
-      yaw += wrapPi(gyro.gy + gyro.yo - yaw) * Math.min(1, dt * 10); pitch += (Math.max(-1.4, Math.min(1.4, gyro.gp + gyro.po)) - pitch) * Math.min(1, dt * 10); vyaw = 0;
+      pitch += (-.18 - pitch) * Math.min(1, dt * .4);
     }
     const pulse = beat(t), grow = 1 + .09 * pulse;
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), D = 6;
@@ -692,45 +670,6 @@ const berry = (() => {
     const za = Math.max(0, Math.min(1, (zoom - 1.35) / 1.1));
     if (za > .02) {
       const list = [], f = 1 + (grow - 1) * 1.2;
-      const proj = (X, Y, Z) => { const x1 = X * cy + Z * sy, z1 = -X * sy + Z * cy, y2 = Y * cp - z1 * sp, z2 = Y * sp + z1 * cp, dep = Dc + z2, m = F / dep; return [x1 * m, y2 * m, dep]; };
-      if (ue > .05) {                                     // đường sáng chạy dọc từng dải xoắn ốc, ảnh nằm trên đó
-        c.globalCompositeOperation = "lighter";
-        for (let k = 0; k < ARMS; k++) {
-          c.beginPath(); let pen = false;
-          for (let si = 0; si <= 70; si++) {
-            const a = armPos(k, -.05 + 1.12 * si / 70), Rr = (a.R * (1 - ue) + a.Rin * ue) * f, az = a.az + orbit[k], ch = Math.cos(a.el);
-            const pj = proj(Rr * ch * Math.cos(az), Rr * Math.sin(a.el), Rr * ch * Math.sin(az));
-            if (pj[2] < .3) { pen = false; continue; }
-            if (pen) c.lineTo(pj[0], pj[1]); else { c.moveTo(pj[0], pj[1]); pen = true; }
-          }
-          const hue = [42, 352, 22][k];
-          c.globalAlpha = 1; c.strokeStyle = `hsla(${hue},95%,60%,${.2 * ue})`; c.lineWidth = 7; c.stroke();
-          c.strokeStyle = `hsla(${hue},95%,75%,${.65 * ue})`; c.lineWidth = 1.6; c.stroke();
-        }
-        c.globalCompositeOperation = "source-over";
-      }
-      const patch = (it, wWorld, a) => {                  // tấm ảnh uốn cong ôm theo mặt cầu, quay mặt vào người đứng ở tâm
-        const r = it.r, nx = it.P[0] / r, ny = it.P[1] / r, nz = it.P[2] / r, al = wWorld / r;
-        let ex = nz, ez = -nx; const el_ = Math.hypot(ex, ez) || 1; ex /= el_; ez /= el_;
-        const dX = ny * ez, dY = nz * ex - nx * ez, dZ = -ny * ex;
-        const at = (u, v) => { const X = nx + ex * u * al + dX * v * al, Y = ny + dY * v * al, Z = nz + ez * u * al + dZ * v * al, L = Math.hypot(X, Y, Z) / r; return proj(X / L, Y / L, Z / L); };
-        const N = 8, B = .56, ring = [];
-        for (let q = 0; q <= N; q++) ring.push(at(-B + 2 * B * q / N, -B));
-        for (let q = 1; q <= N; q++) ring.push(at(B, -B + 2 * B * q / N));
-        for (let q = N - 1; q >= 0; q--) ring.push(at(-B + 2 * B * q / N, B));
-        for (let q = N - 1; q >= 1; q--) ring.push(at(-B, -B + 2 * B * q / N));
-        if (ring.some(p => p[2] < .15)) return;
-        const ph = it.ph;
-        c.globalAlpha = a; c.shadowColor = "rgba(255,40,70,.9)"; c.shadowBlur = 14; c.fillStyle = ph.ok ? "#fff" : "#e0526b";
-        c.beginPath(); ring.forEach((p, q) => q ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill(); c.shadowBlur = 0;
-        if (!ph.ok) return;
-        const img = ph.img, iw = img.naturalWidth, ih = img.naturalHeight, side = Math.min(iw, ih), sx0 = (iw - side) / 2, sy0 = (ih - side) / 2, sw = side / N;
-        for (let q = 0; q < N; q++) {                     // chia ảnh thành 8 dải dọc, mỗi dải kéo méo theo phối cảnh -> ảnh cong như dán lên mặt cầu
-          const P0 = at(-.5 + q / N, -.5), P1 = at(-.5 + (q + 1) / N, -.5), P3 = at(-.5 + q / N, .5);
-          c.save(); c.transform((P1[0] - P0[0]) / sw, (P1[1] - P0[1]) / sw, (P3[0] - P0[0]) / side, (P3[1] - P0[1]) / side, P0[0], P0[1]);
-          c.drawImage(img, sx0 + q * sw, sy0, sw + 1, side, 0, 0, sw + 1, side); c.restore();
-        }
-      };
       for (let i = 0; i < PH.length; i++) {
         const ph = PH[i], ue_i = Math.max(0, Math.min(1, ue * 1.6 - ph.stag)), ui = ue_i * ue_i * (3 - 2 * ue_i), rho = 1 + ui * (ph.ratio - 1);   // ảnh bay ra xa lần lượt, không đồng loạt
         const oa = orbit[ph.k], ca = Math.cos(oa), sa = Math.sin(oa), ox = ph.x * ca + ph.z * sa, oz = -ph.x * sa + ph.z * ca;       // quay quanh người xem
@@ -738,7 +677,7 @@ const berry = (() => {
         const x1 = qx * cy + qz * sy, z1 = -qx * sy + qz * cy, y2 = qy * cp - z1 * sp, z2 = qy * sp + z1 * cp, dep = Dc + z2;
         if (dep < .12) continue;
         const m = F / dep;
-        list.push({ i, ph, z: z2, X: x1 * m, Y: y2 * m, m, rho, P: [qx, qy, qz], r: Math.hypot(qx, qy, qz) });
+        list.push({ i, ph, z: z2, X: x1 * m, Y: y2 * m, m, rho });
       }
       list.sort((a, b) => b.z - a.z);
       for (const it of list) {
@@ -752,9 +691,7 @@ const berry = (() => {
           gh.addColorStop(0, `hsla(${hue},95%,60%,${.4 * a * ue * (hov ? 1.5 : 1)})`); gh.addColorStop(1, `hsla(${hue},95%,50%,0)`);
           c.globalCompositeOperation = "lighter"; c.globalAlpha = 1; c.fillStyle = gh; c.fillRect(it.X - R, it.Y - R, R * 2, R * 2); c.globalCompositeOperation = "source-over";
         }
-        const sbs = Math.max(0, Math.min(1, (ue - .25) / .35)), sb = sbs * sbs * (3 - 2 * sbs);     // từ ngoài nhìn vào: ảnh phẳng; ở tâm: ảnh cong ôm mặt cầu
-        if (sb < .99) card(it.ph, it.X, it.Y, w, a * (1 - sb));
-        if (sb > .01) patch(it, w / it.m, a * sb);
+        card(it.ph, it.X, it.Y, w, a);
         if (a > .5) hits.push({ x: it.X, y: it.Y, w, i: it.i });
       }
       c.globalAlpha = 1;
@@ -764,14 +701,6 @@ const berry = (() => {
   }
   api.start = () => { cvs.classList.remove("hide"); fit(); running = true; t0 = last = performance.now(); requestAnimationFrame(frame); requestAnimationFrame(() => cvs.classList.add("show")); };
   api.zoomBy = f => setZoom(zt * f);
-  api.zoomTo = v => setZoom(v); api.gyro = gyro;
-  api.toggleGyro = async () => {                        // bật/tắt cảm biến; iPhone cần xin quyền
-    if (gyro.on) { gyro.on = false; gyro.has = false; removeEventListener("deviceorientation", onDev, true); return false; }
-    if (typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission) {
-      try { if ((await DeviceOrientationEvent.requestPermission()) !== "granted") return false; } catch (_) { return false; }
-    }
-    addEventListener("deviceorientation", onDev, true); gyro.on = true; return true;
-  };
   return api;
 })();
 
@@ -797,17 +726,11 @@ berry.onZoom = () => $("zhint").classList.remove("on");
 const coarse = matchMedia("(pointer: coarse)").matches;                   // thiết bị cảm ứng
 function rotateHint(force) {
   if (!force && (!coarse || innerWidth > innerHeight)) return;
-  pill("📱 Xoay ngang điện thoại để xem rõ hơn", 7000);
+  const el = $("rotate"); el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 7000);
 }
-function pill(msg, ms = 4500) { const el = $("rotate"); el.textContent = msg; el.classList.add("on"); clearTimeout(pill.t); pill.t = setTimeout(() => el.classList.remove("on"), ms); }
 const mq = matchMedia("(orientation: landscape)");
 if (mq.addEventListener) mq.addEventListener("change", e => { if (e.matches) $("rotate").classList.remove("on"); });
 if (!coarse) $("fsbtn").classList.add("hide");
-if (coarse && "DeviceOrientationEvent" in window) $("gybtn").classList.remove("hide");
-$("gybtn").onclick = async () => {                                       // nghiêng điện thoại để nhìn quanh (tự bay vào tâm quả dâu)
-  const on = await berry.toggleGyro(); $("gybtn").classList.toggle("act", on);
-  if (on) { berry.zoomTo(4.5); pill("🧭 Nghiêng / xoay điện thoại để nhìn quanh"); } else pill("Đã tắt cảm biến nghiêng");
-};
 $("fsbtn").onclick = async () => {
   const d = document, el = d.documentElement;
   try {
