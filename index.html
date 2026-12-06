@@ -134,15 +134,17 @@
   #cheese-flight, #cheese-splat { position: absolute; transform: translate(-50%, -50%); }
   #cheese-flight { width: 8%; filter: drop-shadow(1px 3px 4px #30170080); }
   #cheese-splat {
-    left: 90%; top: 47.6%; width: 9%; aspect-ratio: 1.12;
+    left: 89.6%; top: 47.9%; width: 7.8%; aspect-ratio: 1.03;
     filter: drop-shadow(1px 3px 2px #6724009e);
     animation: cheese-impact .24s ease-out both;
   }
   #cheese-splat::before {
     content: ""; position: absolute; inset: 0;
     background:
-      radial-gradient(ellipse at 29% 22%, #fff3b8 0%, #ffec9422 25%, transparent 32%),
-      radial-gradient(ellipse at 66% 58%, #ffe08b 1%, #ffbc30 48%, #b96b17 100%);
+      radial-gradient(ellipse at 31% 26%, #fff9d8 1%, #fff2b3aa 9%, transparent 23%),
+      radial-gradient(ellipse at 72% 72%, #9d4c1380, transparent 51%),
+      radial-gradient(ellipse at 43% 43%, #ffd66a 1%, #f6a52a 70%),
+      #b96b17;
     clip-path: polygon(5% 32%, 25% 25%, 39% 8%, 64% 21%, 89% 17%, 97% 35%, 84% 49%, 96% 70%, 72% 69%, 63% 93%, 48% 72%, 32% 67%, 18% 86%, 17% 61%);
     clip-path: shape(from 10% 34%, curve to 25% 26% with 0% 14% / 22% 16%, curve to 46% 12% with 31% 23% / 35% 3%, curve to 65% 23% with 58% 6% / 62% 31%, curve to 94% 30% with 76% 15% / 100% 12%, curve to 84% 48% with 98% 43% / 85% 35%, curve to 93% 70% with 81% 58% / 100% 61%, curve to 69% 67% with 90% 82% / 75% 59%, curve to 64% 90% with 62% 74% / 77% 88%, curve to 51% 74% with 53% 97% / 53% 87%, curve to 31% 68% with 50% 62% / 44% 63%, curve to 20% 85% with 26% 73% / 29% 84%, curve to 17% 61% with 9% 85% / 23% 70%, curve to 10% 34% with 13% 53% / 4% 48%, close);
   }
@@ -186,6 +188,47 @@
   #notebook-nav button:disabled { opacity: .45; cursor: default; }
   #notebook-page:focus-visible, #notebook-nav button:focus-visible { outline: 2px solid #ffcf83; outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { #notebook-page.page-turn > span + span { animation: none; } }
+  #notebook h2, #notebook-page { font-family: "Segoe UI", Arial, sans-serif; }
+  #notebook-page {
+    position: relative; isolation: isolate; border: 8px solid #a83554;
+    box-shadow: 0 5px #763047, 0 12px 25px #0009, 0 0 28px #ed658d4d;
+  }
+  #notebook-page > span {
+    color: #653042;
+    background: repeating-linear-gradient(transparent 0 24px, #d45b7428 25px 26px),
+      linear-gradient(90deg, #fff5ea, #ffe0df 96%, #dc9b9d);
+  }
+  #notebook-page > span + span {
+    background: repeating-linear-gradient(transparent 0 24px, #d45b7428 25px 26px),
+      linear-gradient(90deg, #e0a5aa, #fff0e7 10%, #fff6e9);
+  }
+  #notebook-page > span + span::after {
+    content: "🍓"; position: absolute; right: 9%; bottom: 10%;
+    font-size: clamp(24px, 5vw, 56px); transform: rotate(15deg);
+    text-shadow: -1.15em -.28em #f5a2ac70; opacity: .85;
+  }
+  #notebook-page::after {
+    content: ""; pointer-events: none; position: absolute; z-index: 2;
+    left: 50%; top: 12%; bottom: 12%; width: 8%;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse 46% 38% at 50% 50%, transparent 52%, #5a3740 56%, #f9c986 67%, #fff1cc 75%, transparent 80%) center top / 100% 22% repeat-y;
+  }
+  #notebook-page > span + span { position: relative; backface-visibility: hidden; }
+  #notebook-page.page-turn > span + span { animation: notebook-paper .5s ease-out; }
+  #notebook.opening #notebook-page { animation: notebook-open .58s cubic-bezier(.2,.75,.25,1); }
+  #notebook.closing #notebook-page { animation: notebook-open .48s ease-in reverse both; }
+  @keyframes notebook-paper {
+    from { transform: perspective(650px) rotateY(-84deg); filter: brightness(.78); }
+    to { transform: perspective(650px) rotateY(0); filter: brightness(1); }
+  }
+  @keyframes notebook-open {
+    from { transform: perspective(850px) rotateX(-26deg) scaleX(.53) scaleY(.93); opacity: .35; }
+    to { transform: perspective(850px) rotateX(0) scale(1); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #notebook.opening #notebook-page, #notebook.closing #notebook-page,
+    #notebook-page.page-turn > span + span { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -203,12 +246,12 @@
       <button type="button" class="cheese-piece" style="--x:35%;--y:84%;--tilt:-27deg" aria-label="Nhặt miếng phô mai bên trái"><img src="birthday-cheese.png" alt="" draggable="false"></button>
       <button type="button" class="cheese-piece" style="--x:44%;--y:94%;--tilt:14deg" aria-label="Nhặt miếng phô mai ở giữa"><img src="birthday-cheese.png" alt="" draggable="false"></button>
       <button type="button" class="cheese-piece" style="--x:63%;--y:89%;--tilt:36deg" aria-label="Nhặt miếng phô mai bên phải"><img src="birthday-cheese.png" alt="" draggable="false"></button>
-      <button type="button" class="cheese-target hide" style="--x:15.6%;--y:48.4%" aria-label="Chọn bạn áo trắng"></button>
-      <button type="button" class="cheese-target hide" style="--x:27.9%;--y:25.2%" aria-label="Chọn bạn áo hồng"></button>
-      <button type="button" class="cheese-target hide" style="--x:43.9%;--y:18.1%" aria-label="Chọn bạn nữ đeo kính"></button>
-      <button type="button" class="cheese-target hide" style="--x:60.5%;--y:18.6%" aria-label="Chọn bạn áo vàng"></button>
-      <button type="button" class="cheese-target hide" style="--x:76.5%;--y:27.7%" aria-label="Chọn bạn áo đen"></button>
-      <button type="button" class="cheese-target hide" style="--x:90%;--y:47.6%" aria-label="Chọn bạn ngoài cùng bên phải"></button>
+      <button type="button" class="cheese-target hide" style="--x:14.6%;--y:46.2%" aria-label="Chọn bạn áo trắng"></button>
+      <button type="button" class="cheese-target hide" style="--x:28.2%;--y:25.5%" aria-label="Chọn bạn áo hồng"></button>
+      <button type="button" class="cheese-target hide" style="--x:44.6%;--y:18.1%" aria-label="Chọn bạn nữ đeo kính"></button>
+      <button type="button" class="cheese-target hide" style="--x:60.1%;--y:18.8%" aria-label="Chọn bạn áo vàng"></button>
+      <button type="button" class="cheese-target hide" style="--x:75.9%;--y:26.8%" aria-label="Chọn bạn áo đen"></button>
+      <button type="button" class="cheese-target hide" style="--x:89.6%;--y:47.9%" aria-label="Chọn bạn ngoài cùng bên phải"></button>
       <span id="cheese-flight" class="hide" aria-hidden="true"><img src="birthday-cheese.png" alt=""></span>
       <span id="cheese-splat" class="hide" aria-hidden="true"></span>
       <p id="cheese-note" role="status"></p>
@@ -230,7 +273,7 @@
 <section id="notebook" class="hide" aria-labelledby="notebook-title">
   <h2 id="notebook-title">Sổ tay</h2>
   <button type="button" id="notebook-page" aria-label="Lật sang trang tiếp theo">
-    <span><strong id="notebook-name"></strong><span id="notebook-wish"></span></span>
+    <span><strong id="notebook-name" lang="vi"></strong><span id="notebook-wish"></span></span>
     <span aria-hidden="true"></span>
   </button>
   <div id="notebook-nav">
@@ -973,7 +1016,12 @@ cheeseGame.addEventListener("click", event => {
   const start = cheesePiece.getBoundingClientRect();
   const x = start.left + start.width / 2 - bounds.left;
   const y = start.top + start.height / 2 - bounds.top;
-  const dx = bounds.width * .90 - x, dy = bounds.height * .476 - y;
+  const face = cheeseTargets[cheeseTargets.length - 1].getBoundingClientRect();
+  const impactX = face.left + face.width / 2 - bounds.left;
+  const impactY = face.top + face.height / 2 - bounds.top;
+  const dx = impactX - x, dy = impactY - y;
+  splat.style.left = (impactX / bounds.width * 100) + "%";
+  splat.style.top = (impactY / bounds.height * 100) + "%";
   resetCheese();
   flight.style.left = x + "px";
   flight.style.top = y + "px";
@@ -1007,7 +1055,7 @@ function renderNotebook() {
   $("notebook-wish").textContent = wish;
   $("notebook-count").textContent = (notebookIndex + 1) + " / " + notebookEntries.length;
   $("notebook-prev").disabled = notebookIndex === 0;
-  $("notebook-next").textContent = last ? "Đến quả dâu" : "Trang sau";
+  $("notebook-next").textContent = "Trang sau";
   $("notebook-page").setAttribute("aria-label", name + (last ? ". Đến quả dâu" : ". Lật sang trang tiếp theo"));
   const page = $("notebook-page");
   page.classList.remove("page-turn");
@@ -1017,20 +1065,29 @@ function renderNotebook() {
 function showNotebook() {
   $("stage").classList.add("hide");
   document.body.classList.add("notebook-on");
-  $("notebook").classList.remove("hide");
+  $("notebook").classList.remove("hide", "closing");
+  $("notebook").classList.add("opening");
   renderNotebook();
   $("notebook-page").focus();
 }
 function hideNotebook() {
   document.body.classList.remove("notebook-on");
   $("notebook").classList.add("hide");
+  $("notebook").classList.remove("opening", "closing");
 }
 function nextNotebookPage() {
+  const notebook = $("notebook");
+  if (notebook.classList.contains("closing")) return;
   if (notebookIndex < notebookEntries.length - 1) {
     notebookIndex++;
     renderNotebook();
     return;
   }
+  notebook.classList.remove("opening");
+  notebook.classList.add("closing");
+  afterSceneDelay(enterBerry, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 480);
+}
+function enterBerry() {
   hideNotebook();
   $("cake").classList.add("hide");
   $("stage").classList.remove("hide");
@@ -1045,7 +1102,7 @@ function nextNotebookPage() {
 }
 $("notebook-page").onclick = $("notebook-next").onclick = nextNotebookPage;
 $("notebook-prev").onclick = () => {
-  if (notebookIndex > 0) { notebookIndex--; renderNotebook(); }
+  if (notebookIndex > 0 && !$("notebook").classList.contains("closing")) { notebookIndex--; renderNotebook(); }
 };
 $("back").onclick = () => {
   if (!$("viewer").classList.contains("hide")) { closeMemory(); return; }
