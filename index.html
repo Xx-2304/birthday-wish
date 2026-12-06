@@ -125,27 +125,15 @@ function typeText(text, el, speed = 45) {
 /* ---- Nền: các dải chữ HAPPY BIRTHDAY chảy dọc từ trên xuống (nền đen, chữ đỏ) ---- */
 (() => {
   const cv = $("rain"), c = cv.getContext("2d"), TEXT = "HAPPY BIRTHDAY ", N = TEXT.length;
-  let W, H, DPR, fs, cw, rh, cols, rows, gs, streams = [], glyph = {}, headGlyph = {}, last = 0;
+  let W, H, DPR, fs, cw, rh, cols, rows, streams = [], last = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
-  function atlas() {                                    // vẽ sẵn từng chữ cái một lần, về sau chỉ việc dán
-    glyph = {}; headGlyph = {};
-    const px = Math.ceil(fs * DPR * 1.3); gs = px / DPR;
-    for (const ch of new Set(TEXT)) {
-      if (ch === " ") continue;
-      for (const [store, col] of [[glyph, "#d8182f"], [headGlyph, "#ffb3bb"]]) {
-        const g = document.createElement("canvas"); g.width = g.height = px; const x = g.getContext("2d");
-        x.font = `700 ${fs * DPR}px Consolas, "Courier New", monospace`; x.textAlign = "center"; x.textBaseline = "middle";
-        x.fillStyle = col; x.fillText(ch, px / 2, px / 2); store[ch] = g;
-      }
-    }
-  }
   function build() {
-    DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
-    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    DPR = Math.min(devicePixelRatio || 1, 3); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);          // 1 điểm ảnh canvas = 1 điểm ảnh màn hình thật
     fs = Math.max(16, Math.min(26, W / 42)); cw = fs * .95; rh = fs * 1.12;
-    cols = Math.ceil(W / cw) + 1; rows = Math.ceil(H / rh) + 1; atlas();
+    cols = Math.ceil(W / cw) + 1; rows = Math.ceil(H / rh) + 1;
     streams = [];
-    for (let i = 0; i < cols; i++) {                    // mỗi cột có 3 dải chạy lệch nhau -> phủ kín, nối đuôi nhau
+    for (let i = 0; i < cols; i++) {                    // mỗi cột có 4 dải chạy lệch nhau -> phủ kín, nối đuôi nhau
       const hs = [];
       for (let k = 0; k < 4; k++) hs.push({ len: rnd(12, 30) | 0, speed: rnd(5, 13), pos: rnd(-8, rows + 25) });
       streams.push({ off: (Math.random() * N) | 0, hs });
@@ -153,16 +141,21 @@ function typeText(text, el, speed = 45) {
   }
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+    c.font = `700 ${Math.round(fs * DPR)}px Consolas, "Courier New", monospace`;   // vẽ chữ trực tiếp, không co giãn ảnh -> nét
+    c.textAlign = "center"; c.textBaseline = "middle";
+    let cur = "";
     for (let i = 0; i < cols; i++) {
-      const st = streams[i], x = i * cw + cw / 2 - gs / 2;
+      const st = streams[i], X = Math.round((i * cw + cw / 2) * DPR);
       for (const h of st.hs) { h.pos += h.speed * dt; if (h.pos - h.len > rows) { h.pos = -rnd(0, 10); h.len = rnd(12, 30) | 0; h.speed = rnd(5, 13); } }
       for (let r = 0; r < rows; r++) {
+        const ch = TEXT[(r + st.off) % N]; if (ch === " ") continue;     // chữ đọc từ trên xuống: H-A-P-P-Y B-I-R-T-H-D-A-Y
         let a = 0, head = false;
         for (const h of st.hs) { const d = h.pos - r; if (d >= 0 && d < h.len) { const v = Math.pow(1 - d / h.len, 1.7); if (v > a) { a = v; head = d < 1; } } }
-        const ch = TEXT[(r + st.off) % N]; if (ch === " ") continue;   // chữ đọc từ trên xuống: H-A-P-P-Y B-I-R-T-H-D-A-Y
-        c.globalAlpha = head ? .95 : Math.max(.14, a * .75);   // ô nào cũng có chữ mờ làm nền, dải sáng chảy qua phía trên -> không còn khoảng đen
-        c.drawImage((head ? headGlyph : glyph)[ch], x, r * rh + rh / 2 - gs / 2, gs, gs);
+        const col = head ? "#ffb3bb" : "#d8182f";
+        if (col !== cur) { c.fillStyle = col; cur = col; }
+        c.globalAlpha = head ? .95 : Math.max(.14, a * .75);              // ô nào cũng có chữ mờ làm nền
+        c.fillText(ch, X, Math.round((r * rh + rh / 2) * DPR));
       }
     }
     c.globalAlpha = 1;
