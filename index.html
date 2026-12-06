@@ -133,9 +133,9 @@ function typeText(text, el, speed = 45) {
     fs = Math.max(16, Math.min(26, W / 42)); cw = fs * .95; rh = fs * 1.12;
     cols = Math.ceil(W / cw) + 1; rows = Math.ceil(H / rh) + 1;
     streams = [];
-    for (let i = 0; i < cols; i++) {                    // mỗi cột có 4 dải chạy lệch nhau -> phủ kín, nối đuôi nhau
+    for (let i = 0; i < cols; i++) {                    // mỗi cột có 3 dải chạy lệch nhau, nối đuôi nhau
       const hs = [];
-      for (let k = 0; k < 4; k++) hs.push({ len: rnd(12, 30) | 0, speed: rnd(5, 13), pos: rnd(-8, rows + 25) });
+      for (let k = 0; k < 3; k++) hs.push({ len: rnd(10, 26) | 0, speed: rnd(5, 13), pos: rnd(-8, rows + 20) });
       streams.push({ off: (Math.random() * N) | 0, hs });
     }
   }
@@ -147,14 +147,15 @@ function typeText(text, el, speed = 45) {
     let cur = "";
     for (let i = 0; i < cols; i++) {
       const st = streams[i], X = Math.round((i * cw + cw / 2) * DPR);
-      for (const h of st.hs) { h.pos += h.speed * dt; if (h.pos - h.len > rows) { h.pos = -rnd(0, 10); h.len = rnd(12, 30) | 0; h.speed = rnd(5, 13); } }
+      for (const h of st.hs) { h.pos += h.speed * dt; if (h.pos - h.len > rows) { h.pos = -rnd(0, 14); h.len = rnd(10, 26) | 0; h.speed = rnd(5, 13); } }
       for (let r = 0; r < rows; r++) {
-        const ch = TEXT[(r + st.off) % N]; if (ch === " ") continue;     // chữ đọc từ trên xuống: H-A-P-P-Y B-I-R-T-H-D-A-Y
         let a = 0, head = false;
         for (const h of st.hs) { const d = h.pos - r; if (d >= 0 && d < h.len) { const v = Math.pow(1 - d / h.len, 1.7); if (v > a) { a = v; head = d < 1; } } }
+        if (a < .05) continue;                                            // chỉ vẽ chữ nơi có dải đi qua -> nhìn rõ chữ chạy
+        const ch = TEXT[(r + st.off) % N]; if (ch === " ") continue;     // chữ đọc từ trên xuống: H-A-P-P-Y B-I-R-T-H-D-A-Y
         const col = head ? "#ffb3bb" : "#d8182f";
         if (col !== cur) { c.fillStyle = col; cur = col; }
-        c.globalAlpha = head ? .95 : Math.max(.14, a * .75);              // ô nào cũng có chữ mờ làm nền
+        c.globalAlpha = head ? .95 : a * .7;
         c.fillText(ch, X, Math.round((r * rh + rh / 2) * DPR));
       }
     }
