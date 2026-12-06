@@ -489,13 +489,13 @@ const berry = (() => {
     add(rr * Math.cos(th) + .04 * t * t, TOPY - .05 - t * .2, rr * Math.sin(th), rnd(1, 1.8), 100, rnd(40, 62), 1, 1.0);
   }
   // ảnh kỷ niệm xếp thành nhiều tầng cầu quanh TÂM quả dâu (3 tầng, so le nhau): đứng ở tâm nhìn ra sẽ thấy ảnh bao quanh 360°
-  const SHELLS = [{ R: .5, c: .34 }, { R: .72, c: .30 }, { R: .95, c: .26 }];          // bán kính tầng, cỡ ảnh theo góc nhìn
+  const SHELLS = [{ R: .5, c: .42, Rin: 2.2 }, { R: .72, c: .38, Rin: 3.4 }, { R: .95, c: .34, Rin: 5.0 }];   // R: bán kính khi nhìn từ ngoài; Rin: khi đứng ở tâm (ảnh bay ra xa); c: cỡ ảnh theo góc nhìn
   const cnt = SHELLS.map(() => 0), seen = SHELLS.map(() => 0);
   MEMORIES.forEach((_, i) => cnt[i % 3]++);
   const PH = MEMORIES.map((m, i) => {
     const k = i % 3, j = seen[k]++, n = cnt[k], R = SHELLS[k].R;
     const az = (j + .5 * k) / n * 6.2832 + k * .9, el = -.75 + 1.5 * ((j * .618 + k * .31) % 1), ch = Math.cos(el);
-    const ph = { x: R * ch * Math.cos(az), y: R * Math.sin(el), z: R * ch * Math.sin(az), R, w: R * SHELLS[k].c, img: new Image(), ok: false };
+    const ph = { x: R * ch * Math.cos(az), y: R * Math.sin(el), z: R * ch * Math.sin(az), R, w: R * SHELLS[k].c, ratio: SHELLS[k].Rin / R, img: new Image(), ok: false };
     ph.img.onload = () => { ph.ok = true; }; ph.img.src = m.src;
     for (let q = 0; q < 26; q++) add(ph.x + gauss() * .05, ph.y + CY + gauss() * .05, ph.z + gauss() * .05, rnd(1.6, 2.6), rnd(345, 355), 86, 1, 1.0, 1);   // ở xa: chỉ là cụm hạt lấp lánh
     return ph;
@@ -504,17 +504,17 @@ const berry = (() => {
   const STARS = [];
   const starCol = () => { const q = Math.random(); return q < .5 ? [rnd(346, 358), rnd(55, 78)] : q < .86 ? [rnd(38, 52), rnd(62, 86)] : [rnd(18, 30), rnd(60, 80)]; };   // đỏ / vàng / cam
   const sadd = (x, y, z, r, a, gal) => { const [h, l] = starCol(); STARS.push({ x, y, z, r, ci: ci(h, l), a, gal, ph: Math.random() * 6.28 }); };
-  for (let i = 0; i < 3200; i++) {                       // sao rải khắp bầu trời
-    const th = rnd(0, 6.2832), cz = rnd(-1, 1), rr = rnd(1.5, 7), sz = Math.sqrt(1 - cz * cz);
+  for (let i = 0; i < 3800; i++) {                       // sao rải khắp bầu trời
+    const th = rnd(0, 6.2832), cz = rnd(-1, 1), rr = 3 + Math.pow(Math.random(), 1.6) * 42, sz = Math.sqrt(1 - cz * cz);
     sadd(rr * sz * Math.cos(th), rr * cz, rr * sz * Math.sin(th), rnd(.8, 2.6), rnd(.4, 1), 0);
   }
-  for (let i = 0; i < 3400; i++) {                       // thiên hà xoắn ốc 3 nhánh, đĩa mỏng nghiêng, từ từ xoay
-    const arm = ((Math.random() * 3) | 0) * 2.0944, rr = 1.4 + Math.pow(Math.random(), .7) * 5, th = arm + rr * .9 + gauss() * .28;
+  for (let i = 0; i < 4200; i++) {                       // thiên hà xoắn ốc 3 nhánh, đĩa mỏng nghiêng, từ từ xoay
+    const arm = ((Math.random() * 3) | 0) * 2.0944, rr = 3 + Math.pow(Math.random(), .75) * 24, th = arm + rr * .28 + gauss() * .3;
     const x0 = rr * Math.cos(th), z0 = rr * Math.sin(th), y0 = gauss() * .25 * (1 + rr * .15), tilt = .5;
     sadd(x0, y0 * Math.cos(tilt) - z0 * Math.sin(tilt), y0 * Math.sin(tilt) + z0 * Math.cos(tilt), rnd(.8, 2.4), rnd(.45, 1), 1);
   }
   STARS.sort((a, b) => a.ci - b.ci);
-  const NEB = [[1, .2, .3, 350], [-.8, .1, .6, 38], [.2, -.6, -.7, 355], [-.5, .5, -.6, 45], [.1, .8, .5, 20], [.7, -.3, -.6, 40]].map(([x, y, z, h]) => { const L = Math.hypot(x, y, z); return { x: x / L * 5, y: y / L * 5, z: z / L * 5, h }; });
+  const NEB = [[1, .2, .3, 350], [-.8, .1, .6, 38], [.2, -.6, -.7, 355], [-.5, .5, -.6, 45], [.1, .8, .5, 20], [.7, -.3, -.6, 40]].map(([x, y, z, h]) => { const L = Math.hypot(x, y, z); return { x: x / L * 16, y: y / L * 16, z: z / L * 16, h }; });
   const hits = [];                                       // vùng bấm của từng ảnh trong khung hình hiện tại
   P.sort((a, b) => a.ci - b.ci);                         // gom theo màu để đỡ đổi fillStyle
 
@@ -584,8 +584,9 @@ const berry = (() => {
     // zoom 1->2: phóng to ngoài quả; zoom 2->4.2: camera bay xuyên vào tâm quả dâu (ue: 0 = đứng ngoài, 1 = đứng ở tâm)
     const zc = Math.min(zoom, 2), u = Math.max(0, Math.min(1, (zoom - 2) / 2.2)), ue = u * u * (3 - 2 * u);
     const pk = Math.max(.7, Math.min(1.2, Math.min(W, H) / 700)) * Math.pow(zc, .5), sc = Math.min(W, H) / (2 * BR * 1.12) * zc;
-    const Dc = D * Math.pow(1 - ue, 1.8), F = sc * D * (1 - ue) + .71 * Math.min(W, H) * ue;      // khoảng cách camera tới tâm và độ "zoom ống kính"
-    sens = .012 * (1 - ue) + 1.6 / (.71 * Math.min(W, H)) * ue; sgnYaw = ue > .5 ? 1 : -1; sgnPitch = ue > .5 ? -1 : 1;
+    const Dc = D * Math.pow(1 - ue, 1.8), F = sc * D * (1 - ue) + .62 * Math.min(W, H) * ue;      // khoảng cách camera tới tâm và độ "zoom ống kính"
+    sens = .012 * (1 - ue) + 1.6 / (.62 * Math.min(W, H)) * ue; sgnYaw = ue > .5 ? 1 : -1; sgnPitch = ue > .5 ? -1 : 1;
+    const wall = Math.pow(1 - ue, 1.5), pn = ue > .96 ? 0 : P.length;   // vỏ quả dâu mờ dần rồi biến mất khi đứng ở tâm -> không còn cảm giác bị nhốt
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cvs.width, cvs.height);
     c.translate(cvs.width / 2, cvs.height / 2); c.scale(DPR, DPR);
     const GR = sc * 1.9, g = c.createRadialGradient(0, 0, 4, 0, 0, GR);
@@ -594,7 +595,7 @@ const berry = (() => {
     c.globalCompositeOperation = "lighter";
     let cur = -1;
     ema += (dt - ema) * .08; step = ema > .05 ? 3 : ema > .03 ? Math.max(step, 2) : ema < .019 ? 1 : step;   // máy yếu: vẽ thưa một nửa, hạt to hơn
-    for (let pi = 0; pi < P.length; pi += step) {
+    for (let pi = 0; pi < pn; pi += step) {
       const p = P[pi];
       const k = Math.min(1, Math.max(0, (t - p.dl) / 1.8)), e = 1 - Math.pow(1 - k, 3);
       const f = 1 + (grow - 1) * p.k * 1.15 + .008 * Math.sin(t * 2 + p.ph);
@@ -608,7 +609,7 @@ const berry = (() => {
       const near = Math.max(0, Math.min(1, (1.2 - z2) / 2.4));
       const tw = p.sd ? .75 + .25 * Math.sin(t * 3 + p.ph) : 1;
       if (p.ci !== cur) { cur = p.ci; c.fillStyle = pal[cur]; }
-      c.globalAlpha = Math.min(1, p.a * (.8 + .4 * pulse) * (.3 + .8 * near) * tw);
+      c.globalAlpha = Math.min(1, p.a * (.8 + .4 * pulse) * (.3 + .8 * near) * tw * wall);
       const r = p.r * s * (1 + .25 * pulse) * (.85 + .3 * near) * (step > 1 ? 1 + .4 * (step - 1) : 1) * pk;
       c.fillRect(X - r / 2, Y - r / 2, r, r);
     }
@@ -616,7 +617,7 @@ const berry = (() => {
       for (const nb of NEB) {                             // tinh vân: vài mảng sáng mờ đỏ/vàng
         const qx = nb.x * cy + nb.z * sy, z1 = -nb.x * sy + nb.z * cy, y2 = nb.y * cp - z1 * sp, z2 = nb.y * sp + z1 * cp, dep = Dc + z2;
         if (dep < .8) continue;
-        const m = F / dep, X = qx * m, Y = y2 * m, R = m * 2.4, gn = c.createRadialGradient(X, Y, 0, X, Y, R);
+        const m = F / dep, X = qx * m, Y = y2 * m, R = m * 6, gn = c.createRadialGradient(X, Y, 0, X, Y, R);
         gn.addColorStop(0, `hsla(${nb.h},90%,50%,${.17 * ue})`); gn.addColorStop(1, `hsla(${nb.h},90%,40%,0)`);
         c.globalAlpha = 1; c.fillStyle = gn; c.fillRect(X - R, Y - R, R * 2, R * 2);
       }
@@ -629,7 +630,7 @@ const berry = (() => {
         const m = F / dep, X = x1 * m, Y = y2 * m;
         if (X < -W / 2 - 8 || X > W / 2 + 8 || Y < -H / 2 - 8 || Y > H / 2 + 8) continue;
         if (st.ci !== cs) { cs = st.ci; c.fillStyle = pal[cs]; }
-        c.globalAlpha = Math.min(1, st.a * ue * (.65 + .35 * Math.sin(t * 2.2 + st.ph)));       // lấp lánh
+        c.globalAlpha = Math.min(1, st.a * ue * (.65 + .35 * Math.sin(t * 2.2 + st.ph)) * (.92 + .16 * pulse));       // lấp lánh
         const r = st.r * Math.min(2.2, Math.max(.5, m / (.25 * mn))) * (step > 1 ? 1.3 : 1);
         c.fillRect(X - r / 2, Y - r / 2, r, r);
       }
@@ -641,15 +642,15 @@ const berry = (() => {
     if (za > .02) {
       const list = [], f = 1 + (grow - 1) * 1.2;
       for (let i = 0; i < PH.length; i++) {
-        const ph = PH[i], qx = ph.x * f, qy = ph.y * f, qz = ph.z * f;
+        const ph = PH[i], rho = 1 + ue * (ph.ratio - 1), qx = ph.x * f * rho, qy = ph.y * f * rho, qz = ph.z * f * rho;
         const x1 = qx * cy + qz * sy, z1 = -qx * sy + qz * cy, y2 = qy * cp - z1 * sp, z2 = qy * sp + z1 * cp, dep = Dc + z2;
         if (dep < .12) continue;
         const m = F / dep;
-        list.push({ i, ph, z: z2, X: x1 * m, Y: y2 * m, m });
+        list.push({ i, ph, z: z2, X: x1 * m, Y: y2 * m, m, rho });
       }
       list.sort((a, b) => b.z - a.z);
       for (const it of list) {
-        const near = Math.max(0, Math.min(1, (1.2 - it.z) / 2.4)), a = za * ((1 - ue) * (.4 + .6 * near) + ue * .95), w = it.ph.w * it.m * (.5 + .5 * za);
+        const near = Math.max(0, Math.min(1, (1.2 - it.z) / 2.4)), a = za * ((1 - ue) * (.4 + .6 * near) + ue * .95), w = it.ph.w * Math.pow(it.rho, .65) * it.m * (.5 + .5 * za);   // ở xa thì ảnh nhỏ lại -> cảm giác không gian rộng
         if (Math.abs(it.X) > W / 2 + w || Math.abs(it.Y) > H / 2 + w) continue;       // ngoài màn hình thì khỏi vẽ
         card(it.ph, it.X, it.Y, w, a);
         if (a > .5) hits.push({ x: it.X, y: it.Y, w, i: it.i });
