@@ -503,7 +503,7 @@ const berry = (() => {
   }
   // ảnh kỷ niệm xếp theo 3 dải xoắn ốc (ribbon) quanh TÂM quả dâu: đứng ở tâm nhìn ra thấy các dải ảnh cuộn quanh mình, dải mở rộng dần ra xa
   const ARMS = 3;
-  const armPos = (k, s) => ({ az: k * 2.0944 + s * 7.85, el: .62 * Math.sin(s * 9.4 + k * 2.09), R: .45 + .5 * s, Rin: 2.3 + 5.8 * s, c: .42 - .08 * s });   // R: bán kính khi nhìn từ ngoài; Rin: khi đứng ở tâm
+  const armPos = (k, s) => ({ az: k * 2.0944 + s * 7.85, el: .62 * Math.sin(s * 9.4 + k * 2.09), R: .45 + .5 * s, Rin: 2.0 + 3.6 * s, c: .42 - .08 * s });   // R: bán kính khi nhìn từ ngoài; Rin: khi đứng ở tâm
   const cnt = [0, 0, 0], seen = [0, 0, 0];
   MEMORIES.forEach((_, i) => cnt[i % ARMS]++);
   const PH = MEMORIES.map((m, i) => {
@@ -513,62 +513,29 @@ const berry = (() => {
     for (let q = 0; q < 26; q++) add(ph.x + gauss() * .05, ph.y + CY + gauss() * .05, ph.z + gauss() * .05, rnd(1.6, 2.6), rnd(345, 355), 86, 1, 1.0, 1);   // ở xa: chỉ là cụm hạt lấp lánh
     return ph;
   });
-  // Nhìn từ trong đĩa thiên hà: dải sao và bụi kéo dài qua cả hai phía chân trời.
-  const TAU = Math.PI * 2, GALAXY_TILT = .39;
-  const tiltC = Math.cos(GALAXY_TILT), tiltS = Math.sin(GALAXY_TILT);
-  const STARS = [], CLOUDS = [], MOTES = [];
-  const stellarColors = [ci(44, 76), ci(40, 66), ci(350, 65), ci(354, 54), ci(12, 73)];
-  const pick = values => values[Math.floor(Math.random() * values.length)];
-  for (let i = 0; i < 2200; i++) {
-    const az = rnd(0, TAU), y = rnd(-1, 1), r = rnd(55, 95), h = r * Math.sqrt(1 - y * y);
-    STARS.push({ x: h * Math.cos(az), y: y * r, z: h * Math.sin(az), r: rnd(.45, 1.45),
-      ci: pick(stellarColors), a: rnd(.25, .8), phase: rnd(0, TAU), far: true });
+  // vũ trụ chấm đỏ - vàng: chỉ hiện khi bước vào tâm quả dâu (sao rải khắp trời + thiên hà xoắn ốc + tinh vân)
+  const STARS = [];
+  const starCol = () => { const q = Math.random(); return q < .5 ? [rnd(346, 358), rnd(55, 78)] : q < .86 ? [rnd(38, 52), rnd(62, 86)] : [rnd(18, 30), rnd(60, 80)]; };   // đỏ / vàng / cam
+  const sadd = (x, y, z, r, a, gal) => { const [h, l] = starCol(); STARS.push({ x, y, z, r, ci: ci(h, l), a, gal, ph: Math.random() * 6.28 }); };
+  for (let i = 0; i < 3800; i++) {                       // sao rải khắp bầu trời
+    const th = rnd(0, 6.2832), cz = rnd(-1, 1), rr = 3 + Math.pow(Math.random(), 1.6) * 42, sz = Math.sqrt(1 - cz * cz);
+    sadd(rr * sz * Math.cos(th), rr * cz, rr * sz * Math.sin(th), rnd(.8, 2.6), rnd(.4, 1), 0);
   }
-  for (let i = 0; i < 6100; i++) {
-    const arm = (i % 4) * TAU / 4, r = 9 + 70 * Math.pow(Math.random(), .68);
-    const az = arm + 1.85 * Math.log(r / 9) + gauss() * 1.5;
-    const y = r * (gauss() * .39 + (i % 2 ? .045 : -.045));
-    STARS.push({ x: r * Math.cos(az), y, z: r * Math.sin(az), r: rnd(.5, 1.8),
-      ci: pick(stellarColors), a: rnd(.25, .95), phase: rnd(0, TAU) });
+  for (let i = 0; i < 4200; i++) {                       // thiên hà xoắn ốc 3 nhánh, đĩa mỏng nghiêng, từ từ xoay
+    const arm = ((Math.random() * 3) | 0) * 2.0944, rr = 3 + Math.pow(Math.random(), .75) * 24, th = arm + rr * .28 + gauss() * .3;
+    const x0 = rr * Math.cos(th), z0 = rr * Math.sin(th), y0 = gauss() * .25 * (1 + rr * .15), tilt = .5;
+    sadd(x0, y0 * Math.cos(tilt) - z0 * Math.sin(tilt), y0 * Math.sin(tilt) + z0 * Math.cos(tilt), rnd(.8, 2.4), rnd(.45, 1), 1);
   }
   STARS.sort((a, b) => a.ci - b.ci);
-
-  // Các đám khí chồng lớp; tạo texture một lần, sau đó chiếu như sao trong cảnh 3D.
-  function nebulaTexture(hue) {
-    const image = document.createElement("canvas");
-    image.width = image.height = 128;
-    const g = image.getContext("2d");
-    g.globalCompositeOperation = "lighter";
-    for (let i = 0; i < 40; i++) {
-      const x = 64 + gauss() * 53, y = 64 + gauss() * 35, r = rnd(7, 28);
-      const light = g.createRadialGradient(x, y, 0, x, y, r);
-      light.addColorStop(0, "hsla(" + (hue + rnd(-12, 12)) + ",92%,62%,.14)");
-      light.addColorStop(1, "transparent");
-      g.fillStyle = light;
-      g.fillRect(x - r, y - r, r * 2, r * 2);
-    }
-    return image;
-  }
-  const cloudTextures = [346, 355, 9, 40].map(nebulaTexture);
-  for (let i = 0; i < 144; i++) {
-    const az = i * TAU / 144 + rnd(-.12, .12), r = rnd(17, 59);
-    const bright = .26 + .74 * (.5 + .5 * Math.cos(az - 1.1)) ** 3;
-    CLOUDS.push({ x: r * Math.cos(az), y: r * (.09 * Math.sin(3 * az) + (i % 3 ? -.1 : .17) + gauss() * .18), z: r * Math.sin(az),
-      size: r * rnd(.4, 1.05), a: bright * rnd(.35, .75), texture: pick(cloudTextures) });
-  }
-  for (let i = 0; i < 280; i++) {
-    const r = rnd(2.5, 14), az = rnd(0, TAU);
-    MOTES.push({ r, az, y: r * (i % 4 ? gauss() * .65 : rnd(-1.3, 1.3)),
-      size: rnd(.8, 2.6), phase: rnd(0, TAU), speed: rnd(.15, .24), color: pick(["#ffd15b", "#ff4056", "#ffa02d"]) });
-  }
+  const NEB = [[1, .2, .3, 350], [-.8, .1, .6, 38], [.2, -.6, -.7, 355], [-.5, .5, -.6, 45], [.1, .8, .5, 20], [.7, -.3, -.6, 40]].map(([x, y, z, h]) => { const L = Math.hypot(x, y, z); return { x: x / L * 16, y: y / L * 16, z: z / L * 16, h }; });
   const hits = [];                                       // vùng bấm của từng ảnh trong khung hình hiện tại
   P.sort((a, b) => a.ci - b.ci);                         // gom theo màu để đỡ đổi fillStyle
 
   let W = 0, H = 0, DPR = 1, t0 = 0, running = false, last = 0, ema = .016, step = 1;
   let yaw = .5, pitch = -.18, vyaw = 0, dragging = false, px = 0, py = 0;
   let sens = .012, sgnYaw = -1, sgnPitch = 1;               // độ nhạy kéo và chiều quay (đổi chiều khi đã ở trong tâm)
-  const orbit = [0, 0, 0], OMEGA = [.19, .135, .095]; // Các lớp gần quay nhanh hơn lớp xa
-  let hx = 1e9, hy = 1e9, hovered = false;
+  const orbit = [0, 0, 0], OMEGA = [.07, -.05, .035];          // 3 tầng ảnh quay quanh người đứng ở tâm, tầng xen kẽ ngược chiều nhau
+  let hx = 1e9, hy = 1e9, shoot = [], nextShoot = 0, hovered = false;
   const gyro = { on: false, has: false, gy: 0, gp: 0, yo: 0, po: 0 };       // gy,gp: hướng nhìn của điện thoại; yo,po: độ lệch do ngón tay kéo thêm
   const wrapPi = d => ((d + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI;
   let zoom = 1, zt = 1, multi = false, moved = 0, tdown = 0, pinch0 = 1, zt0 = 1;
@@ -641,13 +608,12 @@ const berry = (() => {
   function frame(now) {
     if (!running) return;
     const t = (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
-    const travelRate = Math.max(zoom, zt) > 2 ? 2.4 : 7;
-    zoom += (zt - zoom) * (1 - Math.exp(-dt * travelRate));
+    zoom += (zt - zoom) * Math.min(1, dt * 8);
     const useGyro = gyro.on && gyro.has && zoom > 3;                  // chỉ nhìn quanh bằng cảm biến khi đã đứng ở tâm quả dâu
     if (!dragging) {
-      const auto = .55 * Math.max(0, Math.min(1, 2.3 - zoom));   // phóng to thì dừng tự xoay; ở trong tâm chỉ trôi rất chậm
+      const auto = .55 * Math.max(0, Math.min(1, 2.3 - zoom)) + (zoom > 3.2 ? .08 : 0);   // phóng to thì dừng tự xoay; ở trong tâm chỉ trôi rất chậm
       vyaw += (auto - vyaw) * Math.min(1, dt * 1.6); yaw += vyaw * dt;
-      if (!useGyro) pitch += (-.18 - pitch) * Math.min(1, dt * .4) * Math.max(0, 1 - (zoom - 2) / 1.5);
+      if (!useGyro) pitch += (-.18 - pitch) * Math.min(1, dt * .4);
     }
     if (useGyro) {
       yaw += wrapPi(gyro.gy + gyro.yo - yaw) * Math.min(1, dt * 10); pitch += (Math.max(-1.4, Math.min(1.4, gyro.gp + gyro.po)) - pitch) * Math.min(1, dt * 10); vyaw = 0;
@@ -657,68 +623,19 @@ const berry = (() => {
     // zoom 1->2: phóng to ngoài quả; zoom 2->4.2: camera bay xuyên vào tâm quả dâu (ue: 0 = đứng ngoài, 1 = đứng ở tâm)
     const zc = Math.min(zoom, 2), u = Math.max(0, Math.min(1, (zoom - 2) / 2.2)), ue = u * u * (3 - 2 * u);
     const pk = Math.max(.7, Math.min(1.2, Math.min(W, H) / 700)) * Math.pow(zc, .5), sc = Math.min(W, H) / (2 * BR * 1.12) * zc;
-    const ref = Math.min(Math.max(W, H) * .75, Math.min(W, H) * 1.4);
-    const Dc = D * Math.pow(1 - ue, 1.8), F = sc * D * (1 - ue) + .52 * ref * ue;      // khoảng cách camera tới tâm và độ "zoom ống kính"
-    sens = .012 * (1 - ue) + 1.6 / (.52 * ref) * ue; sgnYaw = ue > .5 ? 1 : -1; sgnPitch = ue > .5 ? -1 : 1;
-    // Ánh sáng bên trong hiện dần khi camera xuyên qua lớp vỏ.
-    const crossing = Math.max(0, Math.min(1, (1.65 - Dc) / 1.6));
-    const inside = crossing * crossing * (3 - 2 * crossing);
+    const ref = (H < 520 && W > H) ? (W + H) / 2 : Math.min(W, H);                       // điện thoại xoay ngang: dùng cả bề rộng để ảnh to hơn
+    const Dc = D * Math.pow(1 - ue, 1.8), F = sc * D * (1 - ue) + .62 * ref * ue;      // khoảng cách camera tới tâm và độ "zoom ống kính"
+    sens = .012 * (1 - ue) + 1.6 / (.62 * ref) * ue; sgnYaw = ue > .5 ? 1 : -1; sgnPitch = ue > .5 ? -1 : 1;
+    const wall = Math.pow(1 - ue, 1.5), pn = ue > .96 ? 0 : P.length;   // vỏ quả dâu mờ dần rồi biến mất khi đứng ở tâm -> không còn cảm giác bị nhốt
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cvs.width, cvs.height);
     c.translate(cvs.width / 2, cvs.height / 2); c.scale(DPR, DPR);
-    const sky = inside;
-    if (sky > 0) {
-      c.fillStyle = "#120306"; c.globalAlpha = sky;
-      c.fillRect(-W / 2, -H / 2, W, H);
-      c.globalCompositeOperation = "lighter";
-      // Quay trong mặt phẳng đĩa trước khi nghiêng đĩa, để dải bụi giữ cùng một trục.
-      const projectSky = (x, y, z, ca, sa) => {
-        const gx = x * ca - z * sa, gz = x * sa + z * ca;
-        const gy = y * tiltC - gz * tiltS, zz = y * tiltS + gz * tiltC;
-        const rx = gx * cy + zz * sy, rz = -gx * sy + zz * cy;
-        const depth = Dc + gy * sp + rz * cp;
-        if (depth < .18) return null;
-        const m = F / depth;
-        return [rx * m, (gy * cp - rz * sp) * m, m, depth];
-      };
-      const drift = t * .077, gc = Math.cos(drift), gs = Math.sin(drift);
-      const bc = 1, bs = 0;
-      for (const cloud of CLOUDS) {
-        const p = projectSky(cloud.x, cloud.y, cloud.z, gc, gs);
-        if (!p) continue;
-        const [x, y, m] = p, size = Math.min(Math.max(W, H) * 1.4, cloud.size * m);
-        if (Math.abs(x) > W / 2 + size || Math.abs(y) > H / 2 + size) continue;
-        c.globalAlpha = cloud.a * sky;
-        c.drawImage(cloud.texture, x - size / 2, y - size * .39, size, size * .78);
-      }
-      let color = -1;
-      for (let i = 0; i < STARS.length; i += step) {
-        const star = STARS[i], far = star.far;
-        const p = projectSky(star.x, star.y, star.z, far ? bc : gc, far ? bs : gs);
-        if (!p || Math.abs(p[0]) > W / 2 + 5 || Math.abs(p[1]) > H / 2 + 5) continue;
-        const [x, y, m] = p, size = Math.min(3.1, star.r * Math.max(.75, Math.min(1.75, m * .13)));
-        if (star.ci !== color) { color = star.ci; c.fillStyle = pal[color]; }
-        c.globalAlpha = sky * star.a * (.8 + .2 * Math.sin(t * 1.7 + star.phase));
-        c.fillRect(x - size / 2, y - size / 2, size, size);
-      }
-      for (let i = 0; i < MOTES.length; i += step) {
-        const mote = MOTES[i], angle = mote.az + t * mote.speed;
-        const p = projectSky(mote.r, mote.y, 0, Math.cos(angle), Math.sin(angle));
-        if (!p || Math.abs(p[0]) > W / 2 + 24 || Math.abs(p[1]) > H / 2 + 24) continue;
-        const [x, y, m, depth] = p, size = Math.min(5, mote.size * m * .025);
-        c.globalAlpha = sky * Math.min(1, depth / 1.8) * (.4 + .35 * Math.sin(t * 2 + mote.phase) ** 2);
-        c.fillStyle = mote.color;
-        c.beginPath(); c.arc(x, y, size, 0, TAU); c.fill();
-      }
-    }
-    c.globalAlpha = 1;
-    const GR = Math.max(5, sc * 1.9), g = c.createRadialGradient(0, 0, 4, 0, 0, GR);
-    g.addColorStop(0, "hsla(350,90%,45%," + ((.18 + .26 * pulse) * (1 - ue)) + ")");
-    g.addColorStop(1, "hsla(350,90%,30%,0)");
+    const GR = sc * 1.9, g = c.createRadialGradient(0, 0, 4, 0, 0, GR);
+    g.addColorStop(0, `hsla(350,90%,45%,${(.18 + .26 * pulse) * (1 - .8 * ue)})`); g.addColorStop(1, "hsla(350,90%,30%,0)");
     c.fillStyle = g; c.fillRect(-GR, -GR, GR * 2, GR * 2);
     c.globalCompositeOperation = "lighter";
     let cur = -1;
     ema += (dt - ema) * .08; step = ema > .05 ? 3 : ema > .03 ? Math.max(step, 2) : ema < .019 ? 1 : step;   // máy yếu: vẽ thưa một nửa, hạt to hơn
-    for (let pi = 0; pi < P.length; pi += step) {
+    for (let pi = 0; pi < pn; pi += step) {
       const p = P[pi];
       const k = Math.min(1, Math.max(0, (t - p.dl) / 1.8)), e = 1 - Math.pow(1 - k, 3);
       const f = 1 + (grow - 1) * p.k * 1.15 + .008 * Math.sin(t * 2 + p.ph);
@@ -729,38 +646,46 @@ const berry = (() => {
       const y2 = py_ * cp - z1 * sp, z2 = py_ * sp + z1 * cp;
       const dep = Dc + z2; if (dep < .12) continue;                       // điểm đã lọt ra sau lưng camera
       const m = F / dep, s = Math.min(m / sc, 2.4), X = x1 * m, Y = y2 * m;
-      if (Math.abs(X) > W / 2 + 12 || Math.abs(Y) > H / 2 + 12) continue;
       const near = Math.max(0, Math.min(1, (1.2 - z2) / 2.4));
-      const edge = Math.min(1, (X / W) ** 2 * 3 + (Y / H) ** 2 * 3);
-      const wall = 1 - inside + inside * (p.sd ? .95 : .28 + .46 * edge);
       const tw = p.sd ? .75 + .25 * Math.sin(t * 3 + p.ph) : 1;
       if (p.ci !== cur) { cur = p.ci; c.fillStyle = pal[cur]; }
       c.globalAlpha = Math.min(1, p.a * (.8 + .4 * pulse) * (.3 + .8 * near) * tw * wall);
       const r = p.r * s * (1 + .25 * pulse) * (.85 + .3 * near) * (step > 1 ? 1 + .4 * (step - 1) : 1) * pk;
       c.fillRect(X - r / 2, Y - r / 2, r, r);
     }
-    c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
-    // Mặt trong của chính 150 hạt trên vỏ: giữ vị trí để có thể nhìn theo một hạt khi tiến vào.
-    if (inside > 0) {
-      const breath = 1 + .09 * pulse;
-      for (const [angle, y] of SEEDS) {
-        const radius = (hw(y) - .045) * breath;
-        const az = angle - yaw;
-        const x = radius * Math.cos(az), z = radius * Math.sin(az);
-        const yy = y * breath - CY, depth = Dc + yy * sp + z * cp;
-        if (depth < .15) continue;
-        const scale = F / depth, sx = x * scale, sy = (yy * cp - z * sp) * scale;
-        const length = Math.min(10, .014 * scale);
-        if (Math.abs(sx) > W / 2 + length || Math.abs(sy) > H / 2 + length) continue;
-        c.save(); c.translate(sx, sy); c.rotate(.25 * Math.sin(angle) - .35 * x);
-        c.globalAlpha = inside * .65;
-        c.fillStyle = "#6e1623"; c.beginPath();
-        c.ellipse(0, 0, length * .76, length * 1.35, 0, 0, TAU); c.fill();
-        c.fillStyle = "#ffc84a"; c.beginPath();
-        c.ellipse(0, -length * .12, length * .4, length * .82, 0, 0, TAU); c.fill();
-        c.restore();
+    if (ue > .02) {                                       // vũ trụ chấm đỏ - vàng quanh người đứng ở tâm
+      for (const nb of NEB) {                             // tinh vân: vài mảng sáng mờ đỏ/vàng
+        const qx = nb.x * cy + nb.z * sy, z1 = -nb.x * sy + nb.z * cy, y2 = nb.y * cp - z1 * sp, z2 = nb.y * sp + z1 * cp, dep = Dc + z2;
+        if (dep < .8) continue;
+        const m = F / dep, X = qx * m, Y = y2 * m, R = m * 6, gn = c.createRadialGradient(X, Y, 0, X, Y, R);
+        gn.addColorStop(0, `hsla(${nb.h},90%,50%,${.17 * ue})`); gn.addColorStop(1, `hsla(${nb.h},90%,40%,0)`);
+        c.globalAlpha = 1; c.fillStyle = gn; c.fillRect(X - R, Y - R, R * 2, R * 2);
+      }
+      let cs = -1; const gg = t * .04, cg = Math.cos(gg), sg = Math.sin(gg), mn = Math.min(W, H);
+      for (let si = 0; si < STARS.length; si += step) {
+        const st = STARS[si];
+        const sx = st.gal ? st.x * cg + st.z * sg : st.x, sz = st.gal ? -st.x * sg + st.z * cg : st.z;
+        const x1 = sx * cy + sz * sy, z1 = -sx * sy + sz * cy, y2 = st.y * cp - z1 * sp, z2 = st.y * sp + z1 * cp, dep = Dc + z2;
+        if (dep < .3) continue;
+        const m = F / dep, X = x1 * m, Y = y2 * m;
+        if (X < -W / 2 - 8 || X > W / 2 + 8 || Y < -H / 2 - 8 || Y > H / 2 + 8) continue;
+        if (st.ci !== cs) { cs = st.ci; c.fillStyle = pal[cs]; }
+        c.globalAlpha = Math.min(1, st.a * ue * (.65 + .35 * Math.sin(t * 2.2 + st.ph)) * (.92 + .16 * pulse));       // lấp lánh
+        const r = st.r * Math.min(2.2, Math.max(.5, m / (.25 * mn))) * (step > 1 ? 1.3 : 1);
+        c.fillRect(X - r / 2, Y - r / 2, r, r);
       }
     }
+    if (ue > .3) {                                        // sao băng đỏ/vàng thỉnh thoảng vụt qua
+      if (t > nextShoot) { shoot.push({ x: rnd(-W / 2, W / 2), y: rnd(-H / 2, 0), vx: rnd(450, 850) * (Math.random() < .5 ? -1 : 1), vy: rnd(220, 480), life: 0, max: rnd(.7, 1.2), h: Math.random() < .5 ? 44 : 354 }); nextShoot = t + rnd(1.2, 3.5); }
+    }
+    for (let i = shoot.length - 1; i >= 0; i--) {
+      const q = shoot[i]; q.life += dt; if (q.life > q.max) { shoot.splice(i, 1); continue; }
+      q.x += q.vx * dt; q.y += q.vy * dt;
+      const k = 1 - q.life / q.max, tx = q.x - q.vx * .13, ty = q.y - q.vy * .13, gs = c.createLinearGradient(q.x, q.y, tx, ty);
+      gs.addColorStop(0, `hsla(${q.h},95%,82%,${k * ue})`); gs.addColorStop(1, `hsla(${q.h},95%,60%,0)`);
+      c.globalAlpha = 1; c.strokeStyle = gs; c.lineWidth = 2.2; c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(tx, ty); c.stroke();
+    }
+    c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
     // ảnh kỷ niệm: hiện dần khi phóng to; ở tâm quả dâu thì bao quanh 360° theo nhiều tầng
     hits.length = 0; hovered = false;
     for (let k = 0; k < 3; k++) orbit[k] += OMEGA[k] * dt * ue;
@@ -768,6 +693,22 @@ const berry = (() => {
     if (za > .02) {
       const list = [], f = 1 + (grow - 1) * 1.2;
       const proj = (X, Y, Z) => { const x1 = X * cy + Z * sy, z1 = -X * sy + Z * cy, y2 = Y * cp - z1 * sp, z2 = Y * sp + z1 * cp, dep = Dc + z2, m = F / dep; return [x1 * m, y2 * m, dep]; };
+      if (ue > .05) {                                     // đường sáng chạy dọc từng dải xoắn ốc, ảnh nằm trên đó
+        c.globalCompositeOperation = "lighter";
+        for (let k = 0; k < ARMS; k++) {
+          c.beginPath(); let pen = false;
+          for (let si = 0; si <= 70; si++) {
+            const a = armPos(k, -.05 + 1.12 * si / 70), Rr = (a.R * (1 - ue) + a.Rin * ue) * f, az = a.az + orbit[k], ch = Math.cos(a.el);
+            const pj = proj(Rr * ch * Math.cos(az), Rr * Math.sin(a.el), Rr * ch * Math.sin(az));
+            if (pj[2] < .3) { pen = false; continue; }
+            if (pen) c.lineTo(pj[0], pj[1]); else { c.moveTo(pj[0], pj[1]); pen = true; }
+          }
+          const hue = [42, 352, 22][k];
+          c.globalAlpha = 1; c.strokeStyle = `hsla(${hue},95%,60%,${.2 * ue})`; c.lineWidth = 7; c.stroke();
+          c.strokeStyle = `hsla(${hue},95%,75%,${.65 * ue})`; c.lineWidth = 1.6; c.stroke();
+        }
+        c.globalCompositeOperation = "source-over";
+      }
       const patch = (it, wWorld, a) => {                  // tấm ảnh uốn cong ôm theo mặt cầu, quay mặt vào người đứng ở tâm
         const r = it.r, nx = it.P[0] / r, ny = it.P[1] / r, nz = it.P[2] / r, al = wWorld / r;
         let ex = nz, ez = -nx; const el_ = Math.hypot(ex, ez) || 1; ex /= el_; ez /= el_;
@@ -792,11 +733,8 @@ const berry = (() => {
       };
       for (let i = 0; i < PH.length; i++) {
         const ph = PH[i], ue_i = Math.max(0, Math.min(1, ue * 1.6 - ph.stag)), ui = ue_i * ue_i * (3 - 2 * ue_i), rho = 1 + ui * (ph.ratio - 1);   // ảnh bay ra xa lần lượt, không đồng loạt
-        const oa = orbit[ph.k], ca = Math.cos(oa), sa = Math.sin(oa), ox = ph.x * ca - ph.z * sa, oz = ph.x * sa + ph.z * ca;       // quay quanh người xem
-        const bob = .14 * ui * rho * Math.sin(t * .55 + i * 1.7), qx = ox * f * rho;
-        const orbitTilt = GALAXY_TILT * ui, orbitY = ph.y * f * rho + bob, orbitZ = oz * f * rho;
-        const qy = orbitY * Math.cos(orbitTilt) - orbitZ * Math.sin(orbitTilt);
-        const qz = orbitY * Math.sin(orbitTilt) + orbitZ * Math.cos(orbitTilt);       // bồng bềnh lên xuống
+        const oa = orbit[ph.k], ca = Math.cos(oa), sa = Math.sin(oa), ox = ph.x * ca + ph.z * sa, oz = -ph.x * sa + ph.z * ca;       // quay quanh người xem
+        const bob = .14 * ui * rho * Math.sin(t * .55 + i * 1.7), qx = ox * f * rho, qy = ph.y * f * rho + bob, qz = oz * f * rho;       // bồng bềnh lên xuống
         const x1 = qx * cy + qz * sy, z1 = -qx * sy + qz * cy, y2 = qy * cp - z1 * sp, z2 = qy * sp + z1 * cp, dep = Dc + z2;
         if (dep < .12) continue;
         const m = F / dep;
@@ -805,9 +743,8 @@ const berry = (() => {
       list.sort((a, b) => b.z - a.z);
       for (const it of list) {
         const near = Math.max(0, Math.min(1, (1.2 - it.z) / 2.4)), a = za * ((1 - ue) * (.4 + .6 * near) + ue * .95);
-        let w = it.ph.w * Math.pow(it.rho, .77) * it.m * (.5 + .5 * za);   // ở xa thì ảnh nhỏ lại -> cảm giác không gian rộng
+        let w = it.ph.w * Math.pow(it.rho, .65) * it.m * (.5 + .5 * za);   // ở xa thì ảnh nhỏ lại -> cảm giác không gian rộng
         const dd = Math.hypot(it.X, it.Y) / (.3 * Math.min(W, H)); w *= 1 + .22 * ue * Math.exp(-dd * dd);   // ảnh ở giữa tầm mắt phồng lên như được soi sáng
-        w = Math.min(w, .46 * Math.min(W, H));
         const hov = Math.abs(it.X - hx) <= w / 2 && Math.abs(it.Y - hy) <= w / 2; if (hov) { w *= 1.12; hovered = true; }
         if (Math.abs(it.X) > W / 2 + w || Math.abs(it.Y) > H / 2 + w) continue;       // ngoài màn hình thì khỏi vẽ
         if (ue > .05) {                                                                // quầng sáng sau ảnh: vàng / đỏ / cam theo tầng
@@ -820,27 +757,6 @@ const berry = (() => {
         if (sb > .01) patch(it, w / it.m, a * sb);
         if (a > .5) hits.push({ x: it.X, y: it.Y, w, i: it.i });
       }
-      c.globalAlpha = 1;
-    }
-    if (sky > 0) {
-      // Trường sáng ấm chỉ lướt qua lúc vượt vỏ dâu.
-      const radius = Math.hypot(W, H) * .55;
-      const passage = Math.sin(Math.PI * sky) ** 4;
-      if (passage > .01) {
-        const glow = c.createRadialGradient(-W * .22, -H * .18, 0, -W * .22, -H * .18, radius);
-        glow.addColorStop(0, "rgba(255,204,158,.22)");
-        glow.addColorStop(.4, "rgba(198,103,112,.08)");
-        glow.addColorStop(1, "transparent");
-        c.globalAlpha = passage;
-        c.fillStyle = glow;
-        c.fillRect(-W / 2, -H / 2, W, H);
-      }
-      const shade = c.createRadialGradient(0, 0, radius * .34, 0, 0, radius);
-      shade.addColorStop(0, "transparent");
-      shade.addColorStop(1, "rgba(3,2,10,.32)");
-      c.globalAlpha = sky;
-      c.fillStyle = shade;
-      c.fillRect(-W / 2, -H / 2, W, H);
       c.globalAlpha = 1;
     }
     if (!dragging) cvs.style.cursor = hovered ? "pointer" : "grab";
