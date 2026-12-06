@@ -22,24 +22,14 @@
   }
   button:hover { transform: scale(1.07); }
   .hide { display: none; }
-  /* Bánh kem */
-  #cake { position: relative; width: 220px; height: 170px; margin-top: 40px; }
-  .layer { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 10px; }
-  .l1 { bottom: 0; width: 220px; height: 70px; background: #ff8fb8; }
-  .l2 { bottom: 70px; width: 160px; height: 55px; background: #ffd1e3; }
-  .l1::after, .l2::before { content:""; position:absolute; left:0; right:0; top:0; height:14px; background:#fff; border-radius:10px 10px 18px 18px; }
-  .candle { position: absolute; bottom: 125px; width: 8px; height: 38px; background: repeating-linear-gradient(45deg,#4fc3f7,#4fc3f7 6px,#fff 6px,#fff 12px); border-radius: 3px; }
-  .flame {
-    position: absolute; left: 50%; top: -20px; width: 12px; height: 20px; margin-left: -6px;
-    background: radial-gradient(ellipse at 50% 70%, #fff6a0, #ffa500 70%, transparent);
-    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-    animation: flick .25s infinite alternate; transform-origin: bottom;
-  }
-  .out .flame { display: none; }
-  @keyframes flick { from { transform: scale(1, 1) rotate(-4deg);} to { transform: scale(.9, 1.15) rotate(4deg);} }
+  /* Sân khấu chung: bánh 3D rồi tới quả dâu hạt */
+  #stage { position: relative; width: min(96vw, 64vh); height: min(96vw, 64vh); }
+  #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  #cake { transition: opacity .6s; }
+  #cake.fade { opacity: 0; pointer-events: none; }
   #hint { font-size: 15px; opacity: .8; }
   /* Quả dâu hạt đập như trái tim */
-  canvas#berry { cursor: grab; touch-action: none; width: min(96vw, 64vh); height: min(96vw, 64vh); opacity: 0; transition: opacity 1.2s; }
+  canvas#berry { opacity: 0; transition: opacity 1.2s; }
   canvas#berry.show { opacity: 1; }
   body.berry-on #msg { font-size: clamp(14px, min(2.4vw, 2.2vh), 20px); min-height: 0; }
   body.berry-on { background: radial-gradient(circle at 50% 35%, #3a1230, #12061f 75%); transition: background 1.5s; }
@@ -50,17 +40,12 @@
 
 <h1 id="title">🎂 Có một món quà dành cho <span id="name"></span> 🎁</h1>
 
-<div id="cake" class="hide">
-  <div class="candle" style="left:70px"><div class="flame"></div></div>
-  <div class="candle" style="left:106px"><div class="flame"></div></div>
-  <div class="candle" style="left:142px"><div class="flame"></div></div>
-  <div class="layer l2"></div>
-  <div class="layer l1"></div>
+<div id="stage" class="hide">
+  <canvas id="cake"></canvas>
+  <canvas id="berry" class="hide"></canvas>
 </div>
 
-<canvas id="berry" class="hide"></canvas>
-
-<p id="hint" class="hide">👆 Bấm vào bánh để thổi nến nhé!</p>
+<p id="hint" class="hide">👆 Bấm vào bánh để thổi nến nhé! (kéo để xoay bánh)</p>
 <div id="msg"></div>
 <button id="open">Mở quà 🎁</button>
 
@@ -131,113 +116,339 @@ function typeText(text, el, speed = 45) {
   }, speed);
 }
 
+/* ---- Bánh sinh nhật 3D: tự dựng mô hình đa giác + đổ bóng, kéo để xoay ---- */
+const cake = (() => {
+  const cvs = $("cake"), c = cvs.getContext("2d");
+  const TAU = Math.PI * 2, polys = [], sprites = [], candleTops = [];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const poly = (pts, n, hex, spec = 0, tex = .025) => {
+    const k = 1 + rnd(-tex, tex), [r, g, b] = rgb(hex);
+    polys.push({ pts, n, col: [r * k, g * k, b * k], spec });
+  };
+  function side(R, y0, y1, hex, seg = 56, spec = 0, R1 = R) {          // mặt bên hình trụ / nón cụt
+    for (let i = 0; i < seg; i++) {
+      const a = i / seg * TAU, b = (i + 1) / seg * TAU, m = (a + b) / 2;
+      poly([[R * Math.cos(a), y0, R * Math.sin(a)], [R * Math.cos(b), y0, R * Math.sin(b)],
+            [R1 * Math.cos(b), y1, R1 * Math.sin(b)], [R1 * Math.cos(a), y1, R1 * Math.sin(a)]], [Math.cos(m), 0, Math.sin(m)], hex, spec);
+    }
+  }
+  function disc(R, y, hex, rings = 3, seg = 56, spec = 0, r0 = 0) {     // mặt phẳng nằm ngang, chia vòng để sắp xếp chính xác
+    for (let k = 0; k < rings; k++) {
+      const ra = r0 + (R - r0) * k / rings, rb = r0 + (R - r0) * (k + 1) / rings;
+      for (let i = 0; i < seg; i++) {
+        const a = i / seg * TAU, b = (i + 1) / seg * TAU;
+        poly([[ra * Math.cos(a), y, ra * Math.sin(a)], [rb * Math.cos(a), y, rb * Math.sin(a)],
+              [rb * Math.cos(b), y, rb * Math.sin(b)], [ra * Math.cos(b), y, ra * Math.sin(b)]], [0, 1, 0], hex, spec);
+      }
+    }
+  }
+  // sprite cầu (hạt kem, giọt kem...) vẽ sẵn có điểm sáng
+  const cache = {};
+  function ballImg(hex) {
+    if (cache[hex]) return cache[hex];
+    const s = 64, cv = document.createElement("canvas"); cv.width = cv.height = s; const g = cv.getContext("2d");
+    const [r, gg, b] = rgb(hex);
+    const gr = g.createRadialGradient(s * .36, s * .32, 2, s / 2, s / 2, s / 2);
+    gr.addColorStop(0, `rgb(${r + (255 - r) * .6 | 0},${gg + (255 - gg) * .6 | 0},${b + (255 - b) * .6 | 0})`);
+    gr.addColorStop(.4, hex); gr.addColorStop(1, `rgb(${r * .5 | 0},${gg * .5 | 0},${b * .55 | 0})`);
+    g.fillStyle = gr; g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 1, 0, TAU); g.fill();
+    g.fillStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.ellipse(s * .34, s * .28, s * .07, s * .05, -.5, 0, TAU); g.fill();
+    return cache[hex] = cv;
+  }
+  // dâu tây: mũi nhọn hướng lên, đài hoa xanh ở đáy, hạt vàng
+  const berryImg = (() => {
+    const W = 80, H = 96, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+    const body = new Path2D();
+    body.moveTo(40, 8); body.bezierCurveTo(52, 10, 74, 40, 70, 66); body.bezierCurveTo(66, 86, 52, 90, 40, 90);
+    body.bezierCurveTo(28, 90, 14, 86, 10, 66); body.bezierCurveTo(6, 40, 28, 10, 40, 8); body.closePath();
+    const gr = g.createRadialGradient(30, 36, 3, 40, 56, 52);
+    gr.addColorStop(0, "#ff6f80"); gr.addColorStop(.5, "#e4223f"); gr.addColorStop(1, "#8f0c26");
+    g.fillStyle = gr; g.fill(body);
+    g.fillStyle = "rgba(255,214,90,.95)";
+    for (let y = 24; y < 86; y += 10) for (let x = 14 + ((y / 10 | 0) % 2) * 6; x < 70; x += 12) if (g.isPointInPath(body, x, y)) { g.beginPath(); g.ellipse(x, y, 1.7, 2.6, 0, 0, TAU); g.fill(); }
+    g.fillStyle = "rgba(255,255,255,.32)"; g.beginPath(); g.ellipse(27, 44, 5, 14, .25, 0, TAU); g.fill();
+    for (const a of [-1.2, -.6, 0, .6, 1.2]) {
+      g.save(); g.translate(40 + a * 17, 89 - Math.abs(a) * 2); g.rotate(a * .55);
+      g.fillStyle = Math.abs(a) < .1 ? "#4cb35a" : "#3a9a48"; g.beginPath(); g.ellipse(0, 0, 11, 4.6, 0, 0, TAU); g.fill(); g.restore();
+    }
+    return cv;
+  })();
+  const ball = (x, y, z, r, hex) => sprites.push({ p: [x, y, z], r, img: ballImg(hex) });
+  const straw = (x, y, z, w) => sprites.push({ p: [x, y, z], w, img: berryImg });
+
+  const WHITE = "#fff5ee", PINK = "#ff9fba", PINKD = "#f27ea0";
+  // đĩa + bóng
+  side(1.78, 0, .05, "#eeeef2", 56, 1); disc(1.78, .05, "#fafafd", 3, 56, 1);
+  // tầng dưới
+  const R1 = 1.2, Y1 = .75; side(R1, .05, Y1, WHITE); disc(R1, Y1, PINK, 3, 56, 1);
+  // tầng trên
+  const R2 = .82, Y2 = 1.37; side(R2, Y1, Y2, WHITE); disc(R2, Y2, PINK, 3, 56, 1);
+  for (const [R, yt, drops] of [[R1, Y1, 22], [R2, Y2, 15]]) {          // lớp kem hồng + giọt kem chảy
+    side(R + .012, yt - .09, yt, PINK, 56, 1);
+    for (let i = 0; i < drops; i++) {
+      const th = (i + rnd(-.3, .3)) / drops * TAU, len = rnd(.07, R === R1 ? .3 : .24), d = .042 / R, rr = R + .016, yb = yt - .09 - len;
+      poly([[rr * Math.cos(th - d), yt - .09, rr * Math.sin(th - d)], [rr * Math.cos(th + d), yt - .09, rr * Math.sin(th + d)],
+            [rr * Math.cos(th + d), yb, rr * Math.sin(th + d)], [rr * Math.cos(th - d), yb, rr * Math.sin(th - d)]], [Math.cos(th), 0, Math.sin(th)], PINK, 1, .01);
+      ball((R + .008) * Math.cos(th), yb, (R + .008) * Math.sin(th), .046, PINK);
+    }
+  }
+  // viền kem bèo nhún quanh mép và chân mỗi tầng
+  const ring = (R, y, r, hex, gap) => { const n = Math.floor(TAU * R / gap); for (let i = 0; i < n; i++) { const a = (i + .5) / n * TAU; ball(R * Math.cos(a), y, R * Math.sin(a), r, hex); } };
+  ring(R1 - .04, Y1 + .045, .078, "#fffafa", .17);  ring(R1 + .05, .05 + .06, .09, PINKD, .2);
+  ring(R2 - .04, Y2 + .04, .07, "#fffafa", .15);    ring(R2 + .05, Y1 + .05, .075, "#fffafa", .17);
+  // dâu tây trang trí
+  for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU; straw(1.0 * Math.cos(a), Y1 + .03, 1.0 * Math.sin(a), .3); }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .3; straw(.55 * Math.cos(a), Y2 + .03, .55 * Math.sin(a), .27); }
+  // 3 cây nến sọc xanh trắng
+  for (let i = 0; i < 3; i++) {
+    const a = i / 3 * TAU + Math.PI / 2, cx = .17 * Math.cos(a), cz = .17 * Math.sin(a), H = .5, bands = 6, r = .034;
+    for (let b = 0; b < bands; b++) {
+      const y0 = Y2 + H * b / bands, y1 = Y2 + H * (b + 1) / bands, hex = b % 2 ? "#ffffff" : "#5ec1f2";
+      for (let k = 0; k < 8; k++) {
+        const a0 = k / 8 * TAU, a1 = (k + 1) / 8 * TAU, m = (a0 + a1) / 2;
+        poly([[cx + r * Math.cos(a0), y0, cz + r * Math.sin(a0)], [cx + r * Math.cos(a1), y0, cz + r * Math.sin(a1)],
+              [cx + r * Math.cos(a1), y1, cz + r * Math.sin(a1)], [cx + r * Math.cos(a0), y1, cz + r * Math.sin(a0)]], [Math.cos(m), 0, Math.sin(m)], hex, 1, .01);
+      }
+    }
+    ball(cx, Y2 + H + .005, cz, .026, "#3a2a2a");                        // đầu bấc
+    candleTops.push([cx, Y2 + H + .02, cz]);
+  }
+
+  let S = 0, DPR = 1, running = false, last = 0, t = 0;
+  let yaw = .6, pitch = .5, vyaw = 0, dragging = false, px = 0, py = 0, moved = 0, tdown = 0;
+  let wasOut = false, smokeUntil = 0; const puffs = [];
+  const api = { onTap: null };
+  function fit() { DPR = Math.min(devicePixelRatio || 1, 2); S = cvs.getBoundingClientRect().width; cvs.width = cvs.height = Math.round(S * DPR); }
+  addEventListener("resize", () => running && fit());
+  cvs.addEventListener("pointerdown", e => { dragging = true; px = e.clientX; py = e.clientY; moved = 0; tdown = performance.now(); vyaw = 0; cvs.setPointerCapture(e.pointerId); cvs.style.cursor = "grabbing"; });
+  cvs.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+    yaw += dx * .012; vyaw = dx * .012 * 60; pitch = Math.max(.1, Math.min(1.25, pitch + dy * .01));
+  });
+  const up = () => { if (!dragging) return; dragging = false; cvs.style.cursor = "grab"; if (moved < 8 && performance.now() - tdown < 500 && api.onTap) api.onTap(); };
+  cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", () => { dragging = false; });
+
+  const LX = -.45, LY = -.78, LZ = -.45, D = 5.5;
+  function frame(now) {
+    if (!running) return;
+    const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; t += dt;
+    if (!dragging) { vyaw += (.35 - vyaw) * Math.min(1, dt * 1.6); yaw += vyaw * dt; pitch += (.5 - pitch) * Math.min(1, dt * .4); }
+    const out = cvs.classList.contains("out");
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), sc = S / 4.0;
+    const T = (x, y, z) => {
+      y = -(y - 1.0); const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, s = D / (D + z2);
+      return [x1 * s * sc, y2 * s * sc, z2, s];
+    };
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cvs.width, cvs.height);
+    c.translate(cvs.width / 2, cvs.height / 2); c.scale(DPR, DPR);
+    // bóng đổ mềm dưới đĩa
+    const g0 = T(0, 0, 0);
+    c.save(); c.translate(g0[0], g0[1] + .02 * sc); c.scale(1, Math.max(.22, sp));
+    const sh = c.createRadialGradient(0, 0, sc * .5, 0, 0, sc * 2.25);
+    sh.addColorStop(0, "rgba(0,0,0,.55)"); sh.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = sh; c.beginPath(); c.arc(0, 0, sc * 2.25, 0, TAU); c.fill(); c.restore();
+
+    const items = [];
+    for (const p of polys) {                                             // xoay pháp tuyến, loại mặt quay lưng, tính sáng tối
+      const n = p.n, ny = -n[1], nx1 = n[0] * cy + n[2] * sy, nz1 = -n[0] * sy + n[2] * cy;
+      const ny2 = ny * cp - nz1 * sp, nz2 = ny * sp + nz1 * cp;
+      if (nz2 > .12) continue;
+      const d = Math.max(0, nx1 * LX + ny2 * LY + nz2 * LZ) / 1.007;
+      let k = .42 + .72 * d, add = p.spec ? 70 * Math.pow(d, 14) : 0;
+      const v = p.pts.map(q => T(q[0], q[1], q[2]));
+      let z = 0; for (const q of v) z += q[2];
+      items.push({ z: z / v.length, v, col: `rgb(${Math.min(255, p.col[0] * k + add) | 0},${Math.min(255, p.col[1] * k * .98 + add) | 0},${Math.min(255, p.col[2] * k * .97 + add) | 0})` });
+    }
+    for (const sp_ of sprites) { const q = T(sp_.p[0], sp_.p[1], sp_.p[2]); items.push({ z: q[2], q, sp: sp_ }); }
+    items.sort((a, b) => b.z - a.z);
+    for (const it of items) {
+      if (it.v) {
+        c.beginPath(); c.moveTo(it.v[0][0], it.v[0][1]); for (let i = 1; i < it.v.length; i++) c.lineTo(it.v[i][0], it.v[i][1]); c.closePath();
+        c.fillStyle = it.col; c.fill(); c.strokeStyle = it.col; c.lineWidth = .8; c.stroke();
+      } else {
+        const sp_ = it.sp, q = it.q;
+        if (sp_.w) { const w = sp_.w * q[3] * sc, h = w * 96 / 80; c.drawImage(sp_.img, q[0] - w / 2, q[1] - h * .94, w, h); }
+        else { const d = sp_.r * 2 * q[3] * sc; c.drawImage(sp_.img, q[0] - d / 2, q[1] - d / 2, d, d); }
+      }
+    }
+    // lửa nến + quầng sáng, rồi khói khi đã thổi tắt
+    c.globalCompositeOperation = "lighter";
+    candleTops.forEach((ct, i) => {
+      const q = T(ct[0], ct[1], ct[2]), X = q[0], Y = q[1], fh = .16 * sc * q[3];
+      if (!out) {
+        const fl = 1 + .12 * Math.sin(t * 14 + i * 2) + .06 * Math.sin(t * 23 + i), sw = Math.sin(t * 5 + i * 1.7) * fh * .09;
+        const gl = c.createRadialGradient(X, Y - fh * .6, 1, X, Y - fh * .6, fh * 3);
+        gl.addColorStop(0, "rgba(255,170,60,.5)"); gl.addColorStop(1, "rgba(255,120,30,0)");
+        c.fillStyle = gl; c.fillRect(X - fh * 3, Y - fh * 3.6, fh * 6, fh * 6);
+        const flame = (hh, ww, col) => {
+          c.fillStyle = col; c.beginPath(); c.moveTo(X + sw, Y - hh * fl);
+          c.quadraticCurveTo(X + ww, Y - hh * .35, X, Y); c.quadraticCurveTo(X - ww, Y - hh * .35, X + sw, Y - hh * fl); c.fill();
+        };
+        flame(fh * 1.45, fh * .6, "rgba(255,140,20,.95)"); flame(fh * 1.0, fh * .36, "rgba(255,235,140,1)");
+      } else if (t < smokeUntil && Math.random() < .35) puffs.push({ x: X, y: Y - fh * .3, vx: rnd(-5, 5), vy: -rnd(22, 38), r: rnd(2, 4), life: 0, max: rnd(1.2, 2) });
+    });
+    c.globalCompositeOperation = "source-over";
+    if (out && !wasOut) { wasOut = true; smokeUntil = t + 1.6; }
+    for (let i = puffs.length - 1; i >= 0; i--) {
+      const p = puffs[i]; p.life += dt; if (p.life > p.max) { puffs.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      c.fillStyle = `rgba(225,225,235,${(1 - p.life / p.max) * .35})`; c.beginPath(); c.arc(p.x, p.y, p.r + p.life * 9, 0, TAU); c.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  api.start = () => { fit(); running = true; last = performance.now(); requestAnimationFrame(frame); };
+  api.stop = () => { running = false; };
+  return api;
+})();
+
 /* ---- Quả dâu 3D bằng hạt, đập như trái tim, kéo để xoay 360° ---- */
 const berry = (() => {
   const cvs = $("berry"), c = cvs.getContext("2d");
   const TOPY = -.95, BOTY = .95;
-  const hw = y => {                                      // bán kính theo độ cao: vai tròn, thon xuống mũi tròn
+  const hw = y => {                                      // bán kính theo độ cao: bầu tròn, vai phính, mũi bo tù
     const u = (y - TOPY) / (BOTY - TOPY);
-    return u <= 0 || u >= 1 ? 0 : 1.12 * Math.pow(Math.sin(Math.PI * Math.pow(u, .56)), .5);   // bầu tròn, vai phính, mũi bo tù
+    return u <= 0 || u >= 1 ? 0 : 1.12 * Math.pow(Math.sin(Math.PI * Math.pow(u, .56)), .5);
   };
   const rnd = (a, b) => a + Math.random() * (b - a);
   const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
-  // bảng tra y của mặt vai theo bán kính (nửa trên), để đặt lá nằm sát vai quả
-  const shoulder = [];
+  const shoulder = [];                                   // y của mặt vai theo bán kính, để đặt lá sát vai quả
   for (let i = 0; i <= 200; i++) { const y = TOPY + (i / 200) * 1.0; shoulder.push([hw(y), y]); }
   const ySurf = rho => { for (const [r, y] of shoulder) if (r >= rho) return y; return shoulder[shoulder.length - 1][1]; };
 
-  const P = [];   // hx,hy,hz: vị trí gốc; k: hệ số nở khi đập; sd: hạt dâu
-  const add = (hx, hy, hz, r, hue, l, a, k, sd) => P.push({ hx, hy, hz, x: rnd(-3, 3), y: rnd(-3, 3), z: rnd(-3, 3), r, hue, l, a, k, sd, ph: Math.random() * 6.28, dl: rnd(0, .8) });
+  // bảng màu lượng tử hoá: hạt cùng màu được vẽ liền nhau, đỡ phải đổi màu liên tục (nhẹ máy hơn)
+  const pal = [], palIdx = {};
+  const ci = (h, l) => {
+    h = Math.round(h / 4) * 4; l = Math.max(10, Math.min(94, Math.round(l / 4) * 4));
+    const k = h * 100 + l;
+    if (!(k in palIdx)) { palIdx[k] = pal.length; pal.push(`hsl(${h},92%,${l}%)`); }
+    return palIdx[k];
+  };
+  const P = [];   // hx,hy,hz: vị trí gốc; k: hệ số nở khi đập; sd: hạt lấp lánh
+  const add = (hx, hy, hz, r, hue, l, a, k, sd) => P.push({ hx, hy, hz, x: rnd(-3, 3), y: rnd(-3, 3), z: rnd(-3, 3), r, ci: ci(hue, l), a, k, sd, ph: Math.random() * 6.28, dl: rnd(0, .8) });
 
-  // 1) mặt quả: hạt rải trên mặt tròn xoay (nhìn nghiêng thì tự dày lên ở mép giống ảnh mẫu)
-  for (let n = 0; n < 7000;) {
+  // hố hạt dâu xếp xoắn ốc (golden angle): quanh mỗi hố vỏ lõm xuống, xung quanh gồ lên -> vỏ sần sùi
+  const NS = 150, SEEDS = [];
+  for (let i = 0; i < NS; i++) SEEDS.push([i * 2.39996 % 6.2832, TOPY + .3 + (i / (NS - 1)) * (BOTY - TOPY - .45)]);
+  const bumpAt = (th, y, r) => {
+    let d = 9;
+    for (const [st, sy] of SEEDS) {
+      let dt = Math.abs(th - st) % 6.2832; if (dt > 3.1416) dt = 6.2832 - dt;
+      const q = Math.hypot(dt * r, y - sy); if (q < d) d = q;
+    }
+    return -.05 * Math.exp(-((d / .06) ** 2)) + .038 * Math.exp(-(((d - .125) / .05) ** 2));
+  };
+
+  // 1) vỏ quả: dày đặc, sần
+  for (let n = 0; n < 13000;) {
     const y = rnd(TOPY, BOTY), r = hw(y);
     if (Math.random() > r) continue;
-    const th = rnd(0, 6.2832), rr = r * (1 + gauss() * .02);
-    add(rr * Math.cos(th), y, rr * Math.sin(th), rnd(.6, 1.5), rnd(345, 360), rnd(52, 78), rnd(.6, 1), 1 + .03 * Math.hypot(r, y)); n++;
+    const th = rnd(0, 6.2832), b = bumpAt(th, y, r), rr = Math.max(.01, r + b + gauss() * .018);
+    add(rr * Math.cos(th), y, rr * Math.sin(th), rnd(.6, 1.5), rnd(346, 360), 58 + b * 330 + rnd(-8, 8), rnd(.6, 1), 1 + .03 * Math.hypot(r, y)); n++;
   }
-  // 2) ruột: thưa và tối
-  for (let n = 0; n < 1300;) {
-    const y = rnd(TOPY, BOTY), r = hw(y) * Math.sqrt(Math.random()) * .93;
+  // 2) ruột: thưa, tối
+  for (let n = 0; n < 2200;) {
+    const y = rnd(TOPY, BOTY), r = hw(y) * Math.sqrt(Math.random()) * .92;
     if (Math.random() > hw(y)) continue;
     const th = rnd(0, 6.2832);
-    add(r * Math.cos(th), y, r * Math.sin(th), rnd(.5, 1.1), rnd(345, 360), rnd(28, 44), rnd(.3, .55), 1.02); n++;
+    add(r * Math.cos(th), y, r * Math.sin(th), rnd(.5, 1.1), rnd(346, 360), rnd(28, 44), rnd(.3, .55), 1.02); n++;
   }
   // 3) quầng hạt tản ra ngoài
-  for (let n = 0; n < 1700;) {
+  for (let n = 0; n < 2400;) {
     const y = rnd(TOPY - .05, BOTY + .05), r = hw(y);
     if (Math.random() > r + .1) continue;
     const th = rnd(0, 6.2832), g = Math.abs(gauss()) * .17 + .02;
     add((r + g) * Math.cos(th), y + (y < TOPY + .2 ? -g * .6 : y > BOTY - .2 ? g * .6 : 0) + rnd(-.04, .04), (r + g) * Math.sin(th),
         rnd(.5, 1.3), rnd(340, 358), rnd(30, 52), rnd(.25, .65), 1.06); n++;
   }
-  // 4) đài hoa: 7 lá nhọn xoè quanh đỉnh, nằm sát vai quả; cuống nhỏ ở giữa
-  for (let i = 0; i < 7; i++) {
-    const phi = i / 7 * 6.2832 + .3, L = rnd(.95, 1.15), cp = Math.cos(phi), sp = Math.sin(phi);
-    for (let j = 0; j < 300; j++) {
-      const t = Math.random(), w = .17 * Math.pow(Math.sin(Math.PI * t), .8), s = Math.random() < .5 ? rnd(.75, 1) : rnd(-1, 1);
-      const rho = .04 + t * L, y = ySurf(Math.min(rho, 1.05)) - .13 - .1 * Math.sin(Math.PI * t) + Math.max(0, rho - 1.05) * .5 + Math.sin(Math.PI * t) * -.04;
-      const tx = -sp, tz = cp, edge = Math.abs(s) > .75;
-      add(rho * cp + tx * w * s, y, rho * sp + tz * w * s, rnd(.9, 1.8), rnd(350, 360), edge ? rnd(70, 85) : rnd(45, 60), 1, 1.02);
+  // 4) hạt dâu vàng nằm trong từng hố
+  for (const [th, y] of SEEDS) {
+    const r = hw(y) - .045;
+    for (let j = 0; j < 8; j++) {
+      const a = th + rnd(-.03, .03) / Math.max(.3, hw(y)), yy = y + rnd(-.035, .035);
+      add((r) * Math.cos(a), yy, (r) * Math.sin(a), rnd(1.4, 2.2), rnd(42, 52), rnd(72, 86), 1, 1.03, 1);
     }
   }
-  for (let j = 0; j < 160; j++) { const t = Math.random(), th = rnd(0, 6.28); add(.07 * Math.cos(th) + t * .1, TOPY - .02 - t * .3, .07 * Math.sin(th), rnd(.8, 1.5), 355, rnd(40, 60), .9, 1.0); }
-  // 5) hạt dâu sáng trên mặt, xếp xoắn ốc
-  for (let i = 0; i < 90; i++) {
-    const y = TOPY + .45 + (i / 89) * (BOTY - TOPY - .6), th = i * 2.39996, r = hw(y) * 1.012;
-    add(r * Math.cos(th), y, r * Math.sin(th), rnd(1.8, 2.6), rnd(345, 355), 86, 1, 1.03, 1);
+  // 5) đài hoa xanh nhiều tầng: tầng dưới dài và ôm sát vai, tầng trên ngắn dần và vươn cao
+  const TIERS = [
+    { n: 8, L: 1.25, w: .20, lift: .10, arch: .10, ph: .10, n_p: 300, hue: 122, lo: 26, hi: 58 },
+    { n: 7, L: 1.00, w: .17, lift: .20, arch: .16, ph: .55, n_p: 250, hue: 112, lo: 32, hi: 64 },
+    { n: 6, L: .74,  w: .14, lift: .31, arch: .22, ph: .20, n_p: 190, hue: 104, lo: 38, hi: 70 },
+    { n: 5, L: .46,  w: .11, lift: .42, arch: .28, ph: .85, n_p: 130, hue: 96,  lo: 44, hi: 76 },
+  ];
+  for (const T of TIERS) {
+    for (let i = 0; i < T.n; i++) {
+      const phi = (i + T.ph) / T.n * 6.2832, L = T.L * rnd(.92, 1.06), cp = Math.cos(phi), sp = Math.sin(phi);
+      for (let j = 0; j < T.n_p; j++) {
+        const t = Math.pow(Math.random(), .9), w = T.w * Math.pow(Math.sin(Math.PI * t), .8);
+        const s = Math.random() < .45 ? rnd(.78, 1) : (Math.random() < .25 ? rnd(-.08, .08) : rnd(-1, 1));   // mép, gân giữa, phiến lá
+        const sgn = Math.random() < .5 ? -1 : 1, rho = .04 + t * L;
+        const y = ySurf(Math.min(rho, 1.05)) - T.lift - T.arch * Math.sin(Math.PI * t) + Math.max(0, rho - 1.05) * .55 + Math.pow(t, 3) * .12;
+        const lat = w * s * sgn, edge = Math.abs(s) > .78, vein = Math.abs(s) < .08;
+        add(rho * cp - sp * lat, y, rho * sp + cp * lat, rnd(.9, 1.7), T.hue + rnd(-6, 6), edge ? T.hi : vein ? T.hi - 6 : rnd(T.lo, T.hi - 14), edge || vein ? 1 : .8, 1.02);
+      }
+    }
   }
+  for (let j = 0; j < 260; j++) {                        // cuống
+    const t = Math.random(), th = rnd(0, 6.28), rr = .06 * (1 - .3 * t);
+    add(rr * Math.cos(th) + .05 * t * t, TOPY - .18 - t * .34, rr * Math.sin(th), rnd(1, 1.8), 100, rnd(40, 62), 1, 1.0);
+  }
+  P.sort((a, b) => a.ci - b.ci);                         // gom theo màu để đỡ đổi fillStyle
 
-  let S = 0, DPR = 1, t0 = 0, running = false, last = 0;
-  let yaw = .5, pitch = -.18, vyaw = 0, dragging = false, px = 0, py = 0, idle = 0;
+  let S = 0, DPR = 1, t0 = 0, running = false, last = 0, ema = .016, step = 1;
+  let yaw = .5, pitch = -.18, vyaw = 0, dragging = false, px = 0, py = 0;
   function fit() { DPR = Math.min(devicePixelRatio || 1, 2); S = cvs.getBoundingClientRect().width; cvs.width = cvs.height = Math.round(S * DPR); }
   addEventListener("resize", () => running && fit());
   cvs.addEventListener("pointerdown", e => { dragging = true; px = e.clientX; py = e.clientY; vyaw = 0; cvs.setPointerCapture(e.pointerId); cvs.style.cursor = "grabbing"; });
   cvs.addEventListener("pointermove", e => {
     if (!dragging) return;
     const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY;
-    yaw += dx * .012; vyaw = dx * .012 * 60;                                  // rad/s để quay tiếp theo quán tính
+    yaw += dx * .012; vyaw = dx * .012 * 60;
     pitch = Math.max(-1.3, Math.min(1.3, pitch + dy * .01));
   });
-  const up = () => { dragging = false; cvs.style.cursor = "grab"; idle = 0; };
+  const up = () => { dragging = false; cvs.style.cursor = "grab"; };
   cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", up);
 
-  const bump = (p, cc, w) => Math.exp(-(((p - cc) / w) ** 2));
-  const beat = t => { const p = t % 1.0; return Math.max(bump(p, .08, .06), .65 * bump(p, .3, .07)); };
+  // nhịp đập đơn như tim: bóp nhanh rồi thả chậm dần (~70 nhịp/phút)
+  const PERIOD = .86;
+  const beat = t => { const p = t % PERIOD; return p < .09 ? Math.pow(p / .09, 2) : Math.exp(-(p - .09) / .2); };
 
   function frame(now) {
     if (!running) return;
     const t = (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
-    if (!dragging) {                                                          // quán tính rồi tự xoay chậm
-      idle += dt; vyaw += (.55 - vyaw) * Math.min(1, dt * 1.6); yaw += vyaw * dt;
+    if (!dragging) {
+      vyaw += (.55 - vyaw) * Math.min(1, dt * 1.6); yaw += vyaw * dt;
       pitch += (-.18 - pitch) * Math.min(1, dt * .4);
     }
-    const pulse = beat(t), sc = S / 3.0, grow = 1 + .075 * pulse;
+    const pulse = beat(t), sc = S / 3.0, grow = 1 + .09 * pulse;
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), D = 4.2;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cvs.width, cvs.height);
     c.translate(cvs.width / 2, cvs.height / 2); c.scale(DPR, DPR);
     const g = c.createRadialGradient(0, 0, 4, 0, 0, S * .55);
-    g.addColorStop(0, `hsla(350,90%,45%,${.2 + .22 * pulse})`); g.addColorStop(1, "hsla(350,90%,30%,0)");
+    g.addColorStop(0, `hsla(350,90%,45%,${.18 + .26 * pulse})`); g.addColorStop(1, "hsla(350,90%,30%,0)");
     c.fillStyle = g; c.fillRect(-S, -S, S * 2, S * 2);
     c.globalCompositeOperation = "lighter";
-    for (const p of P) {
+    let cur = -1;
+    ema += (dt - ema) * .08; step = ema > .03 ? 2 : ema < .019 ? 1 : step;   // máy yếu: vẽ thưa một nửa, hạt to hơn
+    for (let pi = 0; pi < P.length; pi += step) {
+      const p = P[pi];
       const k = Math.min(1, Math.max(0, (t - p.dl) / 1.8)), e = 1 - Math.pow(1 - k, 3);
-      const f = 1 + (grow - 1) * p.k * 1.15 + .012 * Math.sin(t * 2 + p.ph);
-      const tx = p.hx * f + .01 * Math.sin(t * 1.6 + p.ph * 3), ty = p.hy * f + .01 * Math.cos(t * 1.3 + p.ph * 2), tz = p.hz * f + .01 * Math.sin(t * 1.1 + p.ph);
+      const f = 1 + (grow - 1) * p.k * 1.15 + .008 * Math.sin(t * 2 + p.ph);
+      const tx = p.hx * f + .006 * Math.sin(t * 1.6 + p.ph * 3), ty = p.hy * f + .006 * Math.cos(t * 1.3 + p.ph * 2), tz = p.hz * f + .006 * Math.sin(t * 1.1 + p.ph);
       const ease = .04 + .1 * e;
       p.x += (tx - p.x) * ease; p.y += (ty - p.y) * ease; p.z += (tz - p.z) * ease;
-      // xoay quanh trục Y (yaw) rồi nghiêng quanh trục X (pitch), chiếu phối cảnh
       const x1 = p.x * cy + p.z * sy, z1 = -p.x * sy + p.z * cy;
       const y2 = p.y * cp - z1 * sp, z2 = p.y * sp + z1 * cp;
       const s = D / (D + z2), X = x1 * s * sc, Y = y2 * s * sc;
-      const near = Math.max(0, Math.min(1, (1.2 - z2) / 2.4));               // 1 = gần camera
-      const tw = p.sd ? .65 + .35 * Math.sin(t * 3 + p.ph) : 1;
-      const a = Math.min(1, p.a * (.85 + .35 * pulse) * (.3 + .8 * near) * tw);
-      c.fillStyle = `hsla(${p.hue},95%,${Math.min(92, p.l + 10 * pulse)}%,${a})`;
-      const r = p.r * s * (1 + .25 * pulse) * (.85 + .3 * near);
+      const near = Math.max(0, Math.min(1, (1.2 - z2) / 2.4));
+      const tw = p.sd ? .75 + .25 * Math.sin(t * 3 + p.ph) : 1;
+      if (p.ci !== cur) { cur = p.ci; c.fillStyle = pal[cur]; }
+      c.globalAlpha = Math.min(1, p.a * (.8 + .4 * pulse) * (.3 + .8 * near) * tw);
+      const r = p.r * s * (1 + .25 * pulse) * (.85 + .3 * near) * (step > 1 ? 1.4 : 1);
       c.fillRect(X - r / 2, Y - r / 2, r, r);
     }
-    c.globalCompositeOperation = "source-over";
+    c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
     requestAnimationFrame(frame);
   }
   return { start() { cvs.classList.remove("hide"); fit(); running = true; t0 = last = performance.now(); requestAnimationFrame(frame); requestAnimationFrame(() => cvs.classList.add("show")); } };
@@ -247,24 +458,27 @@ const berry = (() => {
 $("open").onclick = () => {
   $("open").classList.add("hide");
   $("title").innerHTML = `🎉 Chúc mừng sinh nhật <span>${NAME}</span>! 🎉`;
-  $("cake").classList.remove("hide");
+  $("stage").classList.remove("hide");
+  cake.start();
   $("hint").classList.remove("hide");
   burst(innerWidth / 2, innerHeight / 2, 200);
   playSong();
 };
 
-$("cake").onclick = () => {
-  if ($("cake").classList.contains("out")) return;
-  $("cake").classList.add("out");
+cake.onTap = () => {                                  // bấm vào bánh: thổi nến
+  const ck = $("cake");
+  if (ck.classList.contains("out")) return;
+  ck.classList.add("out");
   $("hint").classList.add("hide");
   burst(innerWidth * .25, innerHeight * .6); burst(innerWidth * .75, innerHeight * .6);
-  setTimeout(() => {                                  // bánh mờ đi, quả dâu hiện ra
-    $("cake").classList.add("hide");
+  setTimeout(() => {                                  // bánh mờ dần, quả dâu hiện ra
+    ck.classList.add("fade");
     document.body.classList.add("berry-on");
     berry.start();
     $("hint").textContent = "🔄 Kéo để xoay quả dâu 360°"; $("hint").classList.remove("hide");
-  }, 350);
-  setTimeout(() => typeText(MESSAGE, $("msg")), 1500);
+  }, 1100);
+  setTimeout(() => { ck.classList.add("hide"); cake.stop(); }, 1800);
+  setTimeout(() => typeText(MESSAGE, $("msg")), 2200);
 };
 </script>
 </body>
