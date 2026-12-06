@@ -507,7 +507,7 @@ const berry = (() => {
   const PH = MEMORIES.map((m, i) => {
     const k = i % 3, j = seen[k]++, n = cnt[k], R = SHELLS[k].R;
     const az = (j + .5 * k) / n * 6.2832 + k * .9, el = -.75 + 1.5 * ((j * .618 + k * .31) % 1), ch = Math.cos(el);
-    const ph = { x: R * ch * Math.cos(az), y: R * Math.sin(el), z: R * ch * Math.sin(az), R, w: R * SHELLS[k].c, ratio: SHELLS[k].Rin / R, img: new Image(), ok: false };
+    const ph = { x: R * ch * Math.cos(az), y: R * Math.sin(el), z: R * ch * Math.sin(az), R, w: R * SHELLS[k].c, ratio: SHELLS[k].Rin / R, k, stag: (i % 7) * .07, img: new Image(), ok: false };
     ph.img.onload = () => { ph.ok = true; }; ph.img.src = m.src;
     for (let q = 0; q < 26; q++) add(ph.x + gauss() * .05, ph.y + CY + gauss() * .05, ph.z + gauss() * .05, rnd(1.6, 2.6), rnd(345, 355), 86, 1, 1.0, 1);   // ở xa: chỉ là cụm hạt lấp lánh
     return ph;
@@ -533,6 +533,8 @@ const berry = (() => {
   let W = 0, H = 0, DPR = 1, t0 = 0, running = false, last = 0, ema = .016, step = 1;
   let yaw = .5, pitch = -.18, vyaw = 0, dragging = false, px = 0, py = 0;
   let sens = .012, sgnYaw = -1, sgnPitch = 1;               // độ nhạy kéo và chiều quay (đổi chiều khi đã ở trong tâm)
+  const orbit = [0, 0, 0], OMEGA = [.07, -.05, .035];          // 3 tầng ảnh quay quanh người đứng ở tâm, tầng xen kẽ ngược chiều nhau
+  let hx = 1e9, hy = 1e9, shoot = [], nextShoot = 0, hovered = false;
   let zoom = 1, zt = 1, multi = false, moved = 0, tdown = 0, pinch0 = 1, zt0 = 1;
   const ptrs = new Map(), api = { onZoom: null };
   const setZoom = v => { zt = Math.max(1, Math.min(4.5, v)); if (zt > 1.15 && api.onZoom) api.onZoom(); };
@@ -567,6 +569,8 @@ const berry = (() => {
       dragging = false; cvs.style.cursor = "grab"; if (tap) tapAt(e.clientX, e.clientY);
     } else if (ptrs.size === 1) { const [a] = [...ptrs.values()]; px = a[0]; py = a[1]; dragging = true; }   // nhả một ngón sau khi chụm: tiếp tục xoay
   };
+  cvs.addEventListener("pointermove", e => { if (e.pointerType === "mouse") { const r = cvs.getBoundingClientRect(); hx = e.clientX - r.left - W / 2; hy = e.clientY - r.top - H / 2; } });   // rê chuột để ảnh phồng lên
+  cvs.addEventListener("pointerleave", () => { hx = hy = 1e9; });
   cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", up);
   cvs.addEventListener("wheel", e => { e.preventDefault(); setZoom(zt * Math.exp(-e.deltaY * .0015)); }, { passive: false });   // cuộn chuột / vuốt hai ngón trên touchpad
   const rr_ = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
@@ -649,14 +653,27 @@ const berry = (() => {
         c.fillRect(X - r / 2, Y - r / 2, r, r);
       }
     }
+    if (ue > .3) {                                        // sao băng đỏ/vàng thỉnh thoảng vụt qua
+      if (t > nextShoot) { shoot.push({ x: rnd(-W / 2, W / 2), y: rnd(-H / 2, 0), vx: rnd(450, 850) * (Math.random() < .5 ? -1 : 1), vy: rnd(220, 480), life: 0, max: rnd(.7, 1.2), h: Math.random() < .5 ? 44 : 354 }); nextShoot = t + rnd(1.2, 3.5); }
+    }
+    for (let i = shoot.length - 1; i >= 0; i--) {
+      const q = shoot[i]; q.life += dt; if (q.life > q.max) { shoot.splice(i, 1); continue; }
+      q.x += q.vx * dt; q.y += q.vy * dt;
+      const k = 1 - q.life / q.max, tx = q.x - q.vx * .13, ty = q.y - q.vy * .13, gs = c.createLinearGradient(q.x, q.y, tx, ty);
+      gs.addColorStop(0, `hsla(${q.h},95%,82%,${k * ue})`); gs.addColorStop(1, `hsla(${q.h},95%,60%,0)`);
+      c.globalAlpha = 1; c.strokeStyle = gs; c.lineWidth = 2.2; c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(tx, ty); c.stroke();
+    }
     c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
     // ảnh kỷ niệm: hiện dần khi phóng to; ở tâm quả dâu thì bao quanh 360° theo nhiều tầng
-    hits.length = 0;
+    hits.length = 0; hovered = false;
+    for (let k = 0; k < 3; k++) orbit[k] += OMEGA[k] * dt * ue;
     const za = Math.max(0, Math.min(1, (zoom - 1.35) / 1.1));
     if (za > .02) {
       const list = [], f = 1 + (grow - 1) * 1.2;
       for (let i = 0; i < PH.length; i++) {
-        const ph = PH[i], rho = 1 + ue * (ph.ratio - 1), qx = ph.x * f * rho, qy = ph.y * f * rho, qz = ph.z * f * rho;
+        const ph = PH[i], ue_i = Math.max(0, Math.min(1, ue * 1.6 - ph.stag)), ui = ue_i * ue_i * (3 - 2 * ue_i), rho = 1 + ui * (ph.ratio - 1);   // ảnh bay ra xa lần lượt, không đồng loạt
+        const oa = orbit[ph.k], ca = Math.cos(oa), sa = Math.sin(oa), ox = ph.x * ca + ph.z * sa, oz = -ph.x * sa + ph.z * ca;       // quay quanh người xem
+        const bob = .14 * ui * rho * Math.sin(t * .55 + i * 1.7), qx = ox * f * rho, qy = ph.y * f * rho + bob, qz = oz * f * rho;       // bồng bềnh lên xuống
         const x1 = qx * cy + qz * sy, z1 = -qx * sy + qz * cy, y2 = qy * cp - z1 * sp, z2 = qy * sp + z1 * cp, dep = Dc + z2;
         if (dep < .12) continue;
         const m = F / dep;
@@ -664,13 +681,22 @@ const berry = (() => {
       }
       list.sort((a, b) => b.z - a.z);
       for (const it of list) {
-        const near = Math.max(0, Math.min(1, (1.2 - it.z) / 2.4)), a = za * ((1 - ue) * (.4 + .6 * near) + ue * .95), w = it.ph.w * Math.pow(it.rho, .65) * it.m * (.5 + .5 * za);   // ở xa thì ảnh nhỏ lại -> cảm giác không gian rộng
+        const near = Math.max(0, Math.min(1, (1.2 - it.z) / 2.4)), a = za * ((1 - ue) * (.4 + .6 * near) + ue * .95);
+        let w = it.ph.w * Math.pow(it.rho, .65) * it.m * (.5 + .5 * za);   // ở xa thì ảnh nhỏ lại -> cảm giác không gian rộng
+        const dd = Math.hypot(it.X, it.Y) / (.3 * Math.min(W, H)); w *= 1 + .22 * ue * Math.exp(-dd * dd);   // ảnh ở giữa tầm mắt phồng lên như được soi sáng
+        const hov = Math.abs(it.X - hx) <= w / 2 && Math.abs(it.Y - hy) <= w / 2; if (hov) { w *= 1.12; hovered = true; }
         if (Math.abs(it.X) > W / 2 + w || Math.abs(it.Y) > H / 2 + w) continue;       // ngoài màn hình thì khỏi vẽ
+        if (ue > .05) {                                                                // quầng sáng sau ảnh: vàng / đỏ / cam theo tầng
+          const hue = [42, 352, 22][it.ph.k], R = w * 1.05, gh = c.createRadialGradient(it.X, it.Y, w * .25, it.X, it.Y, R);
+          gh.addColorStop(0, `hsla(${hue},95%,60%,${.4 * a * ue * (hov ? 1.5 : 1)})`); gh.addColorStop(1, `hsla(${hue},95%,50%,0)`);
+          c.globalCompositeOperation = "lighter"; c.globalAlpha = 1; c.fillStyle = gh; c.fillRect(it.X - R, it.Y - R, R * 2, R * 2); c.globalCompositeOperation = "source-over";
+        }
         card(it.ph, it.X, it.Y, w, a);
         if (a > .5) hits.push({ x: it.X, y: it.Y, w, i: it.i });
       }
       c.globalAlpha = 1;
     }
+    if (!dragging) cvs.style.cursor = hovered ? "pointer" : "grab";
     requestAnimationFrame(frame);
   }
   api.start = () => { cvs.classList.remove("hide"); fit(); running = true; t0 = last = performance.now(); requestAnimationFrame(frame); requestAnimationFrame(() => cvs.classList.add("show")); };
