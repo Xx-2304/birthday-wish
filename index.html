@@ -122,43 +122,59 @@ function typeText(text, el, speed = 45) {
   }, speed);
 }
 
-/* ---- Nền: các dải chữ HAPPY BIRTHDAY chảy dọc từ trên xuống (nền đen, chữ đỏ) ---- */
+/* ---- Nền kiểu "IT/Matrix": 2 lớp chữ HAPPY BIRTHDAY chảy dọc, đan xen nhau (nền đen, chữ đỏ) ---- */
 (() => {
-  const cv = $("rain"), c = cv.getContext("2d"), TEXT = "HAPPY BIRTHDAY ", N = TEXT.length;
-  let W, H, DPR, fs, cw, rh, cols, rows, streams = [], last = 0;
+  const cv = $("rain"), c = cv.getContext("2d"), TEXT = "HAPPY BIRTHDAY ", N = TEXT.length, LET = "HAPYBIRTD";
+  let W, H, DPR, layers = [], last = 0;
   const rnd = (a, b) => a + Math.random() * (b - a);
+  const rl = () => LET[(Math.random() * LET.length) | 0];
+  function makeLayer(fs, spd, alpha, nHeads, lenMin, lenMax) {
+    const L = { fs, cw: fs * .95, rh: fs * 1.12, alpha, spd, lenMin, lenMax, cols: [] };
+    L.nc = Math.ceil(W / L.cw) + 1; L.rows = Math.ceil(H / L.rh) + 1;
+    for (let i = 0; i < L.nc; i++) {
+      const hs = [];
+      for (let k = 0; k < nHeads; k++) hs.push({ pos: rnd(-L.rows, L.rows * 1.2), len: rnd(lenMin, lenMax) | 0, v: rnd(spd[0], spd[1]) });
+      L.cols.push({ x: i * L.cw + L.cw / 2, idx: (Math.random() * N) | 0, hs, cell: Array.from({ length: L.rows }, rl) });
+    }
+    return L;
+  }
   function build() {
     DPR = Math.min(devicePixelRatio || 1, 3); W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);          // 1 điểm ảnh canvas = 1 điểm ảnh màn hình thật
-    fs = Math.max(16, Math.min(26, W / 42)); cw = fs * .95; rh = fs * 1.12;
-    cols = Math.ceil(W / cw) + 1; rows = Math.ceil(H / rh) + 1;
-    streams = [];
-    for (let i = 0; i < cols; i++) {                    // mỗi cột có 3 dải chạy lệch nhau, nối đuôi nhau
-      const hs = [];
-      for (let k = 0; k < 3; k++) hs.push({ len: rnd(10, 26) | 0, speed: rnd(5, 13), pos: rnd(-8, rows + 20) });
-      streams.push({ off: (Math.random() * N) | 0, hs });
+    const f = Math.max(18, Math.min(28, W / 38));
+    layers = [makeLayer(Math.max(11, f * .62), [4, 9], .5, 2, 8, 20),         // lớp xa: nhỏ, mờ, chậm
+              makeLayer(f, [8, 18], 1, 2, 12, 28)];                           // lớp gần: to, sáng, nhanh
+  }
+  function drawLayer(L, dt) {
+    c.font = `700 ${Math.round(L.fs * L.DPRfs)}px Consolas, "Courier New", monospace`;
+    let glow = false, cur = "";
+    for (const col of L.cols) {
+      const X = Math.round(col.x * DPR);
+      for (const h of col.hs) {
+        const prev = Math.floor(h.pos); h.pos += h.v * dt;
+        for (let r = prev + 1; r <= Math.floor(h.pos); r++) if (r >= 0 && r < L.rows) col.cell[r] = TEXT[col.idx++ % N];   // đầu dải viết ra từng chữ: H-A-P-P-Y B-I-R-T-H-D-A-Y
+        if (h.pos - h.len > L.rows) { h.pos = -rnd(0, L.rows * .7); h.len = rnd(L.lenMin, L.lenMax) | 0; h.v = rnd(L.spd[0], L.spd[1]); }
+      }
+      for (let r = 0; r < L.rows; r++) {
+        let a = 0, head = false;
+        for (const h of col.hs) { const d = h.pos - r; if (d >= 0 && d < h.len) { const v = Math.pow(1 - d / h.len, 1.6); if (v > a) { a = v; head = d < 1; } } }
+        if (a < .05) continue;
+        if (!head && Math.random() < .004) col.cell[r] = rl();                // thỉnh thoảng nhấp nháy đổi chữ
+        const ch = col.cell[r]; if (ch === " ") continue;
+        const color = head ? "#ffe6e9" : a > .72 ? "#ff4d63" : "#d8182f";
+        if (head !== glow) { c.shadowBlur = head ? Math.round(10 * DPR) : 0; glow = head; }
+        if (color !== cur) { c.fillStyle = color; cur = color; }
+        c.globalAlpha = head ? Math.min(1, .95 * L.alpha + .05) : a * .75 * L.alpha;
+        c.fillText(ch, X, Math.round((r * L.rh + L.rh / 2) * DPR));
+      }
     }
+    c.shadowBlur = 0;
   }
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
-    c.font = `700 ${Math.round(fs * DPR)}px Consolas, "Courier New", monospace`;   // vẽ chữ trực tiếp, không co giãn ảnh -> nét
-    c.textAlign = "center"; c.textBaseline = "middle";
-    let cur = "";
-    for (let i = 0; i < cols; i++) {
-      const st = streams[i], X = Math.round((i * cw + cw / 2) * DPR);
-      for (const h of st.hs) { h.pos += h.speed * dt; if (h.pos - h.len > rows) { h.pos = -rnd(0, 14); h.len = rnd(10, 26) | 0; h.speed = rnd(5, 13); } }
-      for (let r = 0; r < rows; r++) {
-        let a = 0, head = false;
-        for (const h of st.hs) { const d = h.pos - r; if (d >= 0 && d < h.len) { const v = Math.pow(1 - d / h.len, 1.7); if (v > a) { a = v; head = d < 1; } } }
-        if (a < .05) continue;                                            // chỉ vẽ chữ nơi có dải đi qua -> nhìn rõ chữ chạy
-        const ch = TEXT[(r + st.off) % N]; if (ch === " ") continue;     // chữ đọc từ trên xuống: H-A-P-P-Y B-I-R-T-H-D-A-Y
-        const col = head ? "#ffb3bb" : "#d8182f";
-        if (col !== cur) { c.fillStyle = col; cur = col; }
-        c.globalAlpha = head ? .95 : a * .7;
-        c.fillText(ch, X, Math.round((r * rh + rh / 2) * DPR));
-      }
-    }
+    c.textAlign = "center"; c.textBaseline = "middle"; c.shadowColor = "#ff2a44";
+    for (const L of layers) { L.DPRfs = DPR; drawLayer(L, dt); }
     c.globalAlpha = 1;
     requestAnimationFrame(frame);
   }
