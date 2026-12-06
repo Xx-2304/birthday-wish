@@ -126,15 +126,15 @@
     .cheese-piece { display: grid; place-items: center; width: 7%; aspect-ratio: 1; }
   .cheese-piece img, #cheese-flight img { display: block; width: 100%; pointer-events: none; }
   .cheese-piece img { transform: rotate(var(--tilt)); filter: drop-shadow(1px 4px 3px #000a); }
-  #hint .cheese-instruction { display: block; margin-top: 5px; color: #ffdb8d; }
+  #hint .cheese-instruction { display: block; margin-bottom: 5px; color: #ffdb8d; }
   .cheese-piece:hover, .cheese-target:hover { transform: translate(-50%, -50%) scale(1.09); }
-  .cheese-target { width: 12%; height: 17%; border: 2px dashed #ffd46d; border-radius: 50%; }
+  .cheese-target { width: 10.5%; height: 15.5%; border: 2px dashed #ffd46d; border-radius: 50%; }
   .cheese-target:hover, .cheese-target:focus-visible { background: #ffcb5233; border-style: solid; }
   #cheese-note { position: absolute; inset: auto 0 0; color: #fff2bf; font-size: 13px; text-shadow: 0 1px 5px #000; }
   #cheese-flight, #cheese-splat { position: absolute; transform: translate(-50%, -50%); }
   #cheese-flight { width: 8%; filter: drop-shadow(1px 3px 4px #30170080); }
   #cheese-splat {
-    left: 89%; top: 48%; width: 9%; aspect-ratio: 1.12;
+    left: 90%; top: 47.6%; width: 9%; aspect-ratio: 1.12;
     filter: drop-shadow(1px 3px 2px #6724009e);
     animation: cheese-impact .24s ease-out both;
   }
@@ -151,6 +151,41 @@
     55% { transform: translate(-50%, -50%) scale(1.14, .84); }
     to { transform: translate(-50%, -50%) scale(1); }
   }
+  body.notebook-on #title { display: none; }
+  #notebook { width: min(90vw, 760px); z-index: 3; }
+  #notebook h2 { margin-bottom: 14px; color: #ffe5c6; font: 700 clamp(24px, 5vw, 38px) Georgia, serif; }
+  #notebook-page {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%; height: clamp(138px, 48dvh, 410px); padding: 0;
+    border: 6px solid #652a37; border-radius: 13px; overflow: hidden;
+    box-shadow: 0 12px 25px #0009, 0 0 24px #ed658d44;
+    background: #652a37; color: #502737; text-align: left;
+    font: 400 clamp(14px, 2.5vw, 19px)/1.5 Georgia, serif;
+  }
+  #notebook-page:hover { transform: none; }
+  #notebook-page > span {
+    display: block; height: 100%; overflow: auto; padding: clamp(12px, 4vw, 30px);
+    background: linear-gradient(90deg, #fff0d3, #fbe1bb 93%, #be8b75);
+  }
+  #notebook-page > span + span {
+    background: linear-gradient(90deg, #c89980, #fbe1bb 8%, #fff3dc);
+    transform-origin: left center;
+  }
+  #notebook-name { display: block; font-size: clamp(16px, 3vw, 27px); }
+  #notebook-wish { display: block; margin-top: .7em; white-space: pre-wrap; }
+  #notebook-page.page-turn > span + span { animation: notebook-turn .38s ease-out; }
+  @keyframes notebook-turn {
+    from { transform: perspective(550px) rotateY(-60deg); }
+    to { transform: perspective(550px) rotateY(0deg); }
+  }
+  #notebook-nav { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 14px; }
+  #notebook-nav button {
+    min-height: 44px; padding: 8px 13px; font-size: 14px;
+    color: #ffedc9; background: #451321; border: 1px solid #b95160;
+  }
+  #notebook-nav button:disabled { opacity: .45; cursor: default; }
+  #notebook-page:focus-visible, #notebook-nav button:focus-visible { outline: 2px solid #ffcf83; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { #notebook-page.page-turn > span + span { animation: none; } }
 </style>
 </head>
 <body>
@@ -168,12 +203,12 @@
       <button type="button" class="cheese-piece" style="--x:35%;--y:84%;--tilt:-27deg" aria-label="Nhặt miếng phô mai bên trái"><img src="birthday-cheese.png" alt="" draggable="false"></button>
       <button type="button" class="cheese-piece" style="--x:44%;--y:94%;--tilt:14deg" aria-label="Nhặt miếng phô mai ở giữa"><img src="birthday-cheese.png" alt="" draggable="false"></button>
       <button type="button" class="cheese-piece" style="--x:63%;--y:89%;--tilt:36deg" aria-label="Nhặt miếng phô mai bên phải"><img src="birthday-cheese.png" alt="" draggable="false"></button>
-      <button type="button" class="cheese-target hide" style="--x:15%;--y:47%" aria-label="Chọn bạn áo trắng"></button>
-      <button type="button" class="cheese-target hide" style="--x:28%;--y:27%" aria-label="Chọn bạn áo hồng"></button>
-      <button type="button" class="cheese-target hide" style="--x:44%;--y:18%" aria-label="Chọn bạn nữ đeo kính"></button>
-      <button type="button" class="cheese-target hide" style="--x:60%;--y:20%" aria-label="Chọn bạn áo vàng"></button>
-      <button type="button" class="cheese-target hide" style="--x:76%;--y:29%" aria-label="Chọn bạn áo đen"></button>
-      <button type="button" class="cheese-target hide" style="--x:89%;--y:48%" aria-label="Chọn bạn ngoài cùng bên phải"></button>
+      <button type="button" class="cheese-target hide" style="--x:15.6%;--y:48.4%" aria-label="Chọn bạn áo trắng"></button>
+      <button type="button" class="cheese-target hide" style="--x:27.9%;--y:25.2%" aria-label="Chọn bạn áo hồng"></button>
+      <button type="button" class="cheese-target hide" style="--x:43.9%;--y:18.1%" aria-label="Chọn bạn nữ đeo kính"></button>
+      <button type="button" class="cheese-target hide" style="--x:60.5%;--y:18.6%" aria-label="Chọn bạn áo vàng"></button>
+      <button type="button" class="cheese-target hide" style="--x:76.5%;--y:27.7%" aria-label="Chọn bạn áo đen"></button>
+      <button type="button" class="cheese-target hide" style="--x:90%;--y:47.6%" aria-label="Chọn bạn ngoài cùng bên phải"></button>
       <span id="cheese-flight" class="hide" aria-hidden="true"><img src="birthday-cheese.png" alt=""></span>
       <span id="cheese-splat" class="hide" aria-hidden="true"></span>
       <p id="cheese-note" role="status"></p>
@@ -192,7 +227,19 @@
   <button id="vnext" aria-label="Ảnh sau">›</button>
 </div>
 
-<p id="hint" class="hide">👆 Bấm vào bánh để thổi nến nhé! (kéo để xoay bánh)<span class="cheese-instruction">Bấm vào miếng cheese để ném vào người bạn ghét.</span></p>
+<section id="notebook" class="hide" aria-labelledby="notebook-title">
+  <h2 id="notebook-title">Sổ tay</h2>
+  <button type="button" id="notebook-page" aria-label="Lật sang trang tiếp theo">
+    <span><strong id="notebook-name"></strong><span id="notebook-wish"></span></span>
+    <span aria-hidden="true"></span>
+  </button>
+  <div id="notebook-nav">
+    <button type="button" id="notebook-prev">Trang trước</button>
+    <span id="notebook-count" role="status"></span>
+    <button type="button" id="notebook-next">Trang sau</button>
+  </div>
+</section>
+<p id="hint" class="hide"><span class="cheese-instruction">Bấm vào miếng cheese để ném vào người bạn ghét.</span>👆 Bấm vào bánh để thổi nến nhé! (kéo để xoay bánh)</p>
 <div id="msg"></div>
 <div id="answers"><button type="button" id="open">Có</button><button type="button" id="refuse">Đéo</button></div>
 <p id="refusal-note" role="status"></p>
@@ -926,7 +973,7 @@ cheeseGame.addEventListener("click", event => {
   const start = cheesePiece.getBoundingClientRect();
   const x = start.left + start.width / 2 - bounds.left;
   const y = start.top + start.height / 2 - bounds.top;
-  const dx = bounds.width * .89 - x, dy = bounds.height * .48 - y;
+  const dx = bounds.width * .90 - x, dy = bounds.height * .476 - y;
   resetCheese();
   flight.style.left = x + "px";
   flight.style.top = y + "px";
@@ -943,10 +990,68 @@ cheeseGame.addEventListener("click", event => {
     cheeseTimer = setTimeout(() => splat.classList.add("hide"), 1500);
   };
 });
+// Điền lời chúc vào wish khi có nội dung cho từng người.
+const notebookEntries = [
+  { name: "Ngọc Huyền", wish: "" },
+  { name: "Lưu Trường", wish: "" },
+  { name: "Huy Thắng", wish: "" },
+  { name: "Tiến Nam", wish: "" },
+  { name: "Sĩ Tấn", wish: "" },
+  { name: "Hải Đăng", wish: "" }
+];
+let notebookIndex = 0;
+function renderNotebook() {
+  const { name, wish } = notebookEntries[notebookIndex];
+  const last = notebookIndex === notebookEntries.length - 1;
+  $("notebook-name").textContent = name;
+  $("notebook-wish").textContent = wish;
+  $("notebook-count").textContent = (notebookIndex + 1) + " / " + notebookEntries.length;
+  $("notebook-prev").disabled = notebookIndex === 0;
+  $("notebook-next").textContent = last ? "Đến quả dâu" : "Trang sau";
+  $("notebook-page").setAttribute("aria-label", name + (last ? ". Đến quả dâu" : ". Lật sang trang tiếp theo"));
+  const page = $("notebook-page");
+  page.classList.remove("page-turn");
+  void page.offsetWidth;
+  page.classList.add("page-turn");
+}
+function showNotebook() {
+  $("stage").classList.add("hide");
+  document.body.classList.add("notebook-on");
+  $("notebook").classList.remove("hide");
+  renderNotebook();
+  $("notebook-page").focus();
+}
+function hideNotebook() {
+  document.body.classList.remove("notebook-on");
+  $("notebook").classList.add("hide");
+}
+function nextNotebookPage() {
+  if (notebookIndex < notebookEntries.length - 1) {
+    notebookIndex++;
+    renderNotebook();
+    return;
+  }
+  hideNotebook();
+  $("cake").classList.add("hide");
+  $("stage").classList.remove("hide");
+  document.body.classList.add("berry-on");
+  berry.start();
+  $("zoombar").classList.remove("hide");
+  $("back").focus({ preventScroll: true });
+  rotateHint();
+  afterSceneDelay(() => $("zhint").classList.add("on"), 1800);
+  afterSceneDelay(() => $("zhint").classList.remove("on"), 9500);
+  afterSceneDelay(() => { typing = typeText(MESSAGE, $("msg")); }, 1100);
+}
+$("notebook-page").onclick = $("notebook-next").onclick = nextNotebookPage;
+$("notebook-prev").onclick = () => {
+  if (notebookIndex > 0) { notebookIndex--; renderNotebook(); }
+};
 $("back").onclick = () => {
   if (!$("viewer").classList.contains("hide")) { closeMemory(); return; }
   const atBerry = document.body.classList.contains("berry-on");
   if (atBerry && berry.leaveZoom()) return;
+  const atNotebook = document.body.classList.contains("notebook-on");
   for (const id of sceneTimers) clearTimeout(id);
   sceneTimers.clear(); clearInterval(typing); $("msg").textContent = "";
   resetCheese();
@@ -956,6 +1061,10 @@ $("back").onclick = () => {
     berry.stop(); document.body.classList.remove("berry-on");
     $("zoombar").classList.add("hide");
     $("zhint").classList.remove("on"); $("rotate").classList.remove("on");
+    showNotebook(); return;
+  }
+  if (atNotebook) {
+    hideNotebook(); $("stage").classList.remove("hide");
     $("hint").classList.remove("hide"); cake.start(); return;
   }
   if (actx) { actx.close().catch(() => {}); actx = null; }
@@ -1052,15 +1161,12 @@ cake.onTap = () => {                                  // bấm vào bánh: thổ
   ck.classList.add("out");
   $("hint").classList.add("hide");
   burst(innerWidth * .25, innerHeight * .6); burst(innerWidth * .75, innerHeight * .6);
-  afterSceneDelay(() => {                                  // bánh mờ dần, quả dâu hiện ra
-    ck.classList.add("fade");
-    document.body.classList.add("berry-on");
-    berry.start();
-    $("zoombar").classList.remove("hide"); rotateHint();
-    afterSceneDelay(() => $("zhint").classList.add("on"), 1800); afterSceneDelay(() => $("zhint").classList.remove("on"), 9500);
-  }, 1100);
-  afterSceneDelay(() => { ck.classList.add("hide"); cake.stop(); }, 1800);
-  afterSceneDelay(() => { typing = typeText(MESSAGE, $("msg")); }, 2200);
+  afterSceneDelay(() => ck.classList.add("fade"), 1100);
+  afterSceneDelay(() => {
+    ck.classList.add("hide"); cake.stop();
+    notebookIndex = 0;
+    showNotebook();
+  }, 1800);
 };
 </script>
 </body>
