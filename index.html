@@ -9,7 +9,7 @@
   body {
     min-height: 100vh; overflow: hidden; color: #fff; text-align: center;
     font-family: "Segoe UI", system-ui, sans-serif;
-    background: radial-gradient(circle at 50% 30%, #6a3cc7, #2a1555 70%);
+    background: #000;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
   }
   canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
@@ -23,7 +23,7 @@
   button:hover { transform: scale(1.07); }
   .hide { display: none; }
   /* Sân khấu chung: bánh 3D rồi tới quả dâu hạt */
-  #stage { position: relative; width: min(96vw, 64vh); height: min(96vw, 64vh); }
+  #stage { position: relative; z-index: 2; width: min(96vw, 64vh); height: min(96vw, 64vh); }
   #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
   #cake { transition: opacity .6s; }
   #cake.fade { opacity: 0; pointer-events: none; }
@@ -34,10 +34,14 @@
   body.berry-on #msg { position: fixed; left: 0; right: 0; bottom: 6vh; z-index: 6; text-shadow: 0 2px 12px #000a; pointer-events: none; }
   canvas#berry.show { opacity: 1; }
   body.berry-on #msg { font-size: clamp(14px, min(2.4vw, 2.2vh), 20px); min-height: 0; }
-  body.berry-on { background: radial-gradient(circle at 50% 35%, #3a1230, #12061f 75%); transition: background 1.5s; }
+  canvas#rain { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 0; pointer-events: none; transition: opacity 1.5s; }
+  body.berry-on canvas#rain { opacity: .55; }
+  h1, #hint, button { position: relative; z-index: 3; }
+  #msg { position: relative; z-index: 3; }
 </style>
 </head>
 <body>
+<canvas id="rain"></canvas>
 <canvas id="fx"></canvas>
 
 <h1 id="title">🎂 Có một món quà dành cho <span id="name"></span> 🎁</h1>
@@ -117,6 +121,56 @@ function typeText(text, el, speed = 45) {
     if (i >= text.length) clearInterval(id);
   }, speed);
 }
+
+/* ---- Nền: các dải chữ HAPPY BIRTHDAY chảy dọc từ trên xuống (nền đen, chữ đỏ) ---- */
+(() => {
+  const cv = $("rain"), c = cv.getContext("2d"), TEXT = "HAPPY BIRTHDAY ", N = TEXT.length;
+  let W, H, DPR, fs, cw, rh, cols, rows, gs, streams = [], glyph = {}, headGlyph = {}, last = 0;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function atlas() {                                    // vẽ sẵn từng chữ cái một lần, về sau chỉ việc dán
+    glyph = {}; headGlyph = {};
+    const px = Math.ceil(fs * DPR * 1.3); gs = px / DPR;
+    for (const ch of new Set(TEXT)) {
+      if (ch === " ") continue;
+      for (const [store, col] of [[glyph, "#d8182f"], [headGlyph, "#ffb3bb"]]) {
+        const g = document.createElement("canvas"); g.width = g.height = px; const x = g.getContext("2d");
+        x.font = `700 ${fs * DPR}px Consolas, "Courier New", monospace`; x.textAlign = "center"; x.textBaseline = "middle";
+        x.fillStyle = col; x.fillText(ch, px / 2, px / 2); store[ch] = g;
+      }
+    }
+  }
+  function build() {
+    DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    fs = Math.max(16, Math.min(26, W / 42)); cw = fs * .95; rh = fs * 1.12;
+    cols = Math.ceil(W / cw) + 1; rows = Math.ceil(H / rh) + 1; atlas();
+    streams = [];
+    for (let i = 0; i < cols; i++) {                    // mỗi cột có 3 dải chạy lệch nhau -> phủ kín, nối đuôi nhau
+      const hs = [];
+      for (let k = 0; k < 3; k++) hs.push({ len: rnd(10, 26) | 0, speed: rnd(5, 13), pos: rnd(-8, rows + 20) });
+      streams.push({ off: (Math.random() * N) | 0, hs });
+    }
+  }
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    for (let i = 0; i < cols; i++) {
+      const st = streams[i], x = i * cw + cw / 2 - gs / 2;
+      for (const h of st.hs) { h.pos += h.speed * dt; if (h.pos - h.len > rows) { h.pos = -rnd(0, 14); h.len = rnd(10, 26) | 0; h.speed = rnd(5, 13); } }
+      for (let r = 0; r < rows; r++) {
+        let a = 0, head = false;
+        for (const h of st.hs) { const d = h.pos - r; if (d >= 0 && d < h.len) { const v = Math.pow(1 - d / h.len, 1.7); if (v > a) { a = v; head = d < 1; } } }
+        if (a < .05) continue;
+        const ch = TEXT[(r + st.off) % N]; if (ch === " ") continue;   // chữ đọc từ trên xuống: H-A-P-P-Y B-I-R-T-H-D-A-Y
+        c.globalAlpha = head ? .95 : a * .7;
+        c.drawImage((head ? headGlyph : glyph)[ch], x, r * rh + rh / 2 - gs / 2, gs, gs);
+      }
+    }
+    c.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  build(); addEventListener("resize", build); requestAnimationFrame(frame);
+})();
 
 /* ---- Bánh sinh nhật 3D: tự dựng mô hình đa giác + đổ bóng, kéo để xoay ---- */
 const cake = (() => {
