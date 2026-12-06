@@ -101,6 +101,19 @@
   @media (prefers-reduced-motion: reduce) {
     .cake-title-swap.revealed .cake-title-fall { animation: none; transform: rotate(66deg); }
   }
+  #stage:has(#cake-scene) {
+    width: min(94vw, 980px, 92dvh);
+    height: auto;
+    aspect-ratio: 3 / 2;
+  }
+  #cake-scene { position: absolute; inset: 0; transition: opacity .6s; }
+  #cake-scene > img { width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+  #cake-scene #cake {
+    inset: auto; left: 49.3%; top: 60.8%; transform: translate(-50%, -50%);
+    width: 31%; height: auto; aspect-ratio: 1;
+  }
+  #cake-scene:has(#cake.fade) { opacity: 0; pointer-events: none; }
+  #cake-scene:has(#cake.hide) { visibility: hidden; }
 </style>
 </head>
 <body>
@@ -111,7 +124,10 @@
 <h1 id="title">Bạn có thấy bản thân mình GIÀ không?</h1>
 
 <div id="stage" class="hide">
-  <canvas id="cake"></canvas>
+  <div id="cake-scene">
+    <img src="birthday-group.png" alt="Sáu người bạn ngồi quanh bàn sinh nhật" draggable="false">
+    <canvas id="cake" aria-label="Bánh sinh nhật 3D"></canvas>
+  </div>
   <canvas id="berry" class="hide"></canvas>
 </div>
 
