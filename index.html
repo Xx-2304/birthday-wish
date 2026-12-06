@@ -63,9 +63,20 @@
   body.berry-on canvas#rain { opacity: .55; }
   h1, #hint, button { position: relative; z-index: 3; }
   #msg { position: relative; z-index: 3; }
+  #back {
+    position: fixed; z-index: 32; top: max(14px, env(safe-area-inset-top));
+    left: max(14px, env(safe-area-inset-left)); min-height: 44px; padding: 0 16px;
+    background: linear-gradient(135deg, #451321ed, #210a12ed);
+    color: #ffe4ce; border: 1px solid #b95160; border-radius: 24px;
+    box-shadow: 0 0 14px #ff32452b; font: 600 15px/1 system-ui;
+  }
+  #back:focus-visible { outline: 2px solid #ffcf83; outline-offset: 3px; }
+  #back span { margin-right: 5px; color: #ffca82; }
+  @media (max-width: 560px) { #rotate { top: max(66px, calc(env(safe-area-inset-top) + 52px)); } }
 </style>
 </head>
 <body>
+<button type="button" id="back" class="hide"><span aria-hidden="true">←</span> Quay lại</button>
 <canvas id="rain"></canvas>
 <canvas id="fx"></canvas>
 
@@ -158,6 +169,7 @@ function typeText(text, el, speed = 45) {
     el.textContent = text.slice(0, ++i);
     if (i >= text.length) clearInterval(id);
   }, speed);
+  return id;
 }
 
 /* ---- Nền kiểu "IT/Matrix": 2 lớp chữ HAPPY BIRTHDAY chảy dọc, đan xen nhau (nền đen, chữ đỏ) ---- */
@@ -338,6 +350,7 @@ const cake = (() => {
   cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", () => { dragging = false; });
 
   const LX = -.45, LY = -.78, LZ = -.45, D = 5.5;
+  let frameId;
   function frame(now) {
     if (!running) return;
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; t += dt;
@@ -403,10 +416,10 @@ const cake = (() => {
       p.x += p.vx * dt; p.y += p.vy * dt;
       c.fillStyle = `rgba(225,225,235,${(1 - p.life / p.max) * .35})`; c.beginPath(); c.arc(p.x, p.y, p.r + p.life * 9, 0, TAU); c.fill();
     }
-    requestAnimationFrame(frame);
+    frameId = requestAnimationFrame(frame);
   }
-  api.start = () => { fit(); running = true; last = performance.now(); requestAnimationFrame(frame); };
-  api.stop = () => { running = false; };
+  api.start = () => { if (running) return; fit(); running = true; last = performance.now(); frameId = requestAnimationFrame(frame); };
+  api.stop = () => { running = false; cancelAnimationFrame(frameId); dragging = wasOut = false; smokeUntil = 0; puffs.length = 0; };
   return api;
 })();
 
@@ -599,6 +612,7 @@ const berry = (() => {
   const PERIOD = .86;
   const beat = t => { const p = t % PERIOD; return p < .09 ? Math.pow(p / .09, 2) : Math.exp(-(p - .09) / .2); };
 
+  let frameId;
   function frame(now) {
     if (!running) return;
     const t = (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
@@ -728,9 +742,19 @@ const berry = (() => {
       c.globalAlpha = 1;
     }
     if (!dragging) cvs.style.cursor = hovered ? "pointer" : "grab";
-    requestAnimationFrame(frame);
+    frameId = requestAnimationFrame(frame);
   }
-  api.start = () => { cvs.classList.remove("hide"); fit(); running = true; t0 = last = performance.now(); requestAnimationFrame(frame); requestAnimationFrame(() => cvs.classList.add("show")); };
+  api.start = () => { cvs.classList.remove("hide"); fit(); running = true; t0 = last = performance.now(); frameId = requestAnimationFrame(frame); requestAnimationFrame(() => { if (running) cvs.classList.add("show"); }); };
+  api.stop = () => {
+    running = false; cancelAnimationFrame(frameId);
+    cvs.classList.add("hide"); cvs.classList.remove("show");
+    ptrs.clear(); hits.length = 0; dragging = multi = false;
+    zoom = zt = 1; yaw = .5; pitch = -.18; vyaw = 0;
+  };
+  api.leaveZoom = () => {
+    if (zt <= 1.001) return false;
+    setZoom(1); return true;
+  };
   api.zoomBy = f => setZoom(zt * f);
   return api;
 })();
@@ -772,11 +796,40 @@ $("fsbtn").onclick = async () => {
 };
 
 /* ---- Luồng chính ---- */
+const welcomeTitle = $("title").innerHTML;
+const sceneTimers = new Set();
+let typing;
+function afterSceneDelay(fn, ms) {
+  const id = setTimeout(() => { sceneTimers.delete(id); fn(); }, ms);
+  sceneTimers.add(id);
+}
+$("back").onclick = () => {
+  if (!$("viewer").classList.contains("hide")) { closeMemory(); return; }
+  const atBerry = document.body.classList.contains("berry-on");
+  if (atBerry && berry.leaveZoom()) return;
+  for (const id of sceneTimers) clearTimeout(id);
+  sceneTimers.clear(); clearInterval(typing); $("msg").textContent = "";
+  cake.stop();
+  $("cake").classList.remove("hide", "out", "fade");
+  if (atBerry) {
+    berry.stop(); document.body.classList.remove("berry-on");
+    $("zoombar").classList.add("hide");
+    $("zhint").classList.remove("on"); $("rotate").classList.remove("on");
+    $("hint").classList.remove("hide"); cake.start(); return;
+  }
+  if (actx) { actx.close().catch(() => {}); actx = null; }
+  bits.length = 0;
+  $("stage").classList.add("hide"); $("hint").classList.add("hide");
+  $("title").innerHTML = welcomeTitle; $("back").classList.add("hide");
+  $("open").classList.remove("hide"); $("open").focus();
+};
 $("open").onclick = () => {
+  $("back").classList.remove("hide");
   $("open").classList.add("hide");
   $("title").innerHTML = `🎉 Chúc mừng sinh nhật <span>${NAME}</span>! 🎉`;
   $("stage").classList.remove("hide");
   cake.start();
+  $("back").focus({ preventScroll: true });
   $("hint").classList.remove("hide");
   burst(innerWidth / 2, innerHeight / 2, 200);
   playSong();
@@ -788,15 +841,15 @@ cake.onTap = () => {                                  // bấm vào bánh: thổ
   ck.classList.add("out");
   $("hint").classList.add("hide");
   burst(innerWidth * .25, innerHeight * .6); burst(innerWidth * .75, innerHeight * .6);
-  setTimeout(() => {                                  // bánh mờ dần, quả dâu hiện ra
+  afterSceneDelay(() => {                                  // bánh mờ dần, quả dâu hiện ra
     ck.classList.add("fade");
     document.body.classList.add("berry-on");
     berry.start();
     $("zoombar").classList.remove("hide"); rotateHint();
-    setTimeout(() => $("zhint").classList.add("on"), 1800); setTimeout(() => $("zhint").classList.remove("on"), 9500);
+    afterSceneDelay(() => $("zhint").classList.add("on"), 1800); afterSceneDelay(() => $("zhint").classList.remove("on"), 9500);
   }, 1100);
-  setTimeout(() => { ck.classList.add("hide"); cake.stop(); }, 1800);
-  setTimeout(() => typeText(MESSAGE, $("msg")), 2200);
+  afterSceneDelay(() => { ck.classList.add("hide"); cake.stop(); }, 1800);
+  afterSceneDelay(() => { typing = typeText(MESSAGE, $("msg")); }, 2200);
 };
 </script>
 </body>
