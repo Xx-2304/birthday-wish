@@ -109,11 +109,31 @@
   #cake-scene { position: absolute; inset: 0; transition: opacity .6s; }
   #cake-scene > img { width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
   #cake-scene #cake {
-    inset: auto; left: 49.3%; top: 60.8%; transform: translate(-50%, -50%);
-    width: 31%; height: auto; aspect-ratio: 1;
+    inset: auto; left: 48.8%; top: 58.6%; transform: translate(-50%, -50%);
+    width: 28%; height: auto; aspect-ratio: 1;
   }
   #cake-scene:has(#cake.fade) { opacity: 0; pointer-events: none; }
   #cake-scene:has(#cake.hide) { visibility: hidden; }
+  #cake.out + #cheese-game { visibility: hidden; }
+  #cheese-game { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  .cheese-piece, .cheese-target {
+    position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%);
+    pointer-events: auto; padding: 0; min-width: 36px; min-height: 36px;
+    background: transparent; box-shadow: none;
+  }
+  .cheese-piece { font-size: clamp(19px, 4vw, 34px); filter: drop-shadow(0 3px 3px #0009); }
+  .cheese-piece:hover, .cheese-target:hover { transform: translate(-50%, -50%) scale(1.09); }
+  .cheese-target { width: 12%; height: 17%; border: 2px dashed #ffd46d; border-radius: 50%; }
+  .cheese-target:hover, .cheese-target:focus-visible { background: #ffcb5233; border-style: solid; }
+  #cheese-note { position: absolute; inset: auto 0 0; color: #fff2bf; font-size: 13px; text-shadow: 0 1px 5px #000; }
+  #cheese-flight, #cheese-splat { position: absolute; transform: translate(-50%, -50%); }
+  #cheese-flight { font-size: clamp(21px, 5vw, 42px); }
+  #cheese-splat {
+    left: 89%; top: 48%; width: 8%; aspect-ratio: 1.35;
+    background: radial-gradient(ellipse at 37% 38%, #ffe792 0 10%, transparent 12%),
+      radial-gradient(ellipse at 68% 64%, #e99b20 0 12%, transparent 14%), #ffca43;
+    clip-path: polygon(4% 38%, 24% 28%, 21% 5%, 46% 20%, 65% 0%, 72% 25%, 98% 24%, 87% 51%, 100% 73%, 72% 76%, 56% 100%, 43% 81%, 13% 92%, 23% 64%, 0 58%);
+  }
 </style>
 </head>
 <body>
@@ -127,6 +147,20 @@
   <div id="cake-scene">
     <img src="birthday-group.png" alt="Sáu người bạn ngồi quanh bàn sinh nhật" draggable="false">
     <canvas id="cake" aria-label="Bánh sinh nhật 3D"></canvas>
+    <div id="cheese-game">
+      <button type="button" class="cheese-piece" style="--x:38%;--y:92%" aria-label="Nhặt miếng phô mai bên trái">🧀</button>
+      <button type="button" class="cheese-piece" style="--x:49%;--y:95%" aria-label="Nhặt miếng phô mai ở giữa">🧀</button>
+      <button type="button" class="cheese-piece" style="--x:60%;--y:92%" aria-label="Nhặt miếng phô mai bên phải">🧀</button>
+      <button type="button" class="cheese-target hide" style="--x:15%;--y:47%" aria-label="Chọn bạn áo trắng"></button>
+      <button type="button" class="cheese-target hide" style="--x:28%;--y:27%" aria-label="Chọn bạn áo hồng"></button>
+      <button type="button" class="cheese-target hide" style="--x:44%;--y:18%" aria-label="Chọn bạn nữ đeo kính"></button>
+      <button type="button" class="cheese-target hide" style="--x:60%;--y:20%" aria-label="Chọn bạn áo vàng"></button>
+      <button type="button" class="cheese-target hide" style="--x:76%;--y:29%" aria-label="Chọn bạn áo đen"></button>
+      <button type="button" class="cheese-target hide" style="--x:89%;--y:48%" aria-label="Chọn bạn ngoài cùng bên phải"></button>
+      <span id="cheese-flight" class="hide" aria-hidden="true">🧀</span>
+      <span id="cheese-splat" class="hide" aria-hidden="true"></span>
+      <p id="cheese-note" role="status"></p>
+    </div>
   </div>
   <canvas id="berry" class="hide"></canvas>
 </div>
@@ -847,12 +881,58 @@ function afterSceneDelay(fn, ms) {
   const id = setTimeout(() => { sceneTimers.delete(id); fn(); }, ms);
   sceneTimers.add(id);
 }
+const cheeseGame = $("cheese-game");
+const cheeseTargets = cheeseGame.querySelectorAll(".cheese-target");
+let cheesePiece, cheeseAnimation, cheeseTimer;
+function resetCheese() {
+  cheeseAnimation?.cancel();
+  cheeseAnimation = null;
+  clearTimeout(cheeseTimer);
+  cheesePiece = null;
+  cheeseTargets.forEach(target => target.classList.add("hide"));
+  $("cheese-note").textContent = "";
+  $("cheese-flight").classList.add("hide");
+  $("cheese-splat").classList.add("hide");
+}
+cheeseGame.addEventListener("click", event => {
+  const piece = event.target.closest(".cheese-piece");
+  if (piece) {
+    resetCheese();
+    cheesePiece = piece;
+    cheeseTargets.forEach(target => target.classList.remove("hide"));
+    $("cheese-note").textContent = "Chọn người bạn ghét để ném.";
+    return;
+  }
+  if (!cheesePiece || !event.target.closest(".cheese-target")) return;
+  const flight = $("cheese-flight"), splat = $("cheese-splat");
+  const bounds = cheeseGame.getBoundingClientRect();
+  const start = cheesePiece.getBoundingClientRect();
+  const x = start.left + start.width / 2 - bounds.left;
+  const y = start.top + start.height / 2 - bounds.top;
+  const dx = bounds.width * .89 - x, dy = bounds.height * .48 - y;
+  resetCheese();
+  flight.style.left = x + "px";
+  flight.style.top = y + "px";
+  flight.classList.remove("hide");
+  const animation = flight.animate([
+    { transform: "translate(-50%, -50%)" },
+    { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) rotate(365deg)" }
+  ], { duration: 440, easing: "ease-out", fill: "forwards" });
+  cheeseAnimation = animation;
+  animation.onfinish = () => {
+    flight.classList.add("hide");
+    animation.cancel();
+    splat.classList.remove("hide");
+    cheeseTimer = setTimeout(() => splat.classList.add("hide"), 1500);
+  };
+});
 $("back").onclick = () => {
   if (!$("viewer").classList.contains("hide")) { closeMemory(); return; }
   const atBerry = document.body.classList.contains("berry-on");
   if (atBerry && berry.leaveZoom()) return;
   for (const id of sceneTimers) clearTimeout(id);
   sceneTimers.clear(); clearInterval(typing); $("msg").textContent = "";
+  resetCheese();
   cake.stop();
   $("cake").classList.remove("hide", "out", "fade");
   if (atBerry) {
@@ -951,6 +1031,7 @@ $("open").onclick = () => {
 cake.onTap = () => {                                  // bấm vào bánh: thổi nến
   const ck = $("cake");
   if (ck.classList.contains("out")) return;
+  resetCheese();
   ck.classList.add("out");
   $("hint").classList.add("hide");
   burst(innerWidth * .25, innerHeight * .6); burst(innerWidth * .75, innerHeight * .6);
