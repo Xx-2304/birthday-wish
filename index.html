@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chúc mừng sinh nhật!</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; overflow: hidden; color: #fff; text-align: center;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 30%, #6a3cc7, #2a1555 70%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  }
+  canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+  h1 { font-size: clamp(28px, 6vw, 56px); text-shadow: 0 4px 20px #0006; }
+  #msg { max-width: 640px; min-height: 120px; padding: 0 20px; font-size: clamp(16px, 2.4vw, 22px); line-height: 1.6; white-space: pre-wrap; }
+  button {
+    font-size: 20px; padding: 14px 34px; border: 0; border-radius: 40px; cursor: pointer;
+    background: linear-gradient(135deg, #ff6fa5, #ffb347); color: #fff; font-weight: 700;
+    box-shadow: 0 6px 24px #0005; transition: transform .15s;
+  }
+  button:hover { transform: scale(1.07); }
+  .hide { display: none; }
+  /* Bánh kem */
+  #cake { position: relative; width: 220px; height: 170px; margin-top: 40px; }
+  .layer { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 10px; }
+  .l1 { bottom: 0; width: 220px; height: 70px; background: #ff8fb8; }
+  .l2 { bottom: 70px; width: 160px; height: 55px; background: #ffd1e3; }
+  .l1::after, .l2::before { content:""; position:absolute; left:0; right:0; top:0; height:14px; background:#fff; border-radius:10px 10px 18px 18px; }
+  .candle { position: absolute; bottom: 125px; width: 8px; height: 38px; background: repeating-linear-gradient(45deg,#4fc3f7,#4fc3f7 6px,#fff 6px,#fff 12px); border-radius: 3px; }
+  .flame {
+    position: absolute; left: 50%; top: -20px; width: 12px; height: 20px; margin-left: -6px;
+    background: radial-gradient(ellipse at 50% 70%, #fff6a0, #ffa500 70%, transparent);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    animation: flick .25s infinite alternate; transform-origin: bottom;
+  }
+  .out .flame { display: none; }
+  @keyframes flick { from { transform: scale(1, 1) rotate(-4deg);} to { transform: scale(.9, 1.15) rotate(4deg);} }
+  #hint { font-size: 15px; opacity: .8; }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<h1 id="title">🎂 Có một món quà dành cho <span id="name"></span> 🎁</h1>
+
+<div id="cake" class="hide">
+  <div class="candle" style="left:70px"><div class="flame"></div></div>
+  <div class="candle" style="left:106px"><div class="flame"></div></div>
+  <div class="candle" style="left:142px"><div class="flame"></div></div>
+  <div class="layer l2"></div>
+  <div class="layer l1"></div>
+</div>
+
+<p id="hint" class="hide">👆 Bấm vào bánh để thổi nến nhé!</p>
+<div id="msg"></div>
+<button id="open">Mở quà 🎁</button>
+
+<script>
+// ================== TUỲ CHỈNH Ở ĐÂY ==================
+const NAME = new URLSearchParams(location.search).get("ten") || "bạn thân";
+const FROM = "Bạn thân của cậu";
+const MESSAGE =
+`Chúc mừng sinh nhật ${NAME}! 🎉
+
+Cảm ơn cậu đã luôn ở bên cạnh tớ,
+cùng cười, cùng khóc, và cùng làm những chuyện điên rồ nhất.
+
+Chúc cậu tuổi mới thật nhiều sức khoẻ,
+luôn vui vẻ, đạt được mọi điều mong muốn,
+và đừng bao giờ ngừng toả sáng nhé!
+
+Yêu cậu nhiều lắm 💖
+— ${FROM}`;
+// =====================================================
+
+document.getElementById("name").textContent = NAME;
+const $ = id => document.getElementById(id);
+
+/* ---- Nhạc Happy Birthday bằng WebAudio ---- */
+let actx;
+function playSong() {
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  const F = { C4:261.6, D4:293.7, E4:329.6, F4:349.2, G4:392, A4:440, Bb4:466.2, C5:523.3 };
+  const notes = [["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["Bb4",2],
+                 ["G4",.75],["G4",.25],["A4",1],["G4",1],["D4",1],["C5",2],
+                 ["G4",.75],["G4",.25],["G4",1],["E4",1],["C4",1],["Bb4",1],["A4",1],
+                 ["F4",.75],["F4",.25],["E4",1],["C4",1],["D4",1],["C4",2]];
+  let t = actx.currentTime + .1;
+  for (const [n, d] of notes) {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = "triangle"; o.frequency.value = F[n];
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(.3, t + .03);
+    g.gain.exponentialRampToValueAtTime(.0001, t + d * .45 - .02);
+    o.connect(g).connect(actx.destination);
+    o.start(t); o.stop(t + d * .45);
+    t += d * .45;
+  }
+}
+
+/* ---- Pháo giấy ---- */
+const cv = $("fx"), cx = cv.getContext("2d");
+function resize() { cv.width = innerWidth; cv.height = innerHeight; }
+resize(); addEventListener("resize", resize);
+let bits = [];
+function burst(x, y, n = 120) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, s = 3 + Math.random() * 9;
+    bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 5, r: 4 + Math.random() * 5,
+                c: `hsl(${Math.random() * 360},90%,60%)`, rot: Math.random() * 6, life: 140 + Math.random() * 60 });
+  }
+}
+function rain() { for (let i = 0; i < 6; i++) bits.push({ x: Math.random() * cv.width, y: -10, vx: Math.random() * 2 - 1, vy: 2 + Math.random() * 3,
+  r: 4 + Math.random() * 5, c: `hsl(${Math.random() * 360},90%,60%)`, rot: Math.random() * 6, life: 300 }); }
+(function loop() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  bits = bits.filter(b => b.life-- > 0 && b.y < cv.height + 20);
+  for (const b of bits) {
+    b.x += b.vx; b.y += b.vy; b.vy += .18; b.vx *= .99; b.rot += .15;
+    cx.save(); cx.translate(b.x, b.y); cx.rotate(b.rot);
+    cx.fillStyle = b.c; cx.fillRect(-b.r, -b.r / 2, b.r * 2, b.r); cx.restore();
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ---- Gõ chữ ---- */
+function typeText(text, el, speed = 45) {
+  let i = 0;
+  const id = setInterval(() => {
+    el.textContent = text.slice(0, ++i);
+    if (i >= text.length) clearInterval(id);
+  }, speed);
+}
+
+/* ---- Luồng chính ---- */
+$("open").onclick = () => {
+  $("open").classList.add("hide");
+  $("title").innerHTML = `🎉 Chúc mừng sinh nhật <span>${NAME}</span>! 🎉`;
+  $("cake").classList.remove("hide");
+  $("hint").classList.remove("hide");
+  burst(innerWidth / 2, innerHeight / 2, 200);
+  playSong();
+};
+
+$("cake").onclick = () => {
+  if ($("cake").classList.contains("out")) return;
+  $("cake").classList.add("out");
+  $("hint").classList.add("hide");
+  burst(innerWidth * .25, innerHeight * .6); burst(innerWidth * .75, innerHeight * .6);
+  setInterval(rain, 200);
+  typeText(MESSAGE, $("msg"));
+};
+</script>
+</body>
+</html>
