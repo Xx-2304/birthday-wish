@@ -82,6 +82,22 @@
     bottom: max(18px, env(safe-area-inset-bottom));
     color: #ffd0d6; font-size: 13px; font-style: italic; pointer-events: none;
   }
+  .cake-title-swap { display: inline-grid; vertical-align: baseline; }
+  .cake-title-swap > span { grid-area: 1 / 1; }
+  .cake-title-reveal { visibility: hidden; }
+  .cake-title-swap.revealed .cake-title-reveal { visibility: visible; }
+  .cake-title-swap.revealed .cake-title-fall {
+    pointer-events: none;
+    animation: cake-title-drop .78s ease-in forwards;
+  }
+  @keyframes cake-title-drop {
+    0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+    25% { transform: translate(.14em, -.1em) rotate(12deg); opacity: 1; }
+    100% { transform: translate(1.8em, 3.9em) rotate(52deg); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cake-title-swap.revealed .cake-title-fall { animation: none; visibility: hidden; }
+  }
 </style>
 </head>
 <body>
@@ -882,7 +898,29 @@ $("open").onclick = () => {
   resetRefusal();
   refusalIndex = 0;
   $("answers").classList.add("hide");
-  $("title").innerHTML = `🎉 Chúc mừng sinh nhật <span>${NAME}</span>! 🎉`;
+  const title = $("title");
+  title.textContent = "🎉 Chúc mừng sinh nhật ";
+  const suffix = NAME.match(/^(.*\s)(thân)$/iu);
+  if (suffix) {
+    title.append(suffix[1]);
+    const swap = document.createElement("span");
+    swap.className = "cake-title-swap";
+    const reveal = document.createElement("span");
+    reveal.className = "cake-title-reveal";
+    reveal.textContent = "lol";
+    const fall = document.createElement("span");
+    fall.className = "cake-title-fall";
+    fall.textContent = suffix[2];
+    swap.append(reveal, fall);
+    title.append(swap);
+    afterSceneDelay(() => {
+      swap.classList.add("revealed");
+      fall.setAttribute("aria-hidden", "true");
+    }, 2000);
+  } else {
+    title.append(NAME);
+  }
+  title.append("! 🎉");
   $("stage").classList.remove("hide");
   cake.start();
   $("back").focus({ preventScroll: true });
