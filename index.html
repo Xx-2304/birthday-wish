@@ -365,7 +365,7 @@ const cake = (() => {
 const berry = (() => {
   const cvs = $("berry"), c = cvs.getContext("2d");
   const TOPY = -.95, BOTY = .95;
-  const CY = -.3, BR = 1.4;   // tâm và bán kính hình cầu bao quả dâu (cả lá và cuống)
+  const CY = -.05, BR = 1.36;   // tâm và bán kính hình cầu bao quả dâu (cả lá và cuống)
   const hw = y => {                                      // bán kính theo độ cao: bầu tròn, vai phính, mũi bo tù
     const u = (y - TOPY) / (BOTY - TOPY);
     return u <= 0 || u >= 1 ? 0 : 1.12 * Math.pow(Math.sin(Math.PI * Math.pow(u, .56)), .5);
@@ -431,10 +431,8 @@ const berry = (() => {
   }
   // 5) đài hoa xanh nhiều tầng: tầng dưới dài và ôm sát vai, tầng trên ngắn dần và vươn cao
   const TIERS = [
-    { n: 8, L: 1.25, w: .20, lift: .10, arch: .10, ph: .10, n_p: 300, hue: 122, lo: 26, hi: 58 },
-    { n: 7, L: 1.00, w: .17, lift: .20, arch: .16, ph: .55, n_p: 250, hue: 112, lo: 32, hi: 64 },
-    { n: 6, L: .74,  w: .14, lift: .31, arch: .22, ph: .20, n_p: 190, hue: 104, lo: 38, hi: 70 },
-    { n: 5, L: .46,  w: .11, lift: .42, arch: .28, ph: .85, n_p: 130, hue: 96,  lo: 44, hi: 76 },
+    { n: 7, L: 1.05, w: .20, lift: .05, arch: .05, ph: .10, n_p: 400, hue: 122, lo: 28, hi: 60 },   // tầng dưới: lá dài ôm sát vai quả
+    { n: 6, L: .72,  w: .15, lift: .10, arch: .08, ph: .60, n_p: 300, hue: 108, lo: 36, hi: 68 },   // tầng trên: lá ngắn, nằm xen giữa các lá dưới
   ];
   for (const T of TIERS) {
     for (let i = 0; i < T.n; i++) {
@@ -451,7 +449,7 @@ const berry = (() => {
   }
   for (let j = 0; j < 260; j++) {                        // cuống
     const t = Math.random(), th = rnd(0, 6.28), rr = .06 * (1 - .3 * t);
-    add(rr * Math.cos(th) + .05 * t * t, TOPY - .18 - t * .34, rr * Math.sin(th), rnd(1, 1.8), 100, rnd(40, 62), 1, 1.0);
+    add(rr * Math.cos(th) + .04 * t * t, TOPY - .05 - t * .2, rr * Math.sin(th), rnd(1, 1.8), 100, rnd(40, 62), 1, 1.0);
   }
   P.sort((a, b) => a.ci - b.ci);                         // gom theo màu để đỡ đổi fillStyle
 
