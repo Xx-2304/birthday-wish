@@ -517,7 +517,7 @@ const berry = (() => {
   const TAU = Math.PI * 2, GALAXY_TILT = .39;
   const tiltC = Math.cos(GALAXY_TILT), tiltS = Math.sin(GALAXY_TILT);
   const STARS = [], CLOUDS = [], MOTES = [];
-  const stellarColors = [ci(42, 94), ci(25, 80), ci(346, 70), ci(327, 77), ci(18, 94)];
+  const stellarColors = [ci(44, 76), ci(40, 66), ci(350, 65), ci(354, 54), ci(12, 73)];
   const pick = values => values[Math.floor(Math.random() * values.length)];
   for (let i = 0; i < 2200; i++) {
     const az = rnd(0, TAU), y = rnd(-1, 1), r = rnd(55, 95), h = r * Math.sqrt(1 - y * y);
@@ -549,7 +549,7 @@ const berry = (() => {
     }
     return image;
   }
-  const cloudTextures = [335, 265, 24, 39].map(nebulaTexture);
+  const cloudTextures = [346, 355, 9, 40].map(nebulaTexture);
   for (let i = 0; i < 144; i++) {
     const az = i * TAU / 144 + rnd(-.12, .12), r = rnd(17, 59);
     const bright = .26 + .74 * (.5 + .5 * Math.cos(az - 1.1)) ** 3;
@@ -559,7 +559,7 @@ const berry = (() => {
   for (let i = 0; i < 280; i++) {
     const r = rnd(2.5, 14), az = rnd(0, TAU);
     MOTES.push({ r, az, y: r * (i % 4 ? gauss() * .65 : rnd(-1.3, 1.3)),
-      size: rnd(.8, 2.6), phase: rnd(0, TAU), speed: rnd(.15, .24), color: pick(["#ffdc9a", "#ff818f", "#ffe9ce"]) });
+      size: rnd(.8, 2.6), phase: rnd(0, TAU), speed: rnd(.15, .24), color: pick(["#ffd15b", "#ff4056", "#ffa02d"]) });
   }
   const hits = [];                                       // vùng bấm của từng ảnh trong khung hình hiện tại
   P.sort((a, b) => a.ci - b.ci);                         // gom theo màu để đỡ đổi fillStyle
@@ -641,7 +641,8 @@ const berry = (() => {
   function frame(now) {
     if (!running) return;
     const t = (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
-    zoom += (zt - zoom) * Math.min(1, dt * 8);
+    const travelRate = Math.max(zoom, zt) > 2 ? 2.4 : 7;
+    zoom += (zt - zoom) * (1 - Math.exp(-dt * travelRate));
     const useGyro = gyro.on && gyro.has && zoom > 3;                  // chỉ nhìn quanh bằng cảm biến khi đã đứng ở tâm quả dâu
     if (!dragging) {
       const auto = .55 * Math.max(0, Math.min(1, 2.3 - zoom));   // phóng to thì dừng tự xoay; ở trong tâm chỉ trôi rất chậm
@@ -659,12 +660,14 @@ const berry = (() => {
     const ref = Math.min(Math.max(W, H) * .75, Math.min(W, H) * 1.4);
     const Dc = D * Math.pow(1 - ue, 1.8), F = sc * D * (1 - ue) + .52 * ref * ue;      // khoảng cách camera tới tâm và độ "zoom ống kính"
     sens = .012 * (1 - ue) + 1.6 / (.52 * ref) * ue; sgnYaw = ue > .5 ? 1 : -1; sgnPitch = ue > .5 ? -1 : 1;
-    const wall = Math.pow(1 - ue, 1.5), pn = ue > .96 ? 0 : P.length;   // vỏ quả dâu mờ dần rồi biến mất khi đứng ở tâm -> không còn cảm giác bị nhốt
+    // Ánh sáng bên trong hiện dần khi camera xuyên qua lớp vỏ.
+    const crossing = Math.max(0, Math.min(1, (1.65 - Dc) / 1.6));
+    const inside = crossing * crossing * (3 - 2 * crossing);
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cvs.width, cvs.height);
     c.translate(cvs.width / 2, cvs.height / 2); c.scale(DPR, DPR);
-    const sky = Math.max(0, (ue - .04) / .96);
+    const sky = inside;
     if (sky > 0) {
-      c.fillStyle = "#060611"; c.globalAlpha = sky;
+      c.fillStyle = "#120306"; c.globalAlpha = sky;
       c.fillRect(-W / 2, -H / 2, W, H);
       c.globalCompositeOperation = "lighter";
       // Quay trong mặt phẳng đĩa trước khi nghiêng đĩa, để dải bụi giữ cùng một trục.
@@ -715,7 +718,7 @@ const berry = (() => {
     c.globalCompositeOperation = "lighter";
     let cur = -1;
     ema += (dt - ema) * .08; step = ema > .05 ? 3 : ema > .03 ? Math.max(step, 2) : ema < .019 ? 1 : step;   // máy yếu: vẽ thưa một nửa, hạt to hơn
-    for (let pi = 0; pi < pn; pi += step) {
+    for (let pi = 0; pi < P.length; pi += step) {
       const p = P[pi];
       const k = Math.min(1, Math.max(0, (t - p.dl) / 1.8)), e = 1 - Math.pow(1 - k, 3);
       const f = 1 + (grow - 1) * p.k * 1.15 + .008 * Math.sin(t * 2 + p.ph);
@@ -726,7 +729,10 @@ const berry = (() => {
       const y2 = py_ * cp - z1 * sp, z2 = py_ * sp + z1 * cp;
       const dep = Dc + z2; if (dep < .12) continue;                       // điểm đã lọt ra sau lưng camera
       const m = F / dep, s = Math.min(m / sc, 2.4), X = x1 * m, Y = y2 * m;
+      if (Math.abs(X) > W / 2 + 12 || Math.abs(Y) > H / 2 + 12) continue;
       const near = Math.max(0, Math.min(1, (1.2 - z2) / 2.4));
+      const edge = Math.min(1, (X / W) ** 2 * 3 + (Y / H) ** 2 * 3);
+      const wall = 1 - inside + inside * (p.sd ? .95 : .28 + .46 * edge);
       const tw = p.sd ? .75 + .25 * Math.sin(t * 3 + p.ph) : 1;
       if (p.ci !== cur) { cur = p.ci; c.fillStyle = pal[cur]; }
       c.globalAlpha = Math.min(1, p.a * (.8 + .4 * pulse) * (.3 + .8 * near) * tw * wall);
@@ -734,6 +740,27 @@ const berry = (() => {
       c.fillRect(X - r / 2, Y - r / 2, r, r);
     }
     c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
+    // Mặt trong của chính 150 hạt trên vỏ: giữ vị trí để có thể nhìn theo một hạt khi tiến vào.
+    if (inside > 0) {
+      const breath = 1 + .09 * pulse;
+      for (const [angle, y] of SEEDS) {
+        const radius = (hw(y) - .045) * breath;
+        const az = angle - yaw;
+        const x = radius * Math.cos(az), z = radius * Math.sin(az);
+        const yy = y * breath - CY, depth = Dc + yy * sp + z * cp;
+        if (depth < .15) continue;
+        const scale = F / depth, sx = x * scale, sy = (yy * cp - z * sp) * scale;
+        const length = Math.min(10, .014 * scale);
+        if (Math.abs(sx) > W / 2 + length || Math.abs(sy) > H / 2 + length) continue;
+        c.save(); c.translate(sx, sy); c.rotate(.25 * Math.sin(angle) - .35 * x);
+        c.globalAlpha = inside * .65;
+        c.fillStyle = "#6e1623"; c.beginPath();
+        c.ellipse(0, 0, length * .76, length * 1.35, 0, 0, TAU); c.fill();
+        c.fillStyle = "#ffc84a"; c.beginPath();
+        c.ellipse(0, -length * .12, length * .4, length * .82, 0, 0, TAU); c.fill();
+        c.restore();
+      }
+    }
     // ảnh kỷ niệm: hiện dần khi phóng to; ở tâm quả dâu thì bao quanh 360° theo nhiều tầng
     hits.length = 0; hovered = false;
     for (let k = 0; k < 3; k++) orbit[k] += OMEGA[k] * dt * ue;
