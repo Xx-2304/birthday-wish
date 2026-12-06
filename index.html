@@ -845,15 +845,20 @@ function resetRefusal() {
 refuse.onclick = () => {
   const button = refuse.getBoundingClientRect();
   const yes = $("open").getBoundingClientRect();
-  const xs = [12, Math.max(12, innerWidth - button.width - 12)];
-  const ys = [16, Math.max(16, innerHeight - button.height - 52)];
-  const spots = xs.flatMap(x => ys.map(y => ({ x, y })));
-  const options = spots.filter(({ x, y }) =>
-    Math.hypot(x - button.left, y - button.top) > 35 &&
-    (x + button.width + 8 < yes.left || x > yes.right + 8 ||
-     y + button.height + 8 < yes.top || y > yes.bottom + 8)
-  );
-  const spot = options[Math.floor(Math.random() * options.length)];
+  const margin = 12;
+  const maxX = Math.max(margin, document.documentElement.clientWidth - button.width - margin);
+  const maxY = Math.max(margin, document.documentElement.clientHeight - button.height - 52);
+  let spot;
+  for (let attempt = 0; attempt < 24; attempt++) {
+    const x = margin + Math.random() * (maxX - margin);
+    const y = margin + Math.random() * (maxY - margin);
+    const clearsYes = x + button.width + 8 < yes.left || x > yes.right + 8 ||
+      y + button.height + 8 < yes.top || y > yes.bottom + 8;
+    if (clearsYes && Math.hypot(x - button.left, y - button.top) > 80) {
+      spot = { x, y };
+      break;
+    }
+  }
   if (spot) {
     refuse.classList.add("jumping");
     refuse.style.left = spot.x + "px";
