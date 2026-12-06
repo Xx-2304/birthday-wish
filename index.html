@@ -834,6 +834,13 @@ $("back").onclick = () => {
 };
 const refuse = $("refuse");
 const refusalNote = $("refusal-note");
+const refusalMessages = [
+  "Hmmm...Đã ghi nhận ý kiến",
+  "Cố chấp thật",
+  "Cứ tưởng bản thân trẻ lắm í",
+  "Bớt ảo tưởng lại"
+];
+let refusalIndex = 0;
 let refusalTimer;
 function resetRefusal() {
   clearTimeout(refusalTimer);
@@ -865,13 +872,15 @@ refuse.onclick = () => {
     refuse.style.top = spot.y + "px";
   }
   clearTimeout(refusalTimer);
-  refusalNote.textContent = "Hmmm... Đã ghi nhận ý kiến";
-  refusalTimer = setTimeout(() => { refusalNote.textContent = ""; }, 3000);
+  refusalNote.textContent = refusalMessages[refusalIndex];
+  refusalIndex = (refusalIndex + 1) % refusalMessages.length;
+  refusalTimer = setTimeout(() => { refusalNote.textContent = ""; }, 1500);
 };
 addEventListener("resize", resetRefusal);
 $("open").onclick = () => {
   $("back").classList.remove("hide");
   resetRefusal();
+  refusalIndex = 0;
   $("answers").classList.add("hide");
   $("title").innerHTML = `🎉 Chúc mừng sinh nhật <span>${NAME}</span>! 🎉`;
   $("stage").classList.remove("hide");
