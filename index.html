@@ -30,7 +30,7 @@
   #hint { font-size: 15px; opacity: .8; }
   /* Phóng to + xem chi tiết kỷ niệm */
   #zoombar:not(.hide) { display: flex; }
-  #zoombar { position: fixed; right: 18px; bottom: 18px; z-index: 8; flex-direction: column; gap: 10px; }
+  #zoombar { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 8; flex-direction: column; gap: 10px; }
   #zoombar button { width: 46px; height: 46px; padding: 0; font-size: 26px; line-height: 1; border-radius: 50%; background: rgba(216, 24, 47, .35); border: 1px solid #ff4d63; box-shadow: 0 0 14px #ff2a4455; }
   #zhint { position: fixed; left: 0; right: 0; bottom: 4.5vh; z-index: 8; font-size: 15px; color: #ffd0d6; opacity: 0; transition: opacity 1s; pointer-events: none; text-shadow: 0 2px 10px #000; }
   #zhint.on { opacity: .9; }
@@ -42,7 +42,16 @@
   #viewer figcaption { margin-top: 12px; font-size: clamp(14px, 2.4vw, 18px); }
   #viewer figcaption b { display: block; font-size: clamp(16px, 2.8vw, 22px); color: #ffb3bb; }
   #viewer button { padding: 0; width: 44px; height: 44px; font-size: 26px; line-height: 1; border-radius: 50%; background: rgba(255, 255, 255, .14); box-shadow: none; flex: none; }
-  #viewer #vclose { position: absolute; top: 14px; right: 14px; }
+  #viewer #vclose { position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); }
+  #rotate { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 8; padding: 8px 16px; border-radius: 20px; background: rgba(216, 24, 47, .35); border: 1px solid #ff4d63; color: #ffd0d6; font-size: 14px; opacity: 0; transition: opacity .6s; pointer-events: none; white-space: nowrap; }
+  #rotate.on { opacity: 1; }
+  /* điện thoại xoay ngang: màn hình thấp nên thu gọn tiêu đề, bánh sinh nhật to hơn */
+  @media (orientation: landscape) and (max-height: 520px) {
+    body { gap: 6px; }
+    h1 { font-size: clamp(16px, 4.2vh, 26px); }
+    #stage { width: min(96vw, 72vh); height: min(96vw, 72vh); }
+    #hint { font-size: 13px; }
+  }
   @media (max-width: 600px) { #viewer { flex-wrap: wrap; align-content: center; } #viewer figure { order: -1; width: 100%; max-width: 94vw; } }
   /* Quả dâu hạt đập như trái tim */
   #stage canvas#berry { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; opacity: 0; transition: opacity 1.2s; z-index: 2; }
@@ -67,7 +76,8 @@
   <canvas id="berry" class="hide"></canvas>
 </div>
 
-<div id="zoombar" class="hide"><button id="zin" aria-label="Phóng to">+</button><button id="zout" aria-label="Thu nhỏ">−</button></div>
+<div id="zoombar" class="hide"><button id="fsbtn" aria-label="Toàn màn hình, xoay ngang"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zin" aria-label="Phóng to">+</button><button id="zout" aria-label="Thu nhỏ">−</button></div>
+<p id="rotate">📱 Xoay ngang điện thoại để xem rõ hơn</p>
 <p id="zhint">🔍 Phóng to để bước vào tâm quả dâu · kéo để nhìn quanh · bấm vào ảnh để xem</p>
 <div id="viewer" class="hide">
   <button id="vclose" aria-label="Đóng">✕</button>
@@ -208,6 +218,7 @@ function typeText(text, el, speed = 45) {
   }
   build(); let bw = innerWidth, bh = innerHeight;
   addEventListener("resize", () => { if (innerWidth !== bw || Math.abs(innerHeight - bh) > 140) { bw = innerWidth; bh = innerHeight; build(); } });
+  addEventListener("orientationchange", () => setTimeout(() => { bw = innerWidth; bh = innerHeight; build(); }, 350));
   requestAnimationFrame(frame);
 })();
 
@@ -316,6 +327,7 @@ const cake = (() => {
   const api = { onTap: null };
   function fit() { DPR = Math.min(devicePixelRatio || 1, 2); S = cvs.getBoundingClientRect().width; cvs.width = cvs.height = Math.round(S * DPR); }
   addEventListener("resize", () => running && fit());
+  addEventListener("orientationchange", () => setTimeout(() => running && fit(), 350));
   cvs.addEventListener("pointerdown", e => { dragging = true; px = e.clientX; py = e.clientY; moved = 0; tdown = performance.now(); vyaw = 0; cvs.setPointerCapture(e.pointerId); cvs.style.cursor = "grabbing"; });
   cvs.addEventListener("pointermove", e => {
     if (!dragging) return;
@@ -529,6 +541,7 @@ const berry = (() => {
     cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR);
   }
   addEventListener("resize", () => running && fit());
+  addEventListener("orientationchange", () => setTimeout(() => running && fit(), 350));
   function tapAt(cx, cy) {                              // bấm vào ảnh nào (ưu tiên ảnh gần camera) thì mở xem chi tiết
     const r = cvs.getBoundingClientRect(), x = cx - r.left - W / 2, y = cy - r.top - H / 2;
     for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (Math.abs(x - h.x) <= h.w / 2 && Math.abs(y - h.y) <= h.w / 2) { openMemory(h.i); return; } }
@@ -584,8 +597,9 @@ const berry = (() => {
     // zoom 1->2: phóng to ngoài quả; zoom 2->4.2: camera bay xuyên vào tâm quả dâu (ue: 0 = đứng ngoài, 1 = đứng ở tâm)
     const zc = Math.min(zoom, 2), u = Math.max(0, Math.min(1, (zoom - 2) / 2.2)), ue = u * u * (3 - 2 * u);
     const pk = Math.max(.7, Math.min(1.2, Math.min(W, H) / 700)) * Math.pow(zc, .5), sc = Math.min(W, H) / (2 * BR * 1.12) * zc;
-    const Dc = D * Math.pow(1 - ue, 1.8), F = sc * D * (1 - ue) + .62 * Math.min(W, H) * ue;      // khoảng cách camera tới tâm và độ "zoom ống kính"
-    sens = .012 * (1 - ue) + 1.6 / (.62 * Math.min(W, H)) * ue; sgnYaw = ue > .5 ? 1 : -1; sgnPitch = ue > .5 ? -1 : 1;
+    const ref = (H < 520 && W > H) ? (W + H) / 2 : Math.min(W, H);                       // điện thoại xoay ngang: dùng cả bề rộng để ảnh to hơn
+    const Dc = D * Math.pow(1 - ue, 1.8), F = sc * D * (1 - ue) + .62 * ref * ue;      // khoảng cách camera tới tâm và độ "zoom ống kính"
+    sens = .012 * (1 - ue) + 1.6 / (.62 * ref) * ue; sgnYaw = ue > .5 ? 1 : -1; sgnPitch = ue > .5 ? -1 : 1;
     const wall = Math.pow(1 - ue, 1.5), pn = ue > .96 ? 0 : P.length;   // vỏ quả dâu mờ dần rồi biến mất khi đứng ở tâm -> không còn cảm giác bị nhốt
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cvs.width, cvs.height);
     c.translate(cvs.width / 2, cvs.height / 2); c.scale(DPR, DPR);
@@ -682,6 +696,24 @@ addEventListener("keydown", e => {
 $("zin").onclick = () => berry.zoomBy(1.5); $("zout").onclick = () => berry.zoomBy(1 / 1.5);
 berry.onZoom = () => $("zhint").classList.remove("on");
 
+/* ---- Điện thoại: toàn màn hình + xoay ngang ---- */
+const coarse = matchMedia("(pointer: coarse)").matches;                   // thiết bị cảm ứng
+function rotateHint(force) {
+  if (!force && (!coarse || innerWidth > innerHeight)) return;
+  const el = $("rotate"); el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 7000);
+}
+const mq = matchMedia("(orientation: landscape)");
+if (mq.addEventListener) mq.addEventListener("change", e => { if (e.matches) $("rotate").classList.remove("on"); });
+if (!coarse) $("fsbtn").classList.add("hide");
+$("fsbtn").onclick = async () => {
+  const d = document, el = d.documentElement;
+  try {
+    if (d.fullscreenElement) { d.exitFullscreen(); try { screen.orientation.unlock(); } catch (_) {} }
+    else if (el.requestFullscreen) { await el.requestFullscreen(); try { await screen.orientation.lock("landscape"); } catch (_) { rotateHint(true); } }
+    else rotateHint(true);                                                // iPhone không có toàn màn hình: nhắc tự xoay máy
+  } catch (_) { rotateHint(true); }
+};
+
 /* ---- Luồng chính ---- */
 $("open").onclick = () => {
   $("open").classList.add("hide");
@@ -703,7 +735,7 @@ cake.onTap = () => {                                  // bấm vào bánh: thổ
     ck.classList.add("fade");
     document.body.classList.add("berry-on");
     berry.start();
-    $("zoombar").classList.remove("hide");
+    $("zoombar").classList.remove("hide"); rotateHint();
     setTimeout(() => $("zhint").classList.add("on"), 1800); setTimeout(() => $("zhint").classList.remove("on"), 9500);
   }, 1100);
   setTimeout(() => { ck.classList.add("hide"); cake.stop(); }, 1800);
