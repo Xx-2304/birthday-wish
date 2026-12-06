@@ -88,15 +88,18 @@
   .cake-title-swap.revealed .cake-title-reveal { visibility: visible; }
   .cake-title-swap.revealed .cake-title-fall {
     pointer-events: none;
-    animation: cake-title-drop .78s ease-in forwards;
+    transform-origin: 0% 22%;
+    animation: cake-title-drop 1.15s ease-in-out forwards;
   }
   @keyframes cake-title-drop {
-    0% { transform: translate(0, 0) rotate(0); opacity: 1; }
-    25% { transform: translate(.14em, -.1em) rotate(12deg); opacity: 1; }
-    100% { transform: translate(1.8em, 3.9em) rotate(52deg); opacity: 0; }
+    0% { transform: rotate(0); }
+    46% { transform: rotate(82deg); }
+    68% { transform: rotate(57deg); }
+    85% { transform: rotate(72deg); }
+    100% { transform: rotate(66deg); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .cake-title-swap.revealed .cake-title-fall { animation: none; visibility: hidden; }
+    .cake-title-swap.revealed .cake-title-fall { animation: none; transform: rotate(66deg); }
   }
 </style>
 </head>
