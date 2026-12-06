@@ -73,6 +73,15 @@
   #back:focus-visible { outline: 2px solid #ffcf83; outline-offset: 3px; }
   #back span { margin-right: 5px; color: #ffca82; }
   @media (max-width: 560px) { #rotate { top: max(66px, calc(env(safe-area-inset-top) + 52px)); } }
+  #answers { display: flex; gap: 14px; }
+  #answers.hide { display: none; }
+  #refuse { background: #471521; border: 1px solid #b95160; }
+  #refuse.jumping { position: fixed; z-index: 9; }
+  #refusal-note {
+    position: fixed; z-index: 4; inset-inline: 12px;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    color: #ffd0d6; font-size: 13px; font-style: italic; pointer-events: none;
+  }
 </style>
 </head>
 <body>
@@ -80,7 +89,7 @@
 <canvas id="rain"></canvas>
 <canvas id="fx"></canvas>
 
-<h1 id="title">🎂 Có một món quà dành cho <span id="name"></span> 🎁</h1>
+<h1 id="title">Bạn có thấy bản thân mình GIÀ không?</h1>
 
 <div id="stage" class="hide">
   <canvas id="cake"></canvas>
@@ -99,7 +108,8 @@
 
 <p id="hint" class="hide">👆 Bấm vào bánh để thổi nến nhé! (kéo để xoay bánh)</p>
 <div id="msg"></div>
-<button id="open">Mở quà 🎁</button>
+<div id="answers"><button type="button" id="open">Có</button><button type="button" id="refuse">Đéo</button></div>
+<p id="refusal-note" role="status"></p>
 
 <script>
 // ================== TUỲ CHỈNH Ở ĐÂY ==================
@@ -112,7 +122,6 @@ const MESSAGE = ``;
 const MEMORIES = Array.from({ length: 12 }, (_, i) => ({ src: `https://picsum.photos/seed/kyniem${i + 1}/800/800`, title: `Kỷ niệm ${i + 1}`, text: "" }));
 // =====================================================
 
-document.getElementById("name").textContent = NAME;
 const $ = id => document.getElementById(id);
 
 /* ---- Nhạc Happy Birthday bằng WebAudio ---- */
@@ -821,11 +830,44 @@ $("back").onclick = () => {
   bits.length = 0;
   $("stage").classList.add("hide"); $("hint").classList.add("hide");
   $("title").innerHTML = welcomeTitle; $("back").classList.add("hide");
-  $("open").classList.remove("hide"); $("open").focus();
+  $("answers").classList.remove("hide"); $("open").focus();
 };
+const refuse = $("refuse");
+const refusalNote = $("refusal-note");
+let refusalTimer;
+function resetRefusal() {
+  clearTimeout(refusalTimer);
+  refusalNote.textContent = "";
+  refuse.classList.remove("jumping");
+  refuse.style.removeProperty("left");
+  refuse.style.removeProperty("top");
+}
+refuse.onclick = () => {
+  const button = refuse.getBoundingClientRect();
+  const yes = $("open").getBoundingClientRect();
+  const xs = [12, Math.max(12, innerWidth - button.width - 12)];
+  const ys = [16, Math.max(16, innerHeight - button.height - 52)];
+  const spots = xs.flatMap(x => ys.map(y => ({ x, y })));
+  const options = spots.filter(({ x, y }) =>
+    Math.hypot(x - button.left, y - button.top) > 35 &&
+    (x + button.width + 8 < yes.left || x > yes.right + 8 ||
+     y + button.height + 8 < yes.top || y > yes.bottom + 8)
+  );
+  const spot = options[Math.floor(Math.random() * options.length)];
+  if (spot) {
+    refuse.classList.add("jumping");
+    refuse.style.left = spot.x + "px";
+    refuse.style.top = spot.y + "px";
+  }
+  clearTimeout(refusalTimer);
+  refusalNote.textContent = "Hmmm... Đã ghi nhận ý kiến";
+  refusalTimer = setTimeout(() => { refusalNote.textContent = ""; }, 3000);
+};
+addEventListener("resize", resetRefusal);
 $("open").onclick = () => {
   $("back").classList.remove("hide");
-  $("open").classList.add("hide");
+  resetRefusal();
+  $("answers").classList.add("hide");
   $("title").innerHTML = `🎉 Chúc mừng sinh nhật <span>${NAME}</span>! 🎉`;
   $("stage").classList.remove("hide");
   cake.start();
