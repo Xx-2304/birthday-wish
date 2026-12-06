@@ -120,7 +120,7 @@
   #cheese-game { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
   .cheese-piece, .cheese-target {
     position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%);
-    pointer-events: auto; padding: 0; min-width: 36px; min-height: 36px;
+    pointer-events: auto; padding: 0;
     background: transparent; box-shadow: none;
   }
     .cheese-piece { display: grid; place-items: center; width: 7%; aspect-ratio: 1; }
@@ -128,57 +128,157 @@
   .cheese-piece img { transform: rotate(var(--tilt)); filter: drop-shadow(1px 4px 3px #000a); }
   #hint .cheese-instruction { display: block; margin-bottom: 5px; color: #ffdb8d; }
   .cheese-piece:hover, .cheese-target:hover { transform: translate(-50%, -50%) scale(1.09); }
-  .cheese-target { width: 10.5%; height: 15.5%; border: 2px dashed #ffd46d; border-radius: 50%; }
+
+  .cheese-target {
+    width: 12%; height: 18%; border: clamp(1px, .25vw, 2px) dashed #ffe3a0; border-radius: 50%;
+    box-shadow: 0 0 6px #4d270288, inset 0 0 6px #4d270266;
+  }
+  .cheese-target:last-of-type { width: 13%; height: 19%; }
   .cheese-target:hover, .cheese-target:focus-visible { background: #ffcb5233; border-style: solid; }
   #cheese-note { position: absolute; inset: auto 0 0; color: #fff2bf; font-size: 13px; text-shadow: 0 1px 5px #000; }
   #cheese-flight, #cheese-splat { position: absolute; transform: translate(-50%, -50%); }
   #cheese-flight { width: 8%; filter: drop-shadow(1px 3px 4px #30170080); }
   #cheese-splat {
-    left: 89.6%; top: 47.9%; width: 7.8%; aspect-ratio: 1.03;
-    filter: drop-shadow(1px 3px 2px #6724009e);
-    animation: cheese-impact .24s ease-out both;
+    width: 10%; aspect-ratio: 1.18; isolation: isolate;
+    filter: drop-shadow(1px 2px 1px #59300b80);
+    animation: cheese-impact .44s cubic-bezier(.2,.7,.35,1) both;
   }
   #cheese-splat::before {
-    content: ""; position: absolute; inset: 0;
+    content: ""; position: absolute; inset: 2% 5% 9%;
+    border-radius: 57% 43% 36% 64% / 44% 48% 52% 56%;
     background:
-      radial-gradient(ellipse at 31% 26%, #fff9d8 1%, #fff2b3aa 9%, transparent 23%),
-      radial-gradient(ellipse at 72% 72%, #9d4c1380, transparent 51%),
-      radial-gradient(ellipse at 43% 43%, #ffd66a 1%, #f6a52a 70%),
-      #b96b17;
-    clip-path: polygon(5% 32%, 25% 25%, 39% 8%, 64% 21%, 89% 17%, 97% 35%, 84% 49%, 96% 70%, 72% 69%, 63% 93%, 48% 72%, 32% 67%, 18% 86%, 17% 61%);
-    clip-path: shape(from 10% 34%, curve to 25% 26% with 0% 14% / 22% 16%, curve to 46% 12% with 31% 23% / 35% 3%, curve to 65% 23% with 58% 6% / 62% 31%, curve to 94% 30% with 76% 15% / 100% 12%, curve to 84% 48% with 98% 43% / 85% 35%, curve to 93% 70% with 81% 58% / 100% 61%, curve to 69% 67% with 90% 82% / 75% 59%, curve to 64% 90% with 62% 74% / 77% 88%, curve to 51% 74% with 53% 97% / 53% 87%, curve to 31% 68% with 50% 62% / 44% 63%, curve to 20% 85% with 26% 73% / 29% 84%, curve to 17% 61% with 9% 85% / 23% 70%, curve to 10% 34% with 13% 53% / 4% 48%, close);
+      radial-gradient(ellipse at 29% 20%, #fff4bf 0%, #ffe6a5aa 12%, transparent 33%),
+      radial-gradient(ellipse at 65% 26%, #ffde89 0%, transparent 52%),
+      radial-gradient(ellipse at 60% 85%, #bf6a1b 0%, transparent 55%),
+      linear-gradient(145deg, #ffda76, #f1a235 70%, #d77a20);
+    box-shadow: inset -2px -3px 4px #8740095c, inset 1px 1px 1px #ffe7ad;
+    transform: rotate(-13deg);
+  }
+  #cheese-splat::after {
+    content: ""; position: absolute; top: 54%; left: 21%; width: 17%; height: 47%;
+    border-radius: 58% 44% 52% 50%;
+    transform: rotate(12deg);
+    background: linear-gradient(90deg, #ffcc68, #e28b29 78%);
+    box-shadow: 1px 0 #b9661a70;
+    animation: cheese-drip .6s ease-out both;
+  }
+  #cheese-splat i {
+    position: absolute; z-index: -1; top: var(--top); left: var(--left);
+    width: var(--size); aspect-ratio: 1.4; border-radius: 60% 45% 65% 40%;
+    background: linear-gradient(145deg, #ffe6a5, #ed9c37 65%, #b96620);
+    animation: cheese-drop .36s ease-out both;
   }
   @keyframes cheese-impact {
-    from { transform: translate(-50%, -50%) scale(.48, .8); }
-    55% { transform: translate(-50%, -50%) scale(1.14, .84); }
-    to { transform: translate(-50%, -50%) scale(1); }
+    0% { transform: translate(-50%, -50%) scale(.3, .45); }
+    36% { transform: translate(-50%, -50%) scale(1.12, .76); }
+    68% { transform: translate(-50%, -48%) scale(.96, 1.03); }
+    100% { transform: translate(-50%, -47%) scale(1); }
+  }
+  @keyframes cheese-drop {
+    from { transform: translate(var(--dx), var(--dy)) scale(.35); }
+    to { transform: rotate(var(--angle)); }
+  }
+  @keyframes cheese-drip {
+    from { transform: rotate(12deg) scaleY(.35); transform-origin: top; }
   }
   body.notebook-on #title { display: none; }
-  #notebook { width: min(90vw, 760px); z-index: 3; }
-  #notebook h2 { margin-bottom: 14px; color: #ffe5c6; font: 700 clamp(24px, 5vw, 38px) Georgia, serif; }
+  #notebook { width: min(92vw, 760px); z-index: 3; }
+  #notebook h2 { margin-bottom: 14px; color: #ffe5df; font: 700 clamp(24px, 5vw, 38px) "Segoe UI", sans-serif; }
   #notebook-page {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%; height: clamp(138px, 48dvh, 410px); padding: 0;
-    border: 6px solid #652a37; border-radius: 13px; overflow: hidden;
-    box-shadow: 0 12px 25px #0009, 0 0 24px #ed658d44;
-    background: #652a37; color: #502737; text-align: left;
-    font: 400 clamp(14px, 2.5vw, 19px)/1.5 Georgia, serif;
+    position: relative; display: block; isolation: isolate; width: 100%;
+    height: clamp(138px, 48dvh, 410px); padding: 0;
+    perspective: 1050px; background: transparent; color: #66374a; box-shadow: none;
+    text-align: left; font: 400 clamp(14px, 2.5vw, 19px)/1.5 "Segoe UI", sans-serif;
   }
   #notebook-page:hover { transform: none; }
-  #notebook-page > span {
-    display: block; height: 100%; overflow: auto; padding: clamp(12px, 4vw, 30px);
-    background: linear-gradient(90deg, #fff0d3, #fbe1bb 93%, #be8b75);
+  .notebook-spread {
+    position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr;
+    border: 6px solid #a83e61; border-radius: 12px;
+    box-shadow: 0 5px #742d48, 0 14px 26px #0008;
   }
-  #notebook-page > span + span {
-    background: linear-gradient(90deg, #c89980, #fbe1bb 8%, #fff3dc);
-    transform-origin: left center;
+  .notebook-paper {
+    display: block; min-width: 0; overflow: auto; padding: clamp(10px, 3.3vw, 26px);
+    background: repeating-linear-gradient(transparent 0 24px, #bd5b7522 25px 26px),
+      linear-gradient(90deg, #fff2ea 84%, #e5b4b1);
   }
-  #notebook-name { display: block; font-size: clamp(16px, 3vw, 27px); }
-  #notebook-wish { display: block; margin-top: .7em; white-space: pre-wrap; }
-  #notebook-page.page-turn > span + span { animation: notebook-turn .38s ease-out; }
+  .notebook-spread > .notebook-paper:first-child {
+    border-radius: 5px 0 0 5px; display: grid; place-items: center;
+    font-size: clamp(24px, 5vw, 52px);
+  }
+  .notebook-paper.right {
+    padding-left: clamp(20px, 4vw, 36px);
+    background: repeating-linear-gradient(transparent 0 24px, #bd5b7522 25px 26px),
+      linear-gradient(90deg, #deb2ac, #fff0e5 13%, #fff8ee);
+    border-radius: 0 5px 5px 0;
+  }
+  #notebook-name, #notebook-turn-name { display: block; font-size: clamp(16px, 3vw, 27px); }
+  #notebook-wish, #notebook-turn-wish { display: block; margin-top: .7em; white-space: pre-wrap; }
+  .notebook-rings {
+    position: absolute; z-index: 5; inset: 12% auto 12% 50%;
+    width: clamp(21px, 5%, 38px); transform: translateX(-50%);
+    display: flex; flex-direction: column; justify-content: space-between; pointer-events: none;
+  }
+  .notebook-rings i {
+    height: clamp(6px, 1.4vh, 13px); border-radius: 50%; border: 1px solid #7f5258;
+    background: linear-gradient(#fff4df 9%, #b17e70 41%, #663c44 59%, #f9d5ac 84%);
+    box-shadow: 0 2px 2px #6e344c6b, -3px 0 #914e65, 3px 0 #914e65;
+  }
+  .notebook-leaf {
+    position: absolute; z-index: 3; inset: 6px 6px 6px 50%;
+    transform-origin: left center; transform-style: preserve-3d; pointer-events: none;
+  }
+  .notebook-leaf > span { position: absolute; inset: 0; backface-visibility: hidden; }
+  .notebook-leaf > span + span { transform: rotateY(180deg); border-radius: 5px 0 0 5px; }
+  #notebook-cover { z-index: 4; inset: 0 0 0 50%; visibility: hidden; }
+  .notebook-cover-front {
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    gap: .2em; overflow: hidden; border: 4px solid #9c3457; border-left: 8px solid #923452;
+    border-radius: 5px 14px 14px 5px; background:
+      radial-gradient(circle, #fff4ea 0 2px, transparent 3px) 0 0 / 22px 22px, #f69fb4;
+    box-shadow: inset 0 0 0 4px #ffcbd5, 0 7px 16px #33101c8c;
+    color: #7b2548; text-align: center;
+  }
+  .notebook-cover-front strong {
+    z-index: 1; padding: .2em .65em; border: 2px dotted #ce5a81; border-radius: 18px;
+    background: #fff1e5; font-size: clamp(15px, 3vw, 27px);
+  }
+  .notebook-cover-front i { position: absolute; font-style: normal; font-size: clamp(13px, 3vw, 32px); }
+  .notebook-cover-front i:nth-of-type(1) { top: 11%; left: 14%; transform: rotate(-21deg); }
+  .notebook-cover-front i:nth-of-type(2) { top: 16%; right: 12%; transform: rotate(22deg); }
+  .notebook-cover-front i:nth-of-type(3) { bottom: 12%; left: 17%; transform: rotate(21deg); }
+  .notebook-cover-front i:nth-of-type(4) { bottom: 10%; right: 14%; transform: rotate(-18deg); }
+  .notebook-cover-front b { font-size: clamp(27px, 6vw, 68px); line-height: 1.1; }
+  #notebook-cover > span + span {
+    border: 5px solid #a83e61; background: repeating-linear-gradient(45deg, #ffd4da 0 10px, #ffe2e4 10px 20px);
+  }
+  #notebook.opening #notebook-cover, #notebook.closing #notebook-cover { visibility: visible; }
+  #notebook.opening #notebook-cover { animation: notebook-cover 1.2s cubic-bezier(.36,.06,.24,1) both; }
+  #notebook.closing #notebook-cover { animation: notebook-cover .54s ease-in reverse both; }
+  #notebook.opening .notebook-spread, #notebook.opening .notebook-rings { animation: notebook-reveal 1.2s both; }
+  #notebook.closing .notebook-spread, #notebook.closing .notebook-rings { animation: notebook-reveal .54s reverse both; }
+  #notebook.opening #notebook-nav, #notebook.closing #notebook-nav { visibility: hidden; }
+  @keyframes notebook-cover {
+    0%, 22% { transform: translateX(-50%) rotateY(0); }
+    43% { transform: translateX(-22%) rotateY(-38deg); }
+    92%, 100% { transform: translateX(0) rotateY(-179deg); }
+  }
+  @keyframes notebook-reveal {
+    0%, 23% { opacity: 0; }
+    47%, 100% { opacity: 1; }
+  }
+  #notebook-turn { visibility: hidden; }
+  #notebook-turn.forward, #notebook-turn.backward { visibility: visible; animation: notebook-turn .64s cubic-bezier(.4,.04,.23,1) both; }
+  #notebook-turn.backward { animation-direction: reverse; }
+  #notebook-turn.forward > span, #notebook-turn.backward > span { animation: notebook-paper-light .64s both; }
+  #notebook-turn.backward > span { animation-direction: reverse; }
   @keyframes notebook-turn {
-    from { transform: perspective(550px) rotateY(-60deg); }
-    to { transform: perspective(550px) rotateY(0deg); }
+    from { transform: rotateY(0); }
+    42% { transform: rotateY(-78deg) skewY(-2deg); }
+    to { transform: rotateY(-179deg); }
+  }
+  @keyframes notebook-paper-light {
+    0%, 100% { filter: brightness(1); }
+    45% { filter: brightness(.82); box-shadow: 5px 1px 10px #77364955; }
   }
   #notebook-nav { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 14px; }
   #notebook-nav button {
@@ -187,47 +287,11 @@
   }
   #notebook-nav button:disabled { opacity: .45; cursor: default; }
   #notebook-page:focus-visible, #notebook-nav button:focus-visible { outline: 2px solid #ffcf83; outline-offset: 3px; }
-  @media (prefers-reduced-motion: reduce) { #notebook-page.page-turn > span + span { animation: none; } }
-  #notebook h2, #notebook-page { font-family: "Segoe UI", Arial, sans-serif; }
-  #notebook-page {
-    position: relative; isolation: isolate; border: 8px solid #a83554;
-    box-shadow: 0 5px #763047, 0 12px 25px #0009, 0 0 28px #ed658d4d;
-  }
-  #notebook-page > span {
-    color: #653042;
-    background: repeating-linear-gradient(transparent 0 24px, #d45b7428 25px 26px),
-      linear-gradient(90deg, #fff5ea, #ffe0df 96%, #dc9b9d);
-  }
-  #notebook-page > span + span {
-    background: repeating-linear-gradient(transparent 0 24px, #d45b7428 25px 26px),
-      linear-gradient(90deg, #e0a5aa, #fff0e7 10%, #fff6e9);
-  }
-  #notebook-page > span + span::after {
-    content: "🍓"; position: absolute; right: 9%; bottom: 10%;
-    font-size: clamp(24px, 5vw, 56px); transform: rotate(15deg);
-    text-shadow: -1.15em -.28em #f5a2ac70; opacity: .85;
-  }
-  #notebook-page::after {
-    content: ""; pointer-events: none; position: absolute; z-index: 2;
-    left: 50%; top: 12%; bottom: 12%; width: 8%;
-    transform: translateX(-50%);
-    background: radial-gradient(ellipse 46% 38% at 50% 50%, transparent 52%, #5a3740 56%, #f9c986 67%, #fff1cc 75%, transparent 80%) center top / 100% 22% repeat-y;
-  }
-  #notebook-page > span + span { position: relative; backface-visibility: hidden; }
-  #notebook-page.page-turn > span + span { animation: notebook-paper .5s ease-out; }
-  #notebook.opening #notebook-page { animation: notebook-open .58s cubic-bezier(.2,.75,.25,1); }
-  #notebook.closing #notebook-page { animation: notebook-open .48s ease-in reverse both; }
-  @keyframes notebook-paper {
-    from { transform: perspective(650px) rotateY(-84deg); filter: brightness(.78); }
-    to { transform: perspective(650px) rotateY(0); filter: brightness(1); }
-  }
-  @keyframes notebook-open {
-    from { transform: perspective(850px) rotateX(-26deg) scaleX(.53) scaleY(.93); opacity: .35; }
-    to { transform: perspective(850px) rotateX(0) scale(1); opacity: 1; }
-  }
   @media (prefers-reduced-motion: reduce) {
-    #notebook.opening #notebook-page, #notebook.closing #notebook-page,
-    #notebook-page.page-turn > span + span { animation: none; }
+    #cheese-splat, #cheese-splat::after, #cheese-splat i { animation-duration: .01ms; }
+    #notebook.opening #notebook-cover, #notebook.closing #notebook-cover,
+    #notebook.opening .notebook-spread, #notebook.opening .notebook-rings,
+    #notebook.closing .notebook-spread, #notebook.closing .notebook-rings { animation-duration: .01ms; }
   }
 </style>
 </head>
@@ -246,14 +310,19 @@
       <button type="button" class="cheese-piece" style="--x:35%;--y:84%;--tilt:-27deg" aria-label="Nhặt miếng phô mai bên trái"><img src="birthday-cheese.png" alt="" draggable="false"></button>
       <button type="button" class="cheese-piece" style="--x:44%;--y:94%;--tilt:14deg" aria-label="Nhặt miếng phô mai ở giữa"><img src="birthday-cheese.png" alt="" draggable="false"></button>
       <button type="button" class="cheese-piece" style="--x:63%;--y:89%;--tilt:36deg" aria-label="Nhặt miếng phô mai bên phải"><img src="birthday-cheese.png" alt="" draggable="false"></button>
-      <button type="button" class="cheese-target hide" style="--x:14.6%;--y:46.2%" aria-label="Chọn bạn áo trắng"></button>
-      <button type="button" class="cheese-target hide" style="--x:28.2%;--y:25.5%" aria-label="Chọn bạn áo hồng"></button>
-      <button type="button" class="cheese-target hide" style="--x:44.6%;--y:18.1%" aria-label="Chọn bạn nữ đeo kính"></button>
-      <button type="button" class="cheese-target hide" style="--x:60.1%;--y:18.8%" aria-label="Chọn bạn áo vàng"></button>
-      <button type="button" class="cheese-target hide" style="--x:75.9%;--y:26.8%" aria-label="Chọn bạn áo đen"></button>
-      <button type="button" class="cheese-target hide" style="--x:89.6%;--y:47.9%" aria-label="Chọn bạn ngoài cùng bên phải"></button>
+      <button type="button" class="cheese-target hide" style="--x:16%;--y:46.5%" aria-label="Chọn bạn áo trắng"></button>
+      <button type="button" class="cheese-target hide" style="--x:27.2%;--y:25.75%" aria-label="Chọn bạn áo hồng"></button>
+      <button type="button" class="cheese-target hide" style="--x:43.5%;--y:18.5%" aria-label="Chọn bạn nữ đeo kính"></button>
+      <button type="button" class="cheese-target hide" style="--x:59.5%;--y:19%" aria-label="Chọn bạn áo vàng"></button>
+      <button type="button" class="cheese-target hide" style="--x:75.33%;--y:26.75%" aria-label="Chọn bạn áo đen"></button>
+      <button type="button" class="cheese-target hide" style="--x:87.83%;--y:49.5%" aria-label="Chọn bạn ngoài cùng bên phải"></button>
       <span id="cheese-flight" class="hide" aria-hidden="true"><img src="birthday-cheese.png" alt=""></span>
-      <span id="cheese-splat" class="hide" aria-hidden="true"></span>
+      <span id="cheese-splat" class="hide" aria-hidden="true">
+        <i style="--left:0%;--top:26%;--size:19%;--dx:16px;--dy:4px;--angle:26deg"></i>
+        <i style="--left:89%;--top:20%;--size:12%;--dx:-14px;--dy:8px;--angle:-37deg"></i>
+        <i style="--left:80%;--top:78%;--size:11%;--dx:-9px;--dy:-10px;--angle:37deg"></i>
+        <i style="--left:58%;--top:2%;--size:9%;--dx:-4px;--dy:11px;--angle:50deg"></i>
+      </span>
       <p id="cheese-note" role="status"></p>
     </div>
   </div>
@@ -273,8 +342,19 @@
 <section id="notebook" class="hide" aria-labelledby="notebook-title">
   <h2 id="notebook-title">Sổ tay</h2>
   <button type="button" id="notebook-page" aria-label="Lật sang trang tiếp theo">
-    <span><strong id="notebook-name" lang="vi"></strong><span id="notebook-wish"></span></span>
-    <span aria-hidden="true"></span>
+    <span class="notebook-spread">
+      <span class="notebook-paper" aria-hidden="true">\u{1F353}</span>
+      <span class="notebook-paper right"><strong id="notebook-name" lang="vi"></strong><span id="notebook-wish"></span></span>
+    </span>
+    <span class="notebook-leaf" id="notebook-turn" aria-hidden="true">
+      <span class="notebook-paper right"><strong id="notebook-turn-name"></strong><span id="notebook-turn-wish"></span></span>
+      <span class="notebook-paper"></span>
+    </span>
+    <span class="notebook-leaf" id="notebook-cover" aria-hidden="true">
+      <span class="notebook-cover-front"><i>\u{1F353}</i><i>\u{1F353}</i><i>\u{1F353}</i><i>\u{1F353}</i><b>\u{1F353}</b><strong>S\u1ED5 tay</strong></span>
+      <span></span>
+    </span>
+    <span class="notebook-rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
   </button>
   <div id="notebook-nav">
     <button type="button" id="notebook-prev">Trang trước</button>
@@ -1016,9 +1096,9 @@ cheeseGame.addEventListener("click", event => {
   const start = cheesePiece.getBoundingClientRect();
   const x = start.left + start.width / 2 - bounds.left;
   const y = start.top + start.height / 2 - bounds.top;
-  const face = cheeseTargets[cheeseTargets.length - 1].getBoundingClientRect();
-  const impactX = face.left + face.width / 2 - bounds.left;
-  const impactY = face.top + face.height / 2 - bounds.top;
+  const face = cheeseTargets[cheeseTargets.length - 1];
+  const impactX = bounds.width * parseFloat(face.style.getPropertyValue("--x")) / 100;
+  const impactY = bounds.height * parseFloat(face.style.getPropertyValue("--y")) / 100;
   const dx = impactX - x, dy = impactY - y;
   splat.style.left = (impactX / bounds.width * 100) + "%";
   splat.style.top = (impactY / bounds.height * 100) + "%";
@@ -1028,7 +1108,8 @@ cheeseGame.addEventListener("click", event => {
   flight.classList.remove("hide");
   const animation = flight.animate([
     { transform: "translate(-50%, -50%)" },
-    { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) rotate(365deg)" }
+    { transform: `translate(calc(-50% + ${dx * .54}px), calc(-50% + ${dy * .54 - bounds.height * .14}px)) rotate(183deg)`, offset: .54 },
+    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(350deg) scale(.84)` }
   ], { duration: 440, easing: "ease-out", fill: "forwards" });
   cheeseAnimation = animation;
   animation.onfinish = () => {
@@ -1055,37 +1136,56 @@ function renderNotebook() {
   $("notebook-wish").textContent = wish;
   $("notebook-count").textContent = (notebookIndex + 1) + " / " + notebookEntries.length;
   $("notebook-prev").disabled = notebookIndex === 0;
-  $("notebook-next").textContent = "Trang sau";
+  $("notebook-next").textContent = last ? "\u0110\u1EBFn qu\u1EA3 d\u00E2u" : "Trang sau";
   $("notebook-page").setAttribute("aria-label", name + (last ? ". Đến quả dâu" : ". Lật sang trang tiếp theo"));
-  const page = $("notebook-page");
-  page.classList.remove("page-turn");
-  void page.offsetWidth;
-  page.classList.add("page-turn");
 }
+const notebook = $("notebook");
+const notebookTurn = $("notebook-turn");
+const reducedNotebookMotion = matchMedia("(prefers-reduced-motion: reduce)");
+$("notebook-cover").addEventListener("animationend", () => {
+  if (!notebook.classList.contains("opening")) return;
+  notebook.classList.remove("opening");
+  $("notebook-page").focus({ preventScroll: true });
+});
+notebookTurn.addEventListener("animationend", event => {
+  if (event.target === notebookTurn) notebookTurn.classList.remove("forward", "backward");
+});
 function showNotebook() {
   $("stage").classList.add("hide");
   document.body.classList.add("notebook-on");
-  $("notebook").classList.remove("hide", "closing");
-  $("notebook").classList.add("opening");
+  notebook.classList.remove("hide", "closing");
+  notebook.classList.toggle("opening", !reducedNotebookMotion.matches);
   renderNotebook();
-  $("notebook-page").focus();
+  if (reducedNotebookMotion.matches) $("notebook-page").focus({ preventScroll: true });
 }
 function hideNotebook() {
   document.body.classList.remove("notebook-on");
-  $("notebook").classList.add("hide");
-  $("notebook").classList.remove("opening", "closing");
+  notebook.classList.add("hide");
+  notebook.classList.remove("opening", "closing");
+  notebookTurn.classList.remove("forward", "backward");
+}
+function canTurnNotebook() {
+  return !notebook.classList.contains("opening") && !notebook.classList.contains("closing") &&
+    !notebookTurn.classList.contains("forward") && !notebookTurn.classList.contains("backward");
+}
+function turnNotebook(direction) {
+  const next = notebookIndex + direction;
+  const { name, wish } = notebookEntries[direction > 0 ? notebookIndex : next];
+  $("notebook-turn-name").textContent = name;
+  $("notebook-turn-wish").textContent = wish;
+  notebookIndex = next;
+  renderNotebook();
+  if (!reducedNotebookMotion.matches) notebookTurn.classList.add(direction > 0 ? "forward" : "backward");
 }
 function nextNotebookPage() {
-  const notebook = $("notebook");
-  if (notebook.classList.contains("closing")) return;
+  if (!canTurnNotebook()) return;
   if (notebookIndex < notebookEntries.length - 1) {
-    notebookIndex++;
-    renderNotebook();
+    turnNotebook(1);
     return;
   }
-  notebook.classList.remove("opening");
+  if (reducedNotebookMotion.matches) { enterBerry(); return; }
   notebook.classList.add("closing");
-  afterSceneDelay(enterBerry, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 480);
+  afterSceneDelay(enterBerry, 540);
 }
 function enterBerry() {
   hideNotebook();
@@ -1102,7 +1202,7 @@ function enterBerry() {
 }
 $("notebook-page").onclick = $("notebook-next").onclick = nextNotebookPage;
 $("notebook-prev").onclick = () => {
-  if (notebookIndex > 0 && !$("notebook").classList.contains("closing")) { notebookIndex--; renderNotebook(); }
+  if (notebookIndex > 0 && canTurnNotebook()) turnNotebook(-1);
 };
 $("back").onclick = () => {
   if (!$("viewer").classList.contains("hide")) { closeMemory(); return; }
