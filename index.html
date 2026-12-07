@@ -149,11 +149,11 @@
   body.notebook-on #title { display: none; }
   body.notebook-on #rain { opacity: .40; }
   body.notebook-on.particle-transition #rain { opacity: .18; }
-  #notebook { width: min(92vw, 760px); z-index: 3; }
+  #notebook { width: min(95vw, 1280px); z-index: 3; }
   #notebook h2 { margin-bottom: 14px; color: #ffe5df; font: 700 clamp(24px, 5vw, 38px) "Segoe UI", sans-serif; }
   #notebook-page {
     position: relative; display: block; isolation: isolate; width: 100%;
-    height: min(48dvh, 59vw, 410px); padding: 0;
+    height: min(71dvh, calc(100dvh - 126px), 65vw, 760px); padding: 0;
     perspective: 1680px; background: transparent; color: #66374a; box-shadow: none;
     text-align: left; font: 400 clamp(14px, 2.5vw, 19px)/1.5 "Segoe UI", sans-serif;
   }
@@ -165,18 +165,18 @@
   }
   .notebook-spread::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: linear-gradient(90deg, transparent 47%, #6955532b 49.7%, #66534c45 50%, transparent 54%);
+    background: linear-gradient(90deg, transparent 47.5%, #69555315 49.8%, #66534c25 50%, transparent 53%);
   }
   .notebook-paper {
     display: block; min-width: 0; overflow: auto; padding: clamp(10px, 3.3vw, 26px);
-    border-radius: 5px 0 0 5px; background: linear-gradient(110deg,#fff,#faf9f6);
+    border-radius: 5px 0 0 5px; background: linear-gradient(90deg,#fff,#faf9f6);
   }
   .notebook-paper.right {
     padding-left: clamp(20px, 4vw, 36px); border-radius: 0 9px 9px 0;
     background: linear-gradient(90deg,#f4f0eb,#fff 16%,#fcfbf9);
   }
-  #notebook-name, .turning-name { display: block; font-size: clamp(16px, 3vw, 27px); }
-  #notebook-wish, .turning-wish { display: block; margin-top: .7em; white-space: pre-wrap; }
+  #notebook-name { display: block; font-size: clamp(16px, 3vw, 27px); }
+  #notebook-wish { display: block; margin-top: .7em; white-space: pre-wrap; overflow-wrap: anywhere; }
   .notebook-leaf {
     position: absolute; z-index: 3; inset: 0 0 0 50%;
     transform-origin: left center; transform-style: preserve-3d; pointer-events: none;
@@ -190,12 +190,18 @@
     background: linear-gradient(90deg,#672e49,#3e1c31 85%,#2c1526);
     box-shadow: inset 0 0 0 1px #eea2b253;
   }
+  #notebook.closed #notebook-cover,
   #notebook.opening #notebook-cover, #notebook.closing #notebook-back-cover { visibility: visible; }
+  #notebook.closed #notebook-cover { transform: translateX(-50%); }
+  #notebook.closed .notebook-spread { visibility: hidden; }
+  #notebook.closed #notebook-prev, #notebook.closed #notebook-count { display: none; }
+  #notebook.closed #notebook-page:focus-visible { outline: none; }
+  #notebook.closed #notebook-page:focus-visible #notebook-cover { outline: 1px solid #ffcf83; border-radius: 5px 12px 12px 5px; }
   #notebook.forming, #notebook.forming .notebook-cover { visibility: hidden; }
   #notebook.opening #notebook-cover { animation: notebook-cover 1.48s cubic-bezier(.39,0,.25,1) both; }
   #notebook.closing #notebook-back-cover { animation: notebook-cover .86s cubic-bezier(.39,0,.25,1) reverse both; }
-  #notebook.opening .notebook-spread { animation: notebook-reveal 1.48s both; }
-  #notebook.closing .notebook-spread { animation: notebook-reveal .86s reverse both; }
+  #notebook.opening .notebook-spread { animation: notebook-stack 1.48s cubic-bezier(.39,0,.25,1) both; }
+  #notebook.closing .notebook-spread { animation: notebook-stack .86s cubic-bezier(.39,0,.25,1) reverse both; }
   #notebook.opening #notebook-nav, #notebook.closing #notebook-nav { visibility: hidden; }
   #notebook:is(.opening,.closing) #notebook-page:focus-visible { outline: none; }
   @keyframes notebook-cover {
@@ -203,28 +209,24 @@
     44% { transform: translateX(-19%) rotateY(-51deg); }
     96%, 100% { transform: translateX(0) rotateY(-179deg); }
   }
-  @keyframes notebook-reveal {
-    0%, 26% { opacity: 0; }
-    55%, 100% { opacity: 1; }
+  @keyframes notebook-stack {
+    0%, 18% { transform: translateX(-25%); clip-path: inset(0 0 0 50%); opacity: 0; }
+    44% { transform: translateX(-9.5%); clip-path: inset(0 0 0 28%); opacity: 1; }
+    96%, 100% { transform: translateX(0); clip-path: inset(0 -2% -10% -2%); opacity: 1; }
   }
-  #notebook-turn { visibility: hidden; }
+  #notebook-turn {
+    position: absolute; z-index: 3; inset: -7% -2%; width: 104%; height: 114%;
+    pointer-events: none; visibility: hidden;
+  }
   #notebook-turn.turning { visibility: visible; }
-  #notebook-turn .paper-strip {
-    position: absolute; inset: 0 auto 0 0; transform-origin: left center;
-    transform-style: preserve-3d;
+  #notebook-page:has(#notebook-turn.turning):focus-visible { outline: none; }
+  @media (max-width: 600px) and (orientation: portrait) {
+    #notebook-page { height: min(68dvh, calc(100dvh - 132px), 105vw); }
   }
-  .paper-strip > span {
-    position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden;
-    background: #fdfcf9;
-  }
-  .paper-strip > span:last-child { transform: rotateY(180deg); }
-  .paper-strip .notebook-paper {
-    position: absolute; top: 0; bottom: 0; border-radius: 0; overflow: hidden;
-  }
-  #notebook-page::after {
-    content: ""; position: absolute; z-index: 2; pointer-events: none; inset: 0;
-    opacity: var(--fold-shadow, 0);
-    background: linear-gradient(90deg,transparent 48%,#24141c5c 50%,transparent 83%);
+  @media (max-height: 490px) and (orientation: landscape) {
+    #notebook h2 { margin-bottom: 8px; font-size: clamp(21px, 5vh, 30px); }
+    #notebook-page { height: min(calc(100dvh - 106px), 65vw); }
+    #notebook-nav { margin-top: 8px; }
   }
   #notebook-nav { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 14px; }
   #notebook-nav button {
@@ -285,7 +287,7 @@
       <span class="notebook-paper" aria-hidden="true"></span>
       <span class="notebook-paper right"><strong id="notebook-name" lang="vi"></strong><span id="notebook-wish"></span></span>
     </span>
-    <span class="notebook-leaf" id="notebook-turn" aria-hidden="true"></span>
+    <canvas id="notebook-turn" aria-hidden="true"></canvas>
     <span class="notebook-leaf notebook-cover" id="notebook-cover" aria-hidden="true">
       <canvas id="cover-front"></canvas><span></span>
     </span>
@@ -403,7 +405,7 @@ function typeText(text, el, speed = 45) {
   }
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
-    if (document.body.classList.contains("particle-transition")) {
+    if (document.body.classList.contains("particle-transition") || $("notebook-turn").classList.contains("turning")) {
       requestAnimationFrame(frame);
       return;
     }
@@ -1038,7 +1040,7 @@ const particles = (() => {
   }
 
   // Both the cover canvases and the transition use these same particle coordinates.
-  function makeCover(back) {
+  function makeCover(back, artAspect) {
     const w = 58, h = 76;
     sample.width = w; sample.height = h;
     probe.beginPath(); probe.roundRect(1, 1, w - 2, h - 2, [3, 6, 6, 3]);
@@ -1052,7 +1054,7 @@ const particles = (() => {
       probe.fillRect(9 + j * 9 + (row % 2) * 2, 7 + row * 9, .9, .9);
     }
     function berryMotif(x, y, scale, angle) {
-      probe.save(); probe.translate(x, y); probe.rotate(angle); probe.scale(scale, scale);
+      probe.save(); probe.translate(x,y); probe.scale(scale,scale*artAspect); probe.rotate(angle);
       probe.beginPath(); probe.moveTo(0, -3.6);
       probe.bezierCurveTo(-12, -10, -16, 1, -10, 9);
       probe.bezierCurveTo(-6, 15, -2, 19, 0, 19);
@@ -1078,7 +1080,11 @@ const particles = (() => {
       berryMotif(29, 29, 1.06, -.12);
       probe.textAlign = "center"; probe.textBaseline = "middle";
       probe.font = "bold 8px Georgia"; probe.fillStyle = art[4];
-      probe.fillText($("notebook-title").textContent, w / 2, 55);
+      probe.save();
+      probe.translate(w/2,55);
+      probe.scale(1,artAspect);
+      probe.fillText($("notebook-title").textContent,0,0);
+      probe.restore();
     }
     for (const [x,y,angle] of [[12,15,-.4],[46,14,.34],[13,66,.13],[46,64,-.21]]) berryMotif(x,y,.28,angle);
     probe.restore();
@@ -1099,7 +1105,7 @@ const particles = (() => {
     }
     return points;
   }
-  const covers = [makeCover(false), makeCover(true)];
+  let covers, coverAspect;
   function paperBounds() {
     const page = $("notebook-page").getBoundingClientRect();
     return { left: page.left + page.width / 4, top: page.top, width: page.width / 2, height: page.height };
@@ -1107,6 +1113,11 @@ const particles = (() => {
   function coverPoints(back) {
     const box = paperBounds();
     const scale = Math.max(.68, Math.min(box.width / 196, box.height / 240));
+    const aspect = Math.round(20*Math.max(.42,Math.min(1.35,box.width/box.height*76/58)))/20;
+    if (aspect !== coverAspect) {
+      coverAspect = aspect;
+      covers = [makeCover(false,aspect), makeCover(true,aspect)];
+    }
     const visible = covers[Number(back)].filter(p => box.width >= 220 || !p.omitAtSmallSize);
     return visible.map(p => ({
       x: box.left + p.x * box.width, y: box.top + p.y * box.height, u: p.x,
@@ -1357,34 +1368,319 @@ const notebookEntries = [
   { name: "Hải Đăng", wish: "" }
 ];
 let notebookIndex = 0;
-function renderNotebook() {
-  const { name, wish } = notebookEntries[notebookIndex];
-  const last = notebookIndex === notebookEntries.length - 1;
+function paintNotebookPage(index) {
+  const {name,wish} = notebookEntries[index];
   $("notebook-name").textContent = name;
   $("notebook-wish").textContent = wish;
+  $("notebook-wish").parentElement.scrollTop = 0;
+}
+function renderNotebook() {
+  paintNotebookPage(notebookIndex);
+  const {name} = notebookEntries[notebookIndex];
+  const last = notebookIndex === notebookEntries.length - 1;
+  const closed = $("notebook").classList.contains("closed");
   $("notebook-count").textContent = (notebookIndex + 1) + " / " + notebookEntries.length;
   $("notebook-prev").disabled = notebookIndex === 0;
-  $("notebook-next").textContent = last ? "\u0110\u1EBFn qu\u1EA3 d\u00E2u" : "Trang sau";
-  $("notebook-page").setAttribute("aria-label", name + (last ? ". Đến quả dâu" : ". Lật sang trang tiếp theo"));
+  $("notebook-next").textContent = closed ? "M\u1EDF s\u1ED5 tay" : last ? "\u0110\u1EBFn qu\u1EA3 d\u00E2u" : "Trang sau";
+  $("notebook-page").setAttribute("aria-label", closed ? "M\u1EDF s\u1ED5 tay" :
+    name + (last ? ". \u0110\u1EBFn qu\u1EA3 d\u00E2u" : ". L\u1EADt sang trang ti\u1EBFp theo"));
 }
 const notebook = $("notebook"), notebookTurn = $("notebook-turn"), notebookPage = $("notebook-page");
-let paperFrame = 0;
-const paperStrips = Array.from({length: 14}, () => {
-  const strip = document.createElement("span");
-  strip.className = "paper-strip";
-  const front = document.createElement("span"), reverse = document.createElement("span");
-  const paper = document.createElement("span");
-  paper.className = "notebook-paper right";
-  const name = document.createElement("strong"), wish = document.createElement("span");
-  name.className = "turning-name"; wish.className = "turning-wish";
-  paper.append(name,wish); front.append(paper); strip.append(front,reverse); notebookTurn.append(strip);
-  return {strip,paper,name,wish,front,reverse};
-});
-function stopPaper() {
+const paperCurl = (() => {
+  const ctx = notebookTurn.getContext("2d");
+  const surface = document.createElement("canvas");
+  const gl = surface.getContext("webgl", {alpha:true, antialias:true, premultipliedAlpha:false});
+  const columns = gl ? 48 : 30, rows = gl ? 8 : 3;
+  const clamp = (n) => Math.max(0, Math.min(1, n));
+  const smooth = (n) => n * n * (3 - 2 * n);
+
+  function initGpu() {
+    if (!gl) return null;
+    const program = gl.createProgram();
+    for (const [type,source] of [[gl.VERTEX_SHADER, [
+      "attribute vec3 position;",
+      "attribute vec2 texcoord;",
+      "attribute float incline;",
+      "uniform vec2 viewport;",
+      "uniform vec2 origin;",
+      "uniform float pageWidth;",
+      "varying vec2 uv;",
+      "varying float tilt;",
+      "void main(){",
+      "  vec2 projected = (position.xy + origin) / viewport;",
+      "  gl_Position = vec4(projected.x * 2.0 - 1.0, 1.0 - projected.y * 2.0, -position.z / pageWidth, 1.0);",
+      "  uv = texcoord;",
+      "  tilt = incline;",
+      "}"
+    ]], [gl.FRAGMENT_SHADER, [
+      "precision mediump float;",
+      "uniform sampler2D frontPaper;",
+      "uniform sampler2D backPaper;",
+      "varying vec2 uv;",
+      "varying float tilt;",
+      "void main(){",
+      "  vec4 paper = gl_FrontFacing ? texture2D(frontPaper, uv) : texture2D(backPaper, uv);",
+      "  if (paper.a < 0.04) discard;",
+      "  float shade = pow(clamp(tilt, 0.0, 1.0), 1.35) * (gl_FrontFacing ? 0.16 : 0.24);",
+      "  gl_FragColor = vec4(mix(paper.rgb, vec3(0.42, 0.34, 0.31), shade), paper.a);",
+      "}"
+    ]]]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source.join("\n"));
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return null;
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+
+    gl.useProgram(program);
+    const vertices = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
+    const data = new Float32Array((columns+1)*(rows+1)*6);
+    gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
+    for (const [name,size,offset] of [["position",3,0],["texcoord",2,12],["incline",1,20]]) {
+      const attr = gl.getAttribLocation(program,name);
+      gl.enableVertexAttribArray(attr);
+      gl.vertexAttribPointer(attr,size,gl.FLOAT,false,24,offset);
+    }
+    const triangles = [];
+    for (let row=0; row<rows; row++) for (let col=0; col<columns; col++) {
+      const a = row*(columns+1)+col, b = a+1, c = a+columns+1, d = c+1;
+      triangles.push(a,b,c,d,c,b);
+    }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(triangles),gl.STATIC_DRAW);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.frontFace(gl.CW);
+    gl.clearColor(0,0,0,0);
+    const textures = [gl.createTexture(),gl.createTexture()];
+    textures.forEach((texture,i) => {
+      gl.activeTexture(gl.TEXTURE0+i);
+      gl.bindTexture(gl.TEXTURE_2D,texture);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.uniform1i(gl.getUniformLocation(program,i ? "backPaper" : "frontPaper"),i);
+    });
+    return {textures,data,count:triangles.length,
+      viewport:gl.getUniformLocation(program,"viewport"),
+      origin:gl.getUniformLocation(program,"origin"),
+      width:gl.getUniformLocation(program,"pageWidth")};
+  }
+  let gpu = initGpu();
+  surface.addEventListener("webglcontextlost", () => { gpu = null; });
+
+  function paperTexture(width, height, dpr, reverse) {
+    const image = document.createElement("canvas");
+    image.width = Math.ceil(width * dpr);
+    image.height = Math.ceil(height * dpr);
+    const paint = image.getContext("2d");
+    paint.scale(image.width / width, image.height / height);
+    paint.beginPath();
+    paint.roundRect(0,0,width,height,[0,7,7,0]);
+    paint.clip();
+    const tint = paint.createLinearGradient(0, 0, width, 0);
+    if (reverse) {
+      tint.addColorStop(0, "#faf9f6");
+      tint.addColorStop(1, "#fff");
+    } else {
+      tint.addColorStop(0, "#f4f0eb");
+      tint.addColorStop(.16, "#fff");
+      tint.addColorStop(1, "#fcfbf9");
+    }
+    paint.fillStyle = tint;
+    paint.fillRect(0, 0, width, height);
+    if (!reverse) {
+      const paper = $("notebook-name").parentElement.getBoundingClientRect();
+      const range = document.createRange();
+      for (const element of [$("notebook-name"), $("notebook-wish")]) {
+        const text = element.firstChild;
+        if (!text) continue;
+        const style = getComputedStyle(element);
+        paint.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+        paint.fillStyle = style.color;
+        const metrics = paint.measureText("Mg");
+        const lines = [];
+        let offset = 0, active;
+        for (const character of text.data) {
+          range.setStart(text, offset);
+          offset += character.length;
+          range.setEnd(text, offset);
+          if (character === "\n") { active = null; continue; }
+          const rect = range.getClientRects()[0];
+          if (!rect || rect.bottom <= paper.top) continue;
+          if (rect.top >= paper.bottom) break;
+          if (!active || Math.abs(rect.top - active.top) > 1) {
+            const ascent = metrics.fontBoundingBoxAscent ?? rect.height * .77;
+            const descent = metrics.fontBoundingBoxDescent ?? rect.height * .23;
+            active = {top:rect.top, x:rect.left-paper.left,
+              baseline:rect.top-paper.top + (rect.height + ascent - descent)/2, text:""};
+            lines.push(active);
+          }
+          active.text += character;
+        }
+        for (const line of lines) paint.fillText(line.text, line.x, line.baseline);
+      }
+    }
+    return image;
+  }
+  function setup() {
+    const bounds = notebookPage.getBoundingClientRect(), overlay = notebookTurn.getBoundingClientRect();
+    const width = bounds.width / 2, height = bounds.height;
+    const dpr = Math.min(devicePixelRatio || 1, 1.75);
+    notebookTurn.width = Math.ceil(overlay.width * dpr);
+    notebookTurn.height = Math.ceil(overlay.height * dpr);
+    const book = {width, height, dpr,
+      overlayWidth:overlay.width, overlayHeight:overlay.height,
+      spine:bounds.left-overlay.left+width, top:bounds.top-overlay.top,
+      front:paperTexture(width,height,dpr,false), back:paperTexture(width,height,dpr,true)};
+    if (gpu) {
+      surface.width = notebookTurn.width;
+      surface.height = notebookTurn.height;
+      gl.viewport(0,0,surface.width,surface.height);
+      gl.uniform2f(gpu.viewport,book.overlayWidth,book.overlayHeight);
+      gl.uniform2f(gpu.origin,book.spine,book.top);
+      gl.uniform1f(gpu.width,width);
+      [book.front,book.back].forEach((texture,i) => {
+        gl.activeTexture(gl.TEXTURE0+i);
+        gl.bindTexture(gl.TEXTURE_2D,gpu.textures[i]);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,texture);
+      });
+    }
+    return book;
+  }
+
+  function paintMesh(book, vertices) {
+    const {data,count} = gpu;
+    for (let row=0; row<=rows; row++) for (let col=0; col<=columns; col++) {
+      const index = row*(columns+1)+col, i = index*6;
+      const {x,y,z,incline} = vertices[index];
+      data[i] = x; data[i+1] = y; data[i+2] = z;
+      data[i+3] = col/columns; data[i+4] = row/rows;
+      data[i+5] = incline;
+    }
+    gl.bufferSubData(gl.ARRAY_BUFFER,0,data);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);
+    ctx.drawImage(surface,-book.spine,-book.top,book.overlayWidth,book.overlayHeight);
+  }
+
+  // Integrate the tangents across the sheet so the crease travels without stretching the paper.
+  // The outside edge starts first and the last part to settle is the paper at the binding.
+  function mesh(width, height, progress) {
+    const dx = width / columns, dy = height / rows;
+    const lift = Math.sin(progress * Math.PI);
+    const edgeLead = .66;
+    const nodes = [];
+    for (let row = 0; row <= rows; row++) {
+      let x = 0, z = 0;
+      const phase = progress + lift * (row/rows - .38) * .115;
+      for (let col = 0; col <= columns; col++) {
+        if (col) {
+          const distance = (col - .5) / columns;
+          const turn = clamp((phase - edgeLead * (1 - distance)) / (1 - edgeLead));
+          const angle = Math.PI * smooth(turn);
+          x += Math.cos(angle) * dx;
+          z += Math.sin(angle) * dx;
+        }
+        const perspective = 1 + z / (width * 8.8);
+        const pageY = row * dy;
+        nodes.push({x:x*perspective, y:(pageY-height/2)*perspective + height/2 - z*.07, z});
+      }
+    }
+    for (let row=0; row<=rows; row++) for (let col=0; col<=columns; col++) {
+      const i = row*(columns+1)+col;
+      const before = nodes[col === 0 ? i : i-1], after = nodes[col === columns ? i : i+1];
+      const span = col === 0 || col === columns ? dx : 2*dx;
+      nodes[i].incline = Math.abs(after.z-before.z)/span;
+    }
+    return nodes;
+  }
+  function paintTriangle(book, a, b, c, sx, sy, dx, dy) {
+    const ax = (b.x - a.x) / dx, ay = (b.y - a.y) / dx;
+    const bx = (c.x - a.x) / dy, by = (c.y - a.y) / dy;
+    const facing = ax * by - ay * bx;
+    if (Math.abs(facing) < .007) return;
+
+    // The fallback overlaps neighboring triangle edges by a pixel to avoid raster seams.
+    ctx.save();
+    ctx.beginPath();
+    const points = [a,b,c], side = Math.sign(facing*dx*dy);
+    points.forEach((p,i) => {
+      const prev = points[(i+2)%3], next = points[(i+1)%3];
+      const prevLength = Math.hypot(p.x-prev.x,p.y-prev.y) || 1;
+      const nextLength = Math.hypot(next.x-p.x,next.y-p.y) || 1;
+      const ux = side*(p.y-prev.y)/prevLength, uy = side*(prev.x-p.x)/prevLength;
+      const vx = side*(next.y-p.y)/nextLength, vy = side*(p.x-next.x)/nextLength;
+      const factor = .53/Math.max(.26,1+ux*vx+uy*vy);
+      const x = p.x+(ux+vx)*factor, y = p.y+(uy+vy)*factor;
+      if (i === 0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.closePath();
+    ctx.clip();
+    ctx.transform(ax,ay,bx,by,a.x-ax*sx-bx*sy,a.y-ay*sx-by*sy);
+    ctx.drawImage(facing > 0 ? book.front : book.back,0,0,book.width,book.height);
+    if (Math.max(a.incline,b.incline) > .02) {
+      const shade = ctx.createLinearGradient(sx,0,sx+dx,0);
+      const strength = facing > 0 ? .15 : .21;
+      shade.addColorStop(0,"rgba(91,69,65," + a.incline*strength + ")");
+      shade.addColorStop(1,"rgba(91,69,65," + b.incline*strength + ")");
+      ctx.fillStyle = shade;
+      ctx.fillRect(0,0,book.width,book.height);
+    }
+    ctx.restore();
+  }
+  function draw(book, progress) {
+    const {width,height,dpr,spine,top} = book;
+    const dx = width / columns, dy = height / rows;
+    const vertices = mesh(width,height,progress);
+    const cells = [];
+    let shadowCenter = 0, loft = 0;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,book.overlayWidth,book.overlayHeight);
+    ctx.translate(spine,top);
+    for (let row=0; row<rows; row++) for (let col=0; col<columns; col++) {
+      const i = row*(columns+1)+col;
+      const a = vertices[i], b = vertices[i+1], c = vertices[i+columns+1], d = vertices[i+columns+2];
+      const z = (a.z+b.z+c.z+d.z)/4;
+      if (!gpu) cells.push({a,b,c,d,z,col,row});
+      if (z > loft) { loft = z; shadowCenter = (a.x+d.x)/2; }
+    }
+    if (loft > 1) {
+      const length = width*.105 + loft*.58;
+      const center = shadowCenter + loft*.12;
+      const shade = Math.min(.23, loft/width*.58);
+      const shadow = ctx.createLinearGradient(center-length,0,center+length,0);
+      shadow.addColorStop(0,"rgba(54,35,35,0)");
+      shadow.addColorStop(.51,"rgba(54,35,35," + shade + ")");
+      shadow.addColorStop(1,"rgba(54,35,35,0)");
+      const left = Math.max(-width, center-length), right = Math.min(width, center+length);
+      ctx.fillStyle = shadow;
+      ctx.fillRect(left,0,right-left,height);
+    }
+    if (gpu) { paintMesh(book,vertices); return; }
+    // Paint distant areas first in the 2D fallback.
+    cells.sort((a,b) => a.z - b.z);
+    for (const {a,b,c,d,col,row} of cells) {
+      paintTriangle(book,a,b,c,col*dx,row*dy,dx,dy);
+      paintTriangle(book,d,c,b,(col+1)*dx,(row+1)*dy,-dx,-dy);
+    }
+  }
+  return {setup,draw};
+})();
+let paperFrame = 0, pendingNotebookIndex = null;
+function stopPaper(settle = false) {
   cancelAnimationFrame(paperFrame);
   paperFrame = 0;
   notebookTurn.classList.remove("turning");
-  notebookPage.style.removeProperty("--fold-shadow");
+  if (settle && pendingNotebookIndex !== null) {
+    notebookIndex = pendingNotebookIndex;
+    renderNotebook();
+  }
+  pendingNotebookIndex = null;
 }
 $("notebook-cover").addEventListener("animationend", event => {
   if (event.target !== event.currentTarget || !notebook.classList.contains("opening")) return;
@@ -1398,20 +1694,22 @@ $("notebook-back-cover").addEventListener("animationend", event => {
   notebook.classList.add("forming");
   particles.play(points,[],1810,enterBerry,true);
 });
-function showNotebook(forming = false) {
+function showNotebook({forming = false, closed = false} = {}) {
   $("stage").classList.add("hide");
   document.body.classList.add("notebook-on");
-  notebook.classList.remove("hide","closing");
+  notebook.classList.remove("hide","opening","closing");
   notebook.classList.toggle("forming",forming);
-  notebook.classList.toggle("opening",!forming && !reducedMotion.matches);
+  notebook.classList.toggle("closed",closed);
   renderNotebook();
-  if (!forming) particles.paintCovers();
-  if (reducedMotion.matches) notebookPage.focus({preventScroll:true});
+  if (!forming) {
+    particles.paintCovers();
+    notebookPage.focus({preventScroll:true});
+  }
 }
 function hideNotebook() {
   document.body.classList.remove("notebook-on");
   notebook.classList.add("hide");
-  notebook.classList.remove("opening","closing","forming");
+  notebook.classList.remove("opening","closing","forming","closed");
   stopPaper();
 }
 function canTurnNotebook() {
@@ -1420,56 +1718,52 @@ function canTurnNotebook() {
 }
 function turnNotebook(direction) {
   const next = notebookIndex + direction;
-  const { name, wish } = notebookEntries[direction > 0 ? notebookIndex : next];
-  const scroll = $("notebook-wish").parentElement.scrollTop;
-  notebookIndex = next;
-  if (reducedMotion.matches) { renderNotebook(); return; }
-  if (direction > 0) renderNotebook();
-  const width = notebookPage.getBoundingClientRect().width / 2;
-  const step = width / paperStrips.length, start = performance.now();
-  paperStrips.forEach((p,i) => {
-    p.strip.style.width = step + .55 + "px";
-    p.paper.style.width = width + "px";
-    p.paper.style.left = -i*step + "px";
-    p.name.textContent = name;
-    p.wish.textContent = wish;
-    p.paper.scrollTop = direction > 0 ? scroll : 0;
-  });
+  if (reducedMotion.matches) {
+    notebookIndex = next;
+    renderNotebook();
+    return;
+  }
+  const rightPage = $("notebook-wish").parentElement;
+  const scroll = rightPage.scrollTop;
+  if (direction < 0) paintNotebookPage(next);
+  const book = paperCurl.setup();
+  if (direction > 0) paintNotebookPage(next);
+  else {
+    paintNotebookPage(notebookIndex);
+    rightPage.scrollTop = scroll;
+  }
+  pendingNotebookIndex = next;
   notebookTurn.classList.add("turning");
+  const start = performance.now();
   function flip(now) {
-    const t = Math.min((now-start)/880,1);
-    if (t >= 1) { stopPaper(); renderNotebook(); return; }
-    const eased = t*t*(3-2*t), q = direction > 0 ? eased : 1-eased;
-    const lift = Math.sin(Math.PI*q);
-    let x = 0, z = .6;
-    paperStrips.forEach((p,i) => {
-      const edge = (i+.5)/paperStrips.length, curl = lift * (.15 + .98*edge*edge);
-      const angle = Math.max(0,Math.min(Math.PI,Math.PI*q + curl - .32*lift));
-      p.strip.style.transform = "translate3d(" + x + "px,0," + z + "px) rotateY(" + -angle + "rad)";
-      const shade = Math.max(.80,1-lift*(.15-.12*edge));
-      p.front.style.filter = "brightness(" + shade + ")";
-      p.reverse.style.filter = "brightness(" + (1-.16*lift*edge) + ")";
-      x += Math.cos(angle)*step;
-      z += Math.sin(angle)*step;
-    });
-    notebookPage.style.setProperty("--fold-shadow",.59*lift);
+    const t = Math.min((now-start)/1080, 1);
+    if (t >= 1) { stopPaper(true); return; }
+    const travel = t*t*(3-2*t);
+    paperCurl.draw(book, direction > 0 ? travel : 1-travel);
     paperFrame = requestAnimationFrame(flip);
   }
-  paperFrame = requestAnimationFrame(flip);
+  flip(start);
 }
 addEventListener("resize", () => {
   if (notebook.classList.contains("hide")) return;
-  if (paperFrame) { stopPaper(); renderNotebook(); }
+  if (paperFrame) stopPaper(true);
   particles.paintCovers();
 });
 reducedMotion.addEventListener("change", () => {
   if (!reducedMotion.matches) return;
-  if (paperFrame) { stopPaper(); renderNotebook(); }
+  if (paperFrame) stopPaper(true);
   if (notebook.classList.contains("opening")) notebook.classList.remove("opening");
   if (notebook.classList.contains("closing")) enterBerry();
 });
 function nextNotebookPage() {
   if (!canTurnNotebook()) return;
+  if (notebook.classList.contains("closed")) {
+    notebook.classList.remove("closed");
+    notebook.classList.toggle("opening",!reducedMotion.matches);
+    renderNotebook();
+    if (reducedMotion.matches) notebookPage.focus({preventScroll:true});
+    return;
+  }
   if (notebookIndex < notebookEntries.length - 1) {
     turnNotebook(1);
     return;
@@ -1617,9 +1911,9 @@ cake.onTap = () => {                                  // bấm vào bánh: thổ
     ck.classList.add("hide"); cake.stop();
     $("hint").classList.add("hide");
     notebookIndex = 0;
-    if (reducedMotion.matches) { showNotebook(); return; }
-    showNotebook(true);
-    particles.play(source, particles.coverPoints(false), 2050, () => showNotebook());
+    if (reducedMotion.matches) { showNotebook({closed:true}); return; }
+    showNotebook({forming:true});
+    particles.play(source, particles.coverPoints(false), 2050, () => showNotebook({closed:true}));
   }, 1030);
 };
 </script>
