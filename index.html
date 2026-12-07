@@ -1464,6 +1464,16 @@ function afterSceneDelay(fn, ms) {
   const id = setTimeout(() => { sceneTimers.delete(id); fn(); }, ms);
   sceneTimers.add(id);
 }
+function scheduleCakeTitleDrop(swap) {
+  const cakeVisible = () => swap?.isConnected && !swap.classList.contains("revealed") &&
+    !$("stage").classList.contains("hide") && !$("cake").classList.contains("out");
+  if (!cakeVisible()) return;
+  afterSceneDelay(() => {
+    if (!cakeVisible()) return;
+    swap.classList.add("revealed");
+    swap.querySelector(".cake-title-fall").setAttribute("aria-hidden", "true");
+  }, 2000);
+}
 const cheeseGame = $("cheese-game");
 const cheeseTargets = cheeseGame.querySelectorAll(".cheese-target");
 let cheesePiece, cheeseAnimation, cheeseImpactFrame;
@@ -1553,11 +1563,10 @@ cheeseGame.addEventListener("click", event => {
     $("cheese-note").textContent = "Ch\u1ECDn ng\u01B0\u1EDDi b\u1EA1n gh\u00E9t \u0111\u1EC3 n\u00E9m.";
     return;
   }
-  const face = event.target.closest(".cheese-target");
-  if (!cheesePiece || !face) return;
+  if (!cheesePiece || !event.target.closest(".cheese-target")) return;
   const flight = $("cheese-flight");
   const bounds = cheeseGame.getBoundingClientRect(), start = cheesePiece.getBoundingClientRect();
-  const target = face.getBoundingClientRect();
+  const target = cheeseTargets[cheeseTargets.length - 1].getBoundingClientRect();
   const x = start.left + start.width/2 - bounds.left;
   const y = start.top + start.height/2 - bounds.top;
   const direction = target.left + target.width/2 - bounds.left < x ? -1 : 1;
@@ -2129,7 +2138,9 @@ $("back").onclick = () => {
   }
   if (atNotebook) {
     hideNotebook(); $("stage").classList.remove("hide");
-    $("hint").classList.remove("hide"); cake.start(); return;
+    $("hint").classList.remove("hide"); cake.start();
+    scheduleCakeTitleDrop($("title").querySelector(".cake-title-swap"));
+    return;
   }
   if (actx) { actx.close().catch(() => {}); actx = null; }
   $("stage").classList.add("hide"); $("hint").classList.add("hide");
@@ -2190,9 +2201,10 @@ $("open").onclick = () => {
   const title = $("title");
   title.textContent = "🎉 Chúc mừng sinh nhật ";
   const suffix = NAME.match(/^(.*\s)(thân)$/iu);
+  let swap;
   if (suffix) {
     title.append(suffix[1]);
-    const swap = document.createElement("span");
+    swap = document.createElement("span");
     swap.className = "cake-title-swap";
     const reveal = document.createElement("span");
     reveal.className = "cake-title-reveal";
@@ -2202,10 +2214,6 @@ $("open").onclick = () => {
     fall.textContent = suffix[2];
     swap.append(reveal, fall);
     title.append(swap);
-    afterSceneDelay(() => {
-      swap.classList.add("revealed");
-      fall.setAttribute("aria-hidden", "true");
-    }, 2000);
   } else {
     title.append(NAME);
   }
@@ -2218,6 +2226,9 @@ $("open").onclick = () => {
   playSong();
   particles.play(snapshot?.points || [],snapshot ? particles.sampleCake() : [],2380,() => {
     document.body.classList.remove("cake-forming");
+    if (!swap) return;
+    const fade = document.querySelector("#cake-scene > img").getAnimations();
+    Promise.allSettled(fade.map(animation => animation.finished)).then(() => scheduleCakeTitleDrop(swap));
   },{snapshot});
 };
 
