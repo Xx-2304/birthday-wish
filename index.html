@@ -117,7 +117,7 @@
   #cake-scene { position: absolute; inset: 0; transition: opacity .6s; }
   #cake-scene > img { width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
   #cake-scene #cake {
-    inset: auto; left: 48.8%; top: 58.6%; transform: translate(-50%, -50%);
+    inset: auto; left: 48.7%; top: 55.5%; transform: translate(-50%, -50%);
     width: 37%; height: auto; aspect-ratio: 1;
   }
   #cake-scene:has(#cake.hide) { visibility: hidden; }
@@ -143,148 +143,88 @@
   #cheese-note { position: absolute; inset: auto 0 0; color: #fff2bf; font-size: 13px; text-shadow: 0 1px 5px #000; }
   #cheese-flight, #cheese-splat { position: absolute; transform: translate(-50%, -50%); }
   #cheese-flight { width: 8%; filter: drop-shadow(1px 3px 4px #30170080); }
-  #cheese-splat {
-    width: 10%; aspect-ratio: 1.18; isolation: isolate;
-    filter: drop-shadow(1px 2px 1px #59300b80);
-    animation: cheese-impact .44s cubic-bezier(.2,.7,.35,1) both;
-  }
-  #cheese-splat::before {
-    content: ""; position: absolute; inset: 2% 5% 9%;
-    border-radius: 57% 43% 36% 64% / 44% 48% 52% 56%;
-    background:
-      radial-gradient(ellipse at 29% 20%, #fff4bf 0%, #ffe6a5aa 12%, transparent 33%),
-      radial-gradient(ellipse at 65% 26%, #ffde89 0%, transparent 52%),
-      radial-gradient(ellipse at 60% 85%, #bf6a1b 0%, transparent 55%),
-      linear-gradient(145deg, #ffda76, #f1a235 70%, #d77a20);
-    box-shadow: inset -2px -3px 4px #8740095c, inset 1px 1px 1px #ffe7ad;
-    transform: rotate(-13deg);
-  }
-  #cheese-splat::after {
-    content: ""; position: absolute; top: 54%; left: 21%; width: 17%; height: 47%;
-    border-radius: 58% 44% 52% 50%;
-    transform: rotate(12deg);
-    background: linear-gradient(90deg, #ffcc68, #e28b29 78%);
-    box-shadow: 1px 0 #b9661a70;
-    animation: cheese-drip .6s ease-out both;
-  }
-  #cheese-splat i {
-    position: absolute; z-index: -1; top: var(--top); left: var(--left);
-    width: var(--size); aspect-ratio: 1.4; border-radius: 60% 45% 65% 40%;
-    background: linear-gradient(145deg, #ffe6a5, #ed9c37 65%, #b96620);
-    animation: cheese-drop .36s ease-out both;
-  }
-  @keyframes cheese-impact {
-    0% { transform: translate(-50%, -50%) scale(.3, .45); }
-    36% { transform: translate(-50%, -50%) scale(1.12, .76); }
-    68% { transform: translate(-50%, -48%) scale(.96, 1.03); }
-    100% { transform: translate(-50%, -47%) scale(1); }
-  }
-  @keyframes cheese-drop {
-    from { transform: translate(var(--dx), var(--dy)) scale(.35); }
-    to { transform: rotate(var(--angle)); }
-  }
-  @keyframes cheese-drip {
-    from { transform: rotate(12deg) scaleY(.35); transform-origin: top; }
+  #cheese-game #cheese-splat {
+    inset: 0; width: 100%; height: 100%; transform: none; pointer-events: none; cursor: inherit;
   }
   body.notebook-on #title { display: none; }
+  body.notebook-on #rain { opacity: .40; }
+  body.notebook-on.particle-transition #rain { opacity: .18; }
   #notebook { width: min(92vw, 760px); z-index: 3; }
   #notebook h2 { margin-bottom: 14px; color: #ffe5df; font: 700 clamp(24px, 5vw, 38px) "Segoe UI", sans-serif; }
   #notebook-page {
     position: relative; display: block; isolation: isolate; width: 100%;
-    height: clamp(138px, 48dvh, 410px); padding: 0;
-    perspective: 1050px; background: transparent; color: #66374a; box-shadow: none;
+    height: min(48dvh, 59vw, 410px); padding: 0;
+    perspective: 1680px; background: transparent; color: #66374a; box-shadow: none;
     text-align: left; font: 400 clamp(14px, 2.5vw, 19px)/1.5 "Segoe UI", sans-serif;
   }
   #notebook-page:hover { transform: none; }
   .notebook-spread {
     position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr;
-    border: 6px solid #a83e61; border-radius: 12px;
-    box-shadow: 0 5px #742d48, 0 14px 26px #0008;
+    border-radius: 5px 11px 11px 5px;
+    box-shadow: 0 3px #c9bfbb, 0 6px #493140, 0 17px 30px #0009;
+  }
+  .notebook-spread::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(90deg, transparent 47%, #6955532b 49.7%, #66534c45 50%, transparent 54%);
   }
   .notebook-paper {
     display: block; min-width: 0; overflow: auto; padding: clamp(10px, 3.3vw, 26px);
-    background: repeating-linear-gradient(transparent 0 24px, #bd5b7522 25px 26px),
-      linear-gradient(90deg, #fff2ea 84%, #e5b4b1);
-  }
-  .notebook-spread > .notebook-paper:first-child {
-    border-radius: 5px 0 0 5px; display: grid; place-items: center;
-    font-size: clamp(24px, 5vw, 52px);
+    border-radius: 5px 0 0 5px; background: linear-gradient(110deg,#fff,#faf9f6);
   }
   .notebook-paper.right {
-    padding-left: clamp(20px, 4vw, 36px);
-    background: repeating-linear-gradient(transparent 0 24px, #bd5b7522 25px 26px),
-      linear-gradient(90deg, #deb2ac, #fff0e5 13%, #fff8ee);
-    border-radius: 0 5px 5px 0;
+    padding-left: clamp(20px, 4vw, 36px); border-radius: 0 9px 9px 0;
+    background: linear-gradient(90deg,#f4f0eb,#fff 16%,#fcfbf9);
   }
-  #notebook-name, #notebook-turn-name { display: block; font-size: clamp(16px, 3vw, 27px); }
-  #notebook-wish, #notebook-turn-wish { display: block; margin-top: .7em; white-space: pre-wrap; }
-  .notebook-rings {
-    position: absolute; z-index: 5; inset: 12% auto 12% 50%;
-    width: clamp(21px, 5%, 38px); transform: translateX(-50%);
-    display: flex; flex-direction: column; justify-content: space-between; pointer-events: none;
-  }
-  .notebook-rings i {
-    height: clamp(6px, 1.4vh, 13px); border-radius: 50%; border: 1px solid #7f5258;
-    background: linear-gradient(#fff4df 9%, #b17e70 41%, #663c44 59%, #f9d5ac 84%);
-    box-shadow: 0 2px 2px #6e344c6b, -3px 0 #914e65, 3px 0 #914e65;
-  }
+  #notebook-name, .turning-name { display: block; font-size: clamp(16px, 3vw, 27px); }
+  #notebook-wish, .turning-wish { display: block; margin-top: .7em; white-space: pre-wrap; }
   .notebook-leaf {
-    position: absolute; z-index: 3; inset: 6px 6px 6px 50%;
+    position: absolute; z-index: 3; inset: 0 0 0 50%;
     transform-origin: left center; transform-style: preserve-3d; pointer-events: none;
   }
-  .notebook-leaf > span { position: absolute; inset: 0; backface-visibility: hidden; }
-  .notebook-leaf > span + span { transform: rotateY(180deg); border-radius: 5px 0 0 5px; }
-  #notebook-cover { z-index: 4; inset: 0 0 0 50%; visibility: hidden; }
-  .notebook-cover-front {
-    display: flex; align-items: center; justify-content: center; flex-direction: column;
-    gap: .2em; overflow: hidden; border: 4px solid #9c3457; border-left: 8px solid #923452;
-    border-radius: 5px 14px 14px 5px; background:
-      radial-gradient(circle, #fff4ea 0 2px, transparent 3px) 0 0 / 22px 22px, #f69fb4;
-    box-shadow: inset 0 0 0 4px #ffcbd5, 0 7px 16px #33101c8c;
-    color: #7b2548; text-align: center;
+  .notebook-cover { z-index: 4; visibility: hidden; }
+  .notebook-cover > * {
+    position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden;
   }
-  .notebook-cover-front strong {
-    z-index: 1; padding: .2em .65em; border: 2px dotted #ce5a81; border-radius: 18px;
-    background: #fff1e5; font-size: clamp(15px, 3vw, 27px);
+  .notebook-cover > span {
+    border-radius: 7px 0 0 7px; transform: rotateY(180deg);
+    background: linear-gradient(90deg,#672e49,#3e1c31 85%,#2c1526);
+    box-shadow: inset 0 0 0 1px #eea2b253;
   }
-  .notebook-cover-front i { position: absolute; font-style: normal; font-size: clamp(13px, 3vw, 32px); }
-  .notebook-cover-front i:nth-of-type(1) { top: 11%; left: 14%; transform: rotate(-21deg); }
-  .notebook-cover-front i:nth-of-type(2) { top: 16%; right: 12%; transform: rotate(22deg); }
-  .notebook-cover-front i:nth-of-type(3) { bottom: 12%; left: 17%; transform: rotate(21deg); }
-  .notebook-cover-front i:nth-of-type(4) { bottom: 10%; right: 14%; transform: rotate(-18deg); }
-  .notebook-cover-front b { font-size: clamp(27px, 6vw, 68px); line-height: 1.1; }
-  #notebook-cover > span + span {
-    border: 5px solid #a83e61; background: repeating-linear-gradient(45deg, #ffd4da 0 10px, #ffe2e4 10px 20px);
-  }
-  #notebook.opening #notebook-cover, #notebook.closing #notebook-cover { visibility: visible; }
-  #notebook.forming, #notebook.forming #notebook-cover { visibility: hidden; }
-  #notebook.opening #notebook-cover { animation: notebook-cover 1.2s cubic-bezier(.36,.06,.24,1) both; }
-  #notebook.closing #notebook-cover { animation: notebook-cover .54s ease-in reverse both; }
-  #notebook.opening .notebook-spread, #notebook.opening .notebook-rings { animation: notebook-reveal 1.2s both; }
-  #notebook.closing .notebook-spread, #notebook.closing .notebook-rings { animation: notebook-reveal .54s reverse both; }
+  #notebook.opening #notebook-cover, #notebook.closing #notebook-back-cover { visibility: visible; }
+  #notebook.forming, #notebook.forming .notebook-cover { visibility: hidden; }
+  #notebook.opening #notebook-cover { animation: notebook-cover 1.48s cubic-bezier(.39,0,.25,1) both; }
+  #notebook.closing #notebook-back-cover { animation: notebook-cover .86s cubic-bezier(.39,0,.25,1) reverse both; }
+  #notebook.opening .notebook-spread { animation: notebook-reveal 1.48s both; }
+  #notebook.closing .notebook-spread { animation: notebook-reveal .86s reverse both; }
   #notebook.opening #notebook-nav, #notebook.closing #notebook-nav { visibility: hidden; }
+  #notebook:is(.opening,.closing) #notebook-page:focus-visible { outline: none; }
   @keyframes notebook-cover {
-    0%, 22% { transform: translateX(-50%) rotateY(0); }
-    43% { transform: translateX(-22%) rotateY(-38deg); }
-    92%, 100% { transform: translateX(0) rotateY(-179deg); }
+    0%, 18% { transform: translateX(-50%) rotateY(0); }
+    44% { transform: translateX(-19%) rotateY(-51deg); }
+    96%, 100% { transform: translateX(0) rotateY(-179deg); }
   }
   @keyframes notebook-reveal {
-    0%, 23% { opacity: 0; }
-    47%, 100% { opacity: 1; }
+    0%, 26% { opacity: 0; }
+    55%, 100% { opacity: 1; }
   }
   #notebook-turn { visibility: hidden; }
-  #notebook-turn.forward, #notebook-turn.backward { visibility: visible; animation: notebook-turn .64s cubic-bezier(.4,.04,.23,1) both; }
-  #notebook-turn.backward { animation-direction: reverse; }
-  #notebook-turn.forward > span, #notebook-turn.backward > span { animation: notebook-paper-light .64s both; }
-  #notebook-turn.backward > span { animation-direction: reverse; }
-  @keyframes notebook-turn {
-    from { transform: rotateY(0); }
-    42% { transform: rotateY(-78deg) skewY(-2deg); }
-    to { transform: rotateY(-179deg); }
+  #notebook-turn.turning { visibility: visible; }
+  #notebook-turn .paper-strip {
+    position: absolute; inset: 0 auto 0 0; transform-origin: left center;
+    transform-style: preserve-3d;
   }
-  @keyframes notebook-paper-light {
-    0%, 100% { filter: brightness(1); }
-    45% { filter: brightness(.82); box-shadow: 5px 1px 10px #77364955; }
+  .paper-strip > span {
+    position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden;
+    background: #fdfcf9;
+  }
+  .paper-strip > span:last-child { transform: rotateY(180deg); }
+  .paper-strip .notebook-paper {
+    position: absolute; top: 0; bottom: 0; border-radius: 0; overflow: hidden;
+  }
+  #notebook-page::after {
+    content: ""; position: absolute; z-index: 2; pointer-events: none; inset: 0;
+    opacity: var(--fold-shadow, 0);
+    background: linear-gradient(90deg,transparent 48%,#24141c5c 50%,transparent 83%);
   }
   #notebook-nav { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 14px; }
   #notebook-nav button {
@@ -294,10 +234,8 @@
   #notebook-nav button:disabled { opacity: .45; cursor: default; }
   #notebook-page:focus-visible, #notebook-nav button:focus-visible { outline: 2px solid #ffcf83; outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) {
-    #cheese-splat, #cheese-splat::after, #cheese-splat i { animation-duration: .01ms; }
-    #notebook.opening #notebook-cover, #notebook.closing #notebook-cover,
-    #notebook.opening .notebook-spread, #notebook.opening .notebook-rings,
-    #notebook.closing .notebook-spread, #notebook.closing .notebook-rings { animation-duration: .01ms; }
+    #notebook.opening #notebook-cover, #notebook.closing #notebook-back-cover,
+    #notebook.opening .notebook-spread, #notebook.closing .notebook-spread { animation-duration: .01ms; }
   }
 </style>
 </head>
@@ -323,12 +261,7 @@
       <button type="button" class="cheese-target hide" style="--x:75.33%;--y:26.75%" aria-label="Chọn bạn áo đen"></button>
       <button type="button" class="cheese-target hide" style="--x:87.83%;--y:49.5%" aria-label="Chọn bạn ngoài cùng bên phải"></button>
       <span id="cheese-flight" class="hide" aria-hidden="true"><img src="birthday-cheese.png" alt=""></span>
-      <span id="cheese-splat" class="hide" aria-hidden="true">
-        <i style="--left:0%;--top:26%;--size:19%;--dx:16px;--dy:4px;--angle:26deg"></i>
-        <i style="--left:89%;--top:20%;--size:12%;--dx:-14px;--dy:8px;--angle:-37deg"></i>
-        <i style="--left:80%;--top:78%;--size:11%;--dx:-9px;--dy:-10px;--angle:37deg"></i>
-        <i style="--left:58%;--top:2%;--size:9%;--dx:-4px;--dy:11px;--angle:50deg"></i>
-      </span>
+      <canvas id="cheese-splat" class="hide" aria-hidden="true"></canvas>
       <p id="cheese-note" role="status"></p>
     </div>
   </div>
@@ -349,18 +282,16 @@
   <h2 id="notebook-title">Sổ tay</h2>
   <button type="button" id="notebook-page" aria-label="Lật sang trang tiếp theo">
     <span class="notebook-spread">
-      <span class="notebook-paper" aria-hidden="true">&#x1F353;</span>
+      <span class="notebook-paper" aria-hidden="true"></span>
       <span class="notebook-paper right"><strong id="notebook-name" lang="vi"></strong><span id="notebook-wish"></span></span>
     </span>
-    <span class="notebook-leaf" id="notebook-turn" aria-hidden="true">
-      <span class="notebook-paper right"><strong id="notebook-turn-name"></strong><span id="notebook-turn-wish"></span></span>
-      <span class="notebook-paper"></span>
+    <span class="notebook-leaf" id="notebook-turn" aria-hidden="true"></span>
+    <span class="notebook-leaf notebook-cover" id="notebook-cover" aria-hidden="true">
+      <canvas id="cover-front"></canvas><span></span>
     </span>
-    <span class="notebook-leaf" id="notebook-cover" aria-hidden="true">
-      <span class="notebook-cover-front"><i>&#x1F353;</i><i>&#x1F353;</i><i>&#x1F353;</i><i>&#x1F353;</i><b>&#x1F353;</b><strong>S&#x1ED5; tay</strong></span>
-      <span></span>
+    <span class="notebook-leaf notebook-cover" id="notebook-back-cover" aria-hidden="true">
+      <canvas id="cover-back"></canvas><span></span>
     </span>
-    <span class="notebook-rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
   </button>
   <div id="notebook-nav">
     <button type="button" id="notebook-prev">Trang trước</button>
@@ -472,6 +403,10 @@ function typeText(text, el, speed = 45) {
   }
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+    if (document.body.classList.contains("particle-transition")) {
+      requestAnimationFrame(frame);
+      return;
+    }
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
     c.textAlign = "center"; c.textBaseline = "middle"; c.shadowColor = "#ff2a44";
     for (const L of layers) { L.DPRfs = DPR; drawLayer(L, dt); }
@@ -594,13 +529,24 @@ const cake = (() => {
     if (size === 0) return;
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     const scale = size * .265;
+    const tabletop = .96 * cp * 5 / (5 + .96 * sp) * scale;
+    const anchor = size * .21;
     function project(x, y, z) {
       const xx = x * cy + z * sy, zz = z * cy - x * sy, yy = 1.02 - y;
       const depth = yy * sp + zz * cp, m = 5 / (5 + depth);
-      return [xx * m * scale, (yy * cp - zz * sp) * m * scale, depth, m];
+      return [xx * m * scale, (yy * cp - zz * sp) * m * scale - tabletop + anchor, depth, m];
     }
     ctx.setTransform(dpr, 0, 0, dpr, canvas.width / 2, canvas.height / 2);
     ctx.clearRect(-size / 2 - 1, -size / 2 - 1, size + 2, size + 2);
+    ctx.save();
+    ctx.translate(0, anchor);
+    ctx.scale(1, .58);
+    const contact = ctx.createRadialGradient(0, 0, scale * .3, 0, 0, scale * 1.45);
+    contact.addColorStop(0, "rgba(46,23,29,.30)");
+    contact.addColorStop(1, "rgba(46,23,29,0)");
+    ctx.fillStyle = contact;
+    ctx.fillRect(-scale * 1.5, -scale * 1.5, scale * 3, scale * 3);
+    ctx.restore();
     for (const layer of layers) layer.length = 0;
     for (const p of points) {
       const nz = -p.ny * sp + (p.nz * cy - p.nx * sy) * cp;
@@ -647,10 +593,15 @@ const cake = (() => {
       ctx.fillStyle = mist; ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
     }
   }
-  function frame(now) { draw(now); frameId = requestAnimationFrame(frame); }
+  function frame(now) {
+    if (!document.body.classList.contains("cake-forming")) draw(now);
+    else last = now;
+    frameId = requestAnimationFrame(frame);
+  }
   api.start = () => {
     if (running) return;
-    running = true; fit(); last = performance.now(); frame(last);
+    running = true; fit(); last = performance.now(); draw(last);
+    frameId = requestAnimationFrame(frame);
   };
   api.stop = () => {
     running = false; cancelAnimationFrame(frameId);
@@ -1047,16 +998,17 @@ let typing;
 const particles = (() => {
   const canvas = $("scene-particles"), ctx = canvas.getContext("2d");
   const sample = document.createElement("canvas"), probe = sample.getContext("2d", { willReadFrequently: true });
-  let activeFrame = 0, complete;
+  const colors = ["#ffe3a8", "#ffc07c", "#ff9ea2", "#f65d78", "#b94e7f",
+    "#733554", "#a8c777", "#ffc174", "#fff0df", "#c9abc7"];
+  const art = ["#8a3554", "#bc617c", "#ef6c86", "#ffacae", "#ffe8ba", "#b5d57b", "#ffc989"];
   const clamp = x => Math.max(0, Math.min(1, x));
-  const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+  const ease = x => x * x * x * (10 + x * (-15 + 6 * x));
   const mix = (a, b, t) => a + (b - a) * t;
-  const drift = (p, now) => {
-    const t = now * .001;
-    return [p.x * innerWidth + 12 * Math.sin(t * .39 + p.phase), p.y * innerHeight + 10 * Math.cos(t * .44 + p.phase)];
-  };
+  const tau = Math.PI * 2;
+  let activeFrame = 0, complete;
   function stop() {
     cancelAnimationFrame(activeFrame);
+    activeFrame = 0;
     complete = null;
     canvas.classList.add("hide");
     document.body.classList.remove("particle-transition");
@@ -1068,113 +1020,204 @@ const particles = (() => {
   }
   addEventListener("resize", () => { if (complete) finish(); });
   reducedMotion.addEventListener("change", () => { if (complete && reducedMotion.matches) finish(); });
-  function read(bounds) {
-    const w = sample.width, h = sample.height, rgba = probe.getImageData(0, 0, w, h).data;
-    const dots = [];
-    for (let j = 0; j < w * h; j++) {
-      const i = j * 4;
-      if (rgba[i + 3] < 24 || (rgba[i] + rgba[i + 1] + rgba[i + 2]) < 100) continue;
-      dots.push({
-        x: bounds.left + (j % w + Math.random()) * bounds.width / w,
-        y: bounds.top + (Math.floor(j / w) + Math.random()) * bounds.height / h,
-        color: "rgb(" + rgba[i] + "," + rgba[i + 1] + "," + rgba[i + 2] + ")"
-      });
-    }
-    // Shuffle to avoid horizontal bands when two silhouettes exchange particles.
-    for (let i = dots.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [dots[i], dots[j]] = [dots[j], dots[i]];
-    }
-    return dots;
-  }
-  function captureCake() {
+
+  function sampleCake() {
     const cake = $("cake"), bounds = cake.getBoundingClientRect();
     if (!bounds.width || !cake.width) return [];
     sample.width = sample.height = 100;
     probe.drawImage(cake, 0, 0, sample.width, sample.height);
-    return read(bounds);
+    const rgba = probe.getImageData(0, 0, 100, 100).data, dots = [];
+    for (let j = 0; j < 10000; j++) {
+      const i = j * 4, r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
+      if (rgba[i + 3] < 30 || r + g + b < 210) continue;
+      const color = r > b * 1.35 && g > b * 1.06 ? 0 : b > r * 1.12 ? 9 : g > 188 ? 8 : g > 116 ? 2 : 4;
+      dots.push({ x: bounds.left + (j % 100 + .5) * bounds.width / 100,
+        y: bounds.top + (Math.floor(j / 100) + .5) * bounds.height / 100, color: colors[color], size: 1.25 });
+    }
+    return dots;
   }
-  function captureCover() {
+
+  // Both the cover canvases and the transition use these same particle coordinates.
+  function makeCover(back) {
+    const w = 58, h = 76;
+    sample.width = w; sample.height = h;
+    probe.beginPath(); probe.roundRect(1, 1, w - 2, h - 2, [3, 6, 6, 3]);
+    probe.fillStyle = art[0]; probe.fill();
+    probe.save(); probe.clip();
+    probe.lineWidth = 1.05; probe.strokeStyle = art[3];
+    probe.beginPath(); probe.roundRect(3, 3, w - 6, h - 6, [2, 5, 5, 2]); probe.stroke();
+    probe.fillStyle = art[1]; probe.fillRect(3, 3, 1.2, h - 6);
+    for (let row = 0; row < 8; row++) for (let j = 0; j < 5; j++) {
+      probe.fillStyle = (row + j) % 3 === 0 ? art[6] : art[1];
+      probe.fillRect(9 + j * 9 + (row % 2) * 2, 7 + row * 9, .9, .9);
+    }
+    function berryMotif(x, y, scale, angle) {
+      probe.save(); probe.translate(x, y); probe.rotate(angle); probe.scale(scale, scale);
+      probe.beginPath(); probe.moveTo(0, -3.6);
+      probe.bezierCurveTo(-12, -10, -16, 1, -10, 9);
+      probe.bezierCurveTo(-6, 15, -2, 19, 0, 19);
+      probe.bezierCurveTo(4, 19, 8, 12, 11, 7);
+      probe.bezierCurveTo(17, -3, 10, -9, 0, -3.6);
+      probe.fillStyle = art[2]; probe.fill(); probe.lineWidth = .9; probe.strokeStyle = art[3]; probe.stroke();
+      probe.fillStyle = art[4];
+      for (const [a,b] of [[-7,1],[0,0],[7,1],[-5,6],[2,6],[6,9],[-2,11],[1,15]]) {
+        probe.beginPath(); probe.ellipse(a,b,.55,.9,-.22,0,tau); probe.fill();
+      }
+      probe.fillStyle = art[5];
+      probe.beginPath(); probe.moveTo(0,-4);
+      probe.quadraticCurveTo(-9,-3,-10,-9); probe.quadraticCurveTo(-5,-11,-1,-7);
+      probe.quadraticCurveTo(-1,-13,3,-13); probe.lineTo(2,-7);
+      probe.quadraticCurveTo(8,-12,11,-7); probe.quadraticCurveTo(5,-3,0,-4); probe.fill();
+      probe.restore();
+    }
+    if (back) {
+      berryMotif(24, 29, .82, -.32);
+      berryMotif(36, 42, .69, .26);
+      berryMotif(16, 53, .35, -.37);
+    } else {
+      berryMotif(29, 29, 1.06, -.12);
+      probe.textAlign = "center"; probe.textBaseline = "middle";
+      probe.font = "bold 8px Georgia"; probe.fillStyle = art[4];
+      probe.fillText($("notebook-title").textContent, w / 2, 55);
+    }
+    for (const [x,y,angle] of [[12,15,-.4],[46,14,.34],[13,66,.13],[46,64,-.21]]) berryMotif(x,y,.28,angle);
+    probe.restore();
+    const pixels = probe.getImageData(0,0,w,h).data, points = [];
+    for (let j = 0; j < w*h; j++) {
+      const i = j * 4;
+      if (pixels[i+3] < 130) continue;
+      const x = j % w, y = Math.floor(j / w);
+      const hash = ((j * 2654435761) >>> 0) / 4294967296;
+      const luminance = pixels[i] + pixels[i+1] + pixels[i+2];
+      if (luminance < 262 && hash < .17) continue;
+      points.push({
+        x: (x + .23 + .54 * hash) / w, y: (y + .23 + .54 * ((hash * 7.1) % 1)) / h,
+        color: "rgb(" + pixels[i] + "," + pixels[i+1] + "," + pixels[i+2] + ")",
+        size: (luminance > 450 ? 1.50 : luminance > 290 ? 1.17 : .88) * (.85 + .3 * hash),
+        hot: luminance > 540 && hash > .55, omitAtSmallSize: luminance < 300 && hash > .64
+      });
+    }
+    return points;
+  }
+  const covers = [makeCover(false), makeCover(true)];
+  function paperBounds() {
     const page = $("notebook-page").getBoundingClientRect();
-    const bounds = { left: page.left + page.width / 4, top: page.top, width: page.width / 2, height: page.height };
-    if (!bounds.width || !bounds.height) return [];
-    sample.width = 59;
-    sample.height = Math.round(Math.max(30, Math.min(85, 59 * bounds.height / bounds.width)));
-    const w = sample.width, h = sample.height;
-    probe.beginPath(); probe.roundRect(0, 0, w, h, 3);
-    probe.fillStyle = "#9c3457"; probe.fill();
-    probe.beginPath(); probe.roundRect(3, 1, w - 4, h - 2, 3);
-    probe.fillStyle = "#f69fb4"; probe.fill();
-    probe.fillStyle = "#fff4ea";
-    for (let x = 5; x < w - 3; x += 4) for (let y = 3; y < h - 2; y += 4) probe.fillRect(x, y, .8, .8);
-    probe.textAlign = "center"; probe.textBaseline = "middle";
-    probe.font = "15px Segoe UI Emoji";
-    probe.fillText(String.fromCodePoint(0x1F353), w / 2, h * .39);
-    probe.fillStyle = "#fff1e5";
-    probe.beginPath(); probe.roundRect(w * .24, h * .57, w * .52, 8, 3); probe.fill();
-    probe.fillStyle = "#7b2548"; probe.font = "bold 6px Segoe UI";
-    probe.fillText($("notebook-title").textContent, w / 2, h * .57 + 4);
-    return read(bounds);
+    return { left: page.left + page.width / 4, top: page.top, width: page.width / 2, height: page.height };
   }
-  function play(from, to, duration, done, overlap = false) {
+  function coverPoints(back) {
+    const box = paperBounds();
+    const scale = Math.max(.68, Math.min(box.width / 196, box.height / 240));
+    const visible = covers[Number(back)].filter(p => box.width >= 220 || !p.omitAtSmallSize);
+    return visible.map(p => ({
+      x: box.left + p.x * box.width, y: box.top + p.y * box.height, u: p.x,
+      size: p.size * scale, color: p.color, hot: p.hot
+    }));
+  }
+  function dot(g, x, y, size, color, alpha, hot) {
+    g.fillStyle = color;
+    if (hot) {
+      g.globalAlpha = alpha * .19;
+      g.fillRect(x - size * 1.35, y - size * 1.35, size * 2.7, size * 2.7);
+    }
+    g.globalAlpha = alpha;
+    g.fillRect(x - size * .5, y - size * .5, size, size);
+    if (hot) {
+      g.globalAlpha = alpha * .36;
+      g.fillStyle = "#fff0ce";
+      g.fillRect(x - size * .34, y - size * .34, size * .68, size * .68);
+    }
+  }
+  function paintCovers() {
+    const box = paperBounds(), dpr = Math.min(2,devicePixelRatio || 1);
+    if (!box.width) return;
+    [false,true].forEach(back => {
+      const cover = $(back ? "cover-back" : "cover-front");
+      cover.width = Math.round(box.width * dpr); cover.height = Math.round(box.height * dpr);
+      const ink = cover.getContext("2d");
+      ink.setTransform(dpr,0,0,dpr,0,0);
+      ink.globalCompositeOperation = "lighter";
+      for (const p of coverPoints(back)) dot(ink,p.x-box.left,p.y-box.top,p.size,p.color,.92,p.hot);
+    });
+  }
+
+  // Three-dimensional sweeps projected to the screen, with trails from each previous position.
+  function play(from, to, duration, done, exit = false) {
     stop();
     if (reducedMotion.matches) { done(); return; }
-    const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    const W = innerWidth, H = innerHeight, short = Math.min(W,H), dpr = Math.min(devicePixelRatio || 1,1.65);
+    const cx = W * .5, cy = H * .49;
+    canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
     canvas.classList.remove("hide"); document.body.classList.add("particle-transition");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const began = performance.now();
-    const count = Math.min(W < 620 ? 1700 : 3000, Math.max(850, from.length, to.length));
-    const fleet = Array.from({ length: count }, (_, i) => {
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const began = performance.now(), t0 = began * .001, book = to.some(p => p.u !== undefined);
+    const count = exit ? from.length : book ? to.length : Math.min(W < 620 ? 2100 : 3700, Math.max(1350,to.length));
+    const fleet = Array.from({length:count}, (_,i) => {
       const ambient = ambientSparks[i % ambientSparks.length];
-      const [x, y] = drift(ambient, began), angle = Math.atan2(y - H / 2, x - W / 2);
-      const radius = Math.hypot(W, H) * (.28 + Math.random() * .38);
-      const wind = from.length ? angle + .4 : angle;
-      const start = (from.length ? from[i % from.length] : null) || { x, y, color: "#ffd0a2" };
-      const end = (to.length ? to[i % to.length] : null) || { x: W * .5 + radius * Math.cos(wind), y: H * .5 + radius * Math.sin(wind), color: "#ff6787" };
-      return { start, end, angle, sx: x, sy: y, bend: 22 + Math.random() * 122, lag: Math.random() * .24, r: ambient.radius, phase: ambient.phase };
+      const lane = i % 7, phase = ambient.phase, jitter = (Math.random() - .5) * .47;
+      const ax = ambient.x * W + 12 * Math.sin(t0 * .39 + phase);
+      const ay = ambient.y * H + 10 * Math.cos(t0 * .44 + phase);
+      const source = from.length ? from[exit ? i : Math.floor(i * from.length / count)] : { x:ax, y:ay, color:colors[i % 5], size:ambient.radius };
+      const target = to.length ? to[book ? i : Math.floor(i * to.length / count)] : {
+        x: W * (.07 + 1.02 * ambient.x), y: H * (-.12 + 1.24 * ambient.y),
+        size: ambient.radius * 1.7, color: colors[(lane + 1) % 5]
+      };
+      return { source, target, phase, lane, jitter, previousX:source.x, previousY:source.y,
+        lag: exit ? source.u * .38 + .035 * ambient.y : .18 * ambient.y + lane * .008,
+        depth: .55 + ambient.x, orbit: .62 + .62 * ambient.y };
     });
-    let revealed = false;
+    let revealed = false, prev = began;
     complete = () => { if (!revealed) done(); };
     function frame(now) {
       const t = clamp((now - began) / duration);
-      if (overlap && !revealed && t > .68) {
-        revealed = true;
-        done();
-      }
-      ctx.clearRect(0, 0, W, H);
-      const energy = Math.sin(t * Math.PI);
-      const glow = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .61);
-      glow.addColorStop(0, "rgba(136,28,72," + energy * .21 + ")");
-      glow.addColorStop(1, "rgba(12,2,12," + energy * .56 + ")");
-      ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+      if (exit && !revealed && t >= .79) { revealed = true; done(); }
+      const dt = Math.max(8, now-prev); prev = now;
+      ctx.clearRect(0,0,W,H);
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+      const energy = Math.sin(Math.PI*t);
+      const veil = exit ? clamp((t-.28)/.46) * (1-clamp((t-.77)/.23)) : energy*.3;
+      ctx.fillStyle = "rgba(13,3,16," + .53*veil + ")"; ctx.fillRect(0,0,W,H);
+      const lightX = exit ? mix(W*.22,W*.92,ease(t)) : cx;
+      const aura = ctx.createRadialGradient(lightX,cy,0,lightX,cy,Math.max(W,H)*.67);
+      aura.addColorStop(0,"rgba(182,43,83," + (exit ? .43 : .18)*energy + ")");
+      aura.addColorStop(.45,"rgba(89,28,102," + .14*energy + ")");
+      aura.addColorStop(1,"rgba(89,28,102,0)");
+      ctx.fillStyle = aura; ctx.fillRect(0,0,W,H);
       ctx.globalCompositeOperation = "lighter";
       for (const p of fleet) {
-        const u = clamp((t - p.lag) / (1 - p.lag));
-        const q = smooth(u), arc = Math.sin(Math.PI * q) * p.bend;
-        let x = mix(p.start.x, p.end.x, q), y = mix(p.start.y, p.end.y, q);
-        if (from.length && to.length) {
-          const burst = smooth(u / .43), gather = smooth((u - .39) / .61);
-          x = mix(mix(p.start.x, p.sx, burst), p.end.x, gather);
-          y = mix(mix(p.start.y, p.sy, burst), p.end.y, gather);
+        const {source:a,target:b} = p;
+        const u = clamp((t-p.lag)/(1-p.lag)), q = ease(u), swell = Math.sin(Math.PI * q);
+        let x = mix(a.x,b.x,q), y = mix(a.y,b.y,q);
+        if (exit) {
+          // The moving edge releases left-to-right, in the same direction as the rear cover.
+          x += (W*.27 + short*.17*p.depth) * swell;
+          y += Math.sin(p.lane*.68 + q*3.7 + p.jitter) * short*.26 * swell;
+        } else if (from.length) {
+          const angle = p.lane * tau / 7 + q * 3.15 + p.jitter;
+          const radius = short * (.24 + .28*p.orbit) * swell;
+          x += Math.cos(angle)*radius * 1.18;
+          y += Math.sin(angle)*radius * .68;
+        } else {
+          const angle = Math.atan2(a.y-cy,a.x-cx), bend = q * (1.68 + p.jitter) * Math.sin(Math.PI*q);
+          const radius = Math.hypot(a.x-cx,a.y-cy) * (1-q);
+          x += (Math.cos(angle+bend)-Math.cos(angle))*radius + Math.cos(p.lane*.92 + q*4)*short*.18*swell;
+          y += (Math.sin(angle+bend)-Math.sin(angle))*radius + Math.sin(p.lane*.92 + q*4)*short*.12*swell;
         }
-        x += Math.cos(p.angle + Math.PI / 2) * arc;
-        y += Math.sin(p.angle + Math.PI / 2) * arc;
-        const glint = .65 + .35 * Math.sin(t * 17 + p.phase) ** 2;
-        const fade = to.length ? .46 + .54 * smooth(u * 2) : 1 - smooth((u - .55) / .45);
-        const r = p.r * (1 + .7 * energy);
-        ctx.fillStyle = u < .42 ? p.start.color : p.end.color;
-        ctx.globalAlpha = fade * glint * .16;
-        ctx.fillRect(x - r * 2, y - r * 2, r * 4, r * 4);
-        if (energy > .1 && p.r > 1) {
-          ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = .8;
-          ctx.beginPath(); ctx.moveTo(x, y);
-          ctx.lineTo(x - (p.end.x - x) * energy * .034, y - (p.end.y - y) * energy * .034);
-          ctx.stroke();
+        const size = mix(a.size,b.size,q) + swell * p.depth;
+        const alpha = exit ? .92*(1-ease(clamp((u-.58)/.42))) : mix(from.length ? .74 : .43,.92,q);
+        const hot = a.hot || b.hot || p.depth > 1.28;
+        const dx = x-p.previousX, dy = y-p.previousY;
+        if (dt < 70 && swell > .04 && (hot || p.lane % 3 === 0)) {
+          const tail = Math.min(3.2,44/dt);
+          ctx.strokeStyle = colors[p.lane % 5];
+          ctx.lineWidth = Math.min(1.25,size*.68);
+          ctx.globalAlpha = alpha*swell*.45;
+          ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-dx*tail,y-dy*tail); ctx.stroke();
         }
-        ctx.globalAlpha = fade * glint;
-        ctx.fillRect(x - r / 2, y - r / 2, r, r);
+        // Crossfade pigment instead of swapping the entire cloud's color at one time.
+        const color = ease(clamp((u-.27)/.55));
+        if (color < .995) dot(ctx,x,y,size,a.color,alpha*(1-color),hot);
+        if (color > .005) dot(ctx,x,y,size,b.color,alpha*color,hot);
+        p.previousX = x; p.previousY = y;
       }
       ctx.globalAlpha = 1;
       if (t < 1) activeFrame = requestAnimationFrame(frame);
@@ -1182,7 +1225,7 @@ const particles = (() => {
     }
     frame(began);
   }
-  return { play, stop, captureCake, captureCover };
+  return {play,stop,sampleCake,coverPoints,paintCovers};
 })();
 function afterSceneDelay(fn, ms) {
   const id = setTimeout(() => { sceneTimers.delete(id); fn(); }, ms);
@@ -1190,16 +1233,83 @@ function afterSceneDelay(fn, ms) {
 }
 const cheeseGame = $("cheese-game");
 const cheeseTargets = cheeseGame.querySelectorAll(".cheese-target");
-let cheesePiece, cheeseAnimation, cheeseTimer;
+let cheesePiece, cheeseAnimation, cheeseImpactFrame;
+const cheeseStamp = document.createElement("canvas");
+cheeseStamp.width = 160; cheeseStamp.height = 132;
+{
+  const g = cheeseStamp.getContext("2d"), edge = new Path2D();
+  edge.moveTo(35,46); edge.bezierCurveTo(37,33,48,35,56,29);
+  edge.bezierCurveTo(62,21,70,34,78,28); edge.bezierCurveTo(91,20,95,33,110,31);
+  edge.bezierCurveTo(127,29,116,46,135,49); edge.bezierCurveTo(145,51,139,63,128,66);
+  edge.bezierCurveTo(112,71,114,77,119,88); edge.bezierCurveTo(125,100,116,105,108,96);
+  edge.bezierCurveTo(98,82,97,75,87,82); edge.bezierCurveTo(80,88,85,111,76,116);
+  edge.bezierCurveTo(66,121,72,95,67,86); edge.bezierCurveTo(60,73,52,87,47,95);
+  edge.bezierCurveTo(39,108,30,105,34,92); edge.bezierCurveTo(43,75,34,71,27,77);
+  edge.bezierCurveTo(13,88,12,74,21,69); edge.bezierCurveTo(31,62,28,54,35,46); edge.closePath();
+  g.shadowColor = "#412511aa"; g.shadowBlur = 8; g.shadowOffsetX = 2; g.shadowOffsetY = 5;
+  const body = g.createLinearGradient(29,28,111,106);
+  body.addColorStop(0,"#f6dfa0"); body.addColorStop(.34,"#e8bb65"); body.addColorStop(.66,"#c78a36"); body.addColorStop(1,"#d1a15a");
+  g.fillStyle = body; g.fill(edge);
+  g.shadowColor = "transparent"; g.clip(edge);
+  const sheen = g.createRadialGradient(61,43,1,69,53,44);
+  sheen.addColorStop(0,"#fff3c0ad"); sheen.addColorStop(1,"#fff3c000");
+  g.fillStyle = sheen; g.fillRect(0,0,160,132);
+  for (let i=0;i<1800;i++) {
+    g.fillStyle = i % 2 ? "#f9eab34b" : "#6b381934";
+    const x = Math.random()*160, y = Math.random()*132, r = .35 + Math.random()*1.4;
+    g.fillRect(x,y,r*1.7,r);
+  }
+  g.lineWidth = 2; g.strokeStyle = "#74401863"; g.stroke(edge);
+}
 function resetCheese() {
   cheeseAnimation?.cancel();
   cheeseAnimation = null;
-  clearTimeout(cheeseTimer);
+  cancelAnimationFrame(cheeseImpactFrame);
   cheesePiece = null;
   cheeseTargets.forEach(target => target.classList.add("hide"));
   $("cheese-note").textContent = "";
   $("cheese-flight").classList.add("hide");
   $("cheese-splat").classList.add("hide");
+}
+function stickCheese(x, y, width, height, direction) {
+  const canvas = $("cheese-splat"), g = canvas.getContext("2d"), dpr = Math.min(devicePixelRatio || 1,2);
+  canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr);
+  g.setTransform(dpr,0,0,dpr,0,0);
+  canvas.classList.remove("hide");
+  const stamp = width*.089, began = performance.now();
+  const crumbs = Array.from({length:14}, (_,i) => ({
+    r: stamp*(.009 + .023*Math.random()),
+    vx: (Math.random()-.4)*stamp*(i<2 ? 3.4 : 2.35) + direction*stamp*.54,
+    vy: -(Math.random()*.9+.1)*stamp, spin: (Math.random()-.5)*5, opacity: .36+Math.random()*.45
+  }));
+  function draw(now) {
+    const seconds = (now-began)/1000;
+    g.clearRect(0,0,width,height);
+    const alpha = 1-Math.max(0,Math.min(1,(seconds-2.48)/.52));
+    const flatten = reducedMotion.matches ? 1 : 1-Math.exp(-seconds*19);
+    const creep = reducedMotion.matches ? 0 : 1-Math.exp(-seconds*1.5);
+    g.save();
+    g.translate(x + direction*stamp*.032*creep,y + stamp*.087*creep);
+    g.rotate(direction*.24 - .14*creep);
+    g.scale(.74+.26*flatten,.66+.34*flatten+.10*creep);
+    g.globalAlpha = alpha*.95;
+    g.drawImage(cheeseStamp,-stamp/2,-stamp*.41,stamp,stamp*.825);
+    g.restore();
+    if (!reducedMotion.matches && seconds < .64) {
+      for (const crumb of crumbs) {
+        const px = x + crumb.vx*seconds, py = y + crumb.vy*seconds + stamp*2.22*seconds**2;
+        g.globalAlpha = (1-seconds/.64)*crumb.opacity;
+        g.fillStyle = "#a16e38";
+        g.beginPath(); g.ellipse(px,py,crumb.r*1.5,crumb.r,crumb.spin*seconds,0,Math.PI*2); g.fill();
+        g.fillStyle = "#edd49e";
+        g.fillRect(px-crumb.r*.32,py-crumb.r*.58,crumb.r,crumb.r*.74);
+      }
+    }
+    g.globalAlpha = 1;
+    if (seconds < 3) cheeseImpactFrame = requestAnimationFrame(draw);
+    else canvas.classList.add("hide");
+  }
+  draw(began);
 }
 cheeseGame.addEventListener("click", event => {
   const piece = event.target.closest(".cheese-piece");
@@ -1207,39 +1317,37 @@ cheeseGame.addEventListener("click", event => {
     resetCheese();
     cheesePiece = piece;
     cheeseTargets.forEach(target => target.classList.remove("hide"));
-    $("cheese-note").textContent = "Chọn người bạn ghét để ném.";
+    $("cheese-note").textContent = "Ch\u1ECDn ng\u01B0\u1EDDi b\u1EA1n gh\u00E9t \u0111\u1EC3 n\u00E9m.";
     return;
   }
-  if (!cheesePiece || !event.target.closest(".cheese-target")) return;
-  const flight = $("cheese-flight"), splat = $("cheese-splat");
-  const bounds = cheeseGame.getBoundingClientRect();
-  const start = cheesePiece.getBoundingClientRect();
-  const x = start.left + start.width / 2 - bounds.left;
-  const y = start.top + start.height / 2 - bounds.top;
-  const face = cheeseTargets[cheeseTargets.length - 1];
-  const impactX = bounds.width * parseFloat(face.style.getPropertyValue("--x")) / 100;
-  const impactY = bounds.height * parseFloat(face.style.getPropertyValue("--y")) / 100;
-  const dx = impactX - x, dy = impactY - y;
-  splat.style.left = (impactX / bounds.width * 100) + "%";
-  splat.style.top = (impactY / bounds.height * 100) + "%";
+  const face = event.target.closest(".cheese-target");
+  if (!cheesePiece || !face) return;
+  const flight = $("cheese-flight");
+  const bounds = cheeseGame.getBoundingClientRect(), start = cheesePiece.getBoundingClientRect();
+  const target = face.getBoundingClientRect();
+  const x = start.left + start.width/2 - bounds.left;
+  const y = start.top + start.height/2 - bounds.top;
+  const direction = target.left + target.width/2 - bounds.left < x ? -1 : 1;
+  const impactX = target.left + target.width*(.5-direction*.12) - bounds.left;
+  const impactY = target.top + target.height*.60 - bounds.top;
+  const dx = impactX-x, dy = impactY-y;
   resetCheese();
-  flight.style.left = x + "px";
-  flight.style.top = y + "px";
+  if (reducedMotion.matches) { stickCheese(impactX,impactY,bounds.width,bounds.height,direction); return; }
+  flight.style.left = x + "px"; flight.style.top = y + "px";
   flight.classList.remove("hide");
-  const animation = flight.animate([
-    { transform: "translate(-50%, -50%)" },
-    { transform: `translate(calc(-50% + ${dx * .54}px), calc(-50% + ${dy * .54 - bounds.height * .14}px)) rotate(183deg)`, offset: .54 },
-    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(350deg) scale(.84)` }
-  ], { duration: 440, easing: "ease-out", fill: "forwards" });
+  const keyframes = Array.from({length:17}, (_,i) => {
+    const t = i/16, rise = Math.sin(Math.PI*t)*bounds.height*.13, scale = 1-.31*t;
+    return { transform: `translate(calc(-50% + ${dx*t}px),calc(-50% + ${dy*t-rise}px)) rotate(${direction*210*t}deg) scale(${scale})` };
+  });
+  const animation = flight.animate(keyframes,{duration:475,easing:"linear",fill:"forwards"});
   cheeseAnimation = animation;
   animation.onfinish = () => {
     flight.classList.add("hide");
-    animation.cancel();
-    splat.classList.remove("hide");
-    cheeseTimer = setTimeout(() => splat.classList.add("hide"), 1500);
+    animation.cancel(); cheeseAnimation = null;
+    stickCheese(impactX,impactY,bounds.width,bounds.height,direction);
   };
 });
-// Điền lời chúc vào wish khi có nội dung cho từng người.
+addEventListener("resize", resetCheese);
 const notebookEntries = [
   { name: "Ngọc Huyền", wish: "" },
   { name: "Lưu Trường", wish: "" },
@@ -1259,58 +1367,115 @@ function renderNotebook() {
   $("notebook-next").textContent = last ? "\u0110\u1EBFn qu\u1EA3 d\u00E2u" : "Trang sau";
   $("notebook-page").setAttribute("aria-label", name + (last ? ". Đến quả dâu" : ". Lật sang trang tiếp theo"));
 }
-const notebook = $("notebook");
-const notebookTurn = $("notebook-turn");
-const reducedNotebookMotion = reducedMotion;
-$("notebook-cover").addEventListener("animationend", () => {
-  if (!notebook.classList.contains("opening")) return;
-  notebook.classList.remove("opening");
-  $("notebook-page").focus({ preventScroll: true });
+const notebook = $("notebook"), notebookTurn = $("notebook-turn"), notebookPage = $("notebook-page");
+let paperFrame = 0;
+const paperStrips = Array.from({length: 14}, () => {
+  const strip = document.createElement("span");
+  strip.className = "paper-strip";
+  const front = document.createElement("span"), reverse = document.createElement("span");
+  const paper = document.createElement("span");
+  paper.className = "notebook-paper right";
+  const name = document.createElement("strong"), wish = document.createElement("span");
+  name.className = "turning-name"; wish.className = "turning-wish";
+  paper.append(name,wish); front.append(paper); strip.append(front,reverse); notebookTurn.append(strip);
+  return {strip,paper,name,wish,front,reverse};
 });
-notebookTurn.addEventListener("animationend", event => {
-  if (event.target === notebookTurn) notebookTurn.classList.remove("forward", "backward");
+function stopPaper() {
+  cancelAnimationFrame(paperFrame);
+  paperFrame = 0;
+  notebookTurn.classList.remove("turning");
+  notebookPage.style.removeProperty("--fold-shadow");
+}
+$("notebook-cover").addEventListener("animationend", event => {
+  if (event.target !== event.currentTarget || !notebook.classList.contains("opening")) return;
+  notebook.classList.remove("opening");
+  notebookPage.focus({preventScroll:true});
+});
+$("notebook-back-cover").addEventListener("animationend", event => {
+  if (event.target !== event.currentTarget || !notebook.classList.contains("closing") ||
+      notebook.classList.contains("forming")) return;
+  const points = particles.coverPoints(true);
+  notebook.classList.add("forming");
+  particles.play(points,[],1810,enterBerry,true);
 });
 function showNotebook(forming = false) {
   $("stage").classList.add("hide");
   document.body.classList.add("notebook-on");
-  notebook.classList.remove("hide", "closing");
-  notebook.classList.toggle("forming", forming);
-  notebook.classList.toggle("opening", !forming && !reducedNotebookMotion.matches);
+  notebook.classList.remove("hide","closing");
+  notebook.classList.toggle("forming",forming);
+  notebook.classList.toggle("opening",!forming && !reducedMotion.matches);
   renderNotebook();
-  if (reducedNotebookMotion.matches) $("notebook-page").focus({ preventScroll: true });
+  if (!forming) particles.paintCovers();
+  if (reducedMotion.matches) notebookPage.focus({preventScroll:true});
 }
 function hideNotebook() {
   document.body.classList.remove("notebook-on");
   notebook.classList.add("hide");
-  notebook.classList.remove("opening", "closing", "forming");
-  notebookTurn.classList.remove("forward", "backward");
+  notebook.classList.remove("opening","closing","forming");
+  stopPaper();
 }
 function canTurnNotebook() {
-  return !notebook.classList.contains("forming") && !notebook.classList.contains("opening") && !notebook.classList.contains("closing") &&
-    !notebookTurn.classList.contains("forward") && !notebookTurn.classList.contains("backward");
+  return !notebook.classList.contains("forming") && !notebook.classList.contains("opening") &&
+    !notebook.classList.contains("closing") && !paperFrame;
 }
 function turnNotebook(direction) {
   const next = notebookIndex + direction;
   const { name, wish } = notebookEntries[direction > 0 ? notebookIndex : next];
-  $("notebook-turn-name").textContent = name;
-  $("notebook-turn-wish").textContent = wish;
+  const scroll = $("notebook-wish").parentElement.scrollTop;
   notebookIndex = next;
-  renderNotebook();
-  if (!reducedNotebookMotion.matches) notebookTurn.classList.add(direction > 0 ? "forward" : "backward");
+  if (reducedMotion.matches) { renderNotebook(); return; }
+  if (direction > 0) renderNotebook();
+  const width = notebookPage.getBoundingClientRect().width / 2;
+  const step = width / paperStrips.length, start = performance.now();
+  paperStrips.forEach((p,i) => {
+    p.strip.style.width = step + .55 + "px";
+    p.paper.style.width = width + "px";
+    p.paper.style.left = -i*step + "px";
+    p.name.textContent = name;
+    p.wish.textContent = wish;
+    p.paper.scrollTop = direction > 0 ? scroll : 0;
+  });
+  notebookTurn.classList.add("turning");
+  function flip(now) {
+    const t = Math.min((now-start)/880,1);
+    if (t >= 1) { stopPaper(); renderNotebook(); return; }
+    const eased = t*t*(3-2*t), q = direction > 0 ? eased : 1-eased;
+    const lift = Math.sin(Math.PI*q);
+    let x = 0, z = .6;
+    paperStrips.forEach((p,i) => {
+      const edge = (i+.5)/paperStrips.length, curl = lift * (.15 + .98*edge*edge);
+      const angle = Math.max(0,Math.min(Math.PI,Math.PI*q + curl - .32*lift));
+      p.strip.style.transform = "translate3d(" + x + "px,0," + z + "px) rotateY(" + -angle + "rad)";
+      const shade = Math.max(.80,1-lift*(.15-.12*edge));
+      p.front.style.filter = "brightness(" + shade + ")";
+      p.reverse.style.filter = "brightness(" + (1-.16*lift*edge) + ")";
+      x += Math.cos(angle)*step;
+      z += Math.sin(angle)*step;
+    });
+    notebookPage.style.setProperty("--fold-shadow",.59*lift);
+    paperFrame = requestAnimationFrame(flip);
+  }
+  paperFrame = requestAnimationFrame(flip);
 }
+addEventListener("resize", () => {
+  if (notebook.classList.contains("hide")) return;
+  if (paperFrame) { stopPaper(); renderNotebook(); }
+  particles.paintCovers();
+});
+reducedMotion.addEventListener("change", () => {
+  if (!reducedMotion.matches) return;
+  if (paperFrame) { stopPaper(); renderNotebook(); }
+  if (notebook.classList.contains("opening")) notebook.classList.remove("opening");
+  if (notebook.classList.contains("closing")) enterBerry();
+});
 function nextNotebookPage() {
   if (!canTurnNotebook()) return;
   if (notebookIndex < notebookEntries.length - 1) {
     turnNotebook(1);
     return;
   }
-  if (reducedNotebookMotion.matches) { enterBerry(); return; }
+  if (reducedMotion.matches) { enterBerry(); return; }
   notebook.classList.add("closing");
-  afterSceneDelay(() => {
-    const cover = particles.captureCover();
-    notebook.classList.add("forming");
-    particles.play(cover, [], 1080, enterBerry, true);
-  }, 540);
 }
 function enterBerry() {
   hideNotebook();
@@ -1436,7 +1601,7 @@ $("open").onclick = () => {
   cake.start();
   $("back").focus({ preventScroll: true });
   playSong();
-  particles.play([], particles.captureCake(), 1520, () => {
+  particles.play([], particles.sampleCake(), 1890, () => {
     document.body.classList.remove("cake-forming");
   });
 };
@@ -1448,13 +1613,13 @@ cake.onTap = () => {                                  // bấm vào bánh: thổ
   ck.classList.add("out");
   $("hint").classList.add("candle-out");
   afterSceneDelay(() => {
-    const source = reducedMotion.matches ? [] : particles.captureCake();
+    const source = reducedMotion.matches ? [] : particles.sampleCake();
     ck.classList.add("hide"); cake.stop();
     $("hint").classList.add("hide");
     notebookIndex = 0;
     if (reducedMotion.matches) { showNotebook(); return; }
     showNotebook(true);
-    particles.play(source, particles.captureCover(), 1680, () => showNotebook());
+    particles.play(source, particles.coverPoints(false), 2050, () => showNotebook());
   }, 1030);
 };
 </script>
