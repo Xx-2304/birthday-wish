@@ -26,16 +26,15 @@
     gap: clamp(3px, .85vh, 9px);
     color: #fff0db; text-align: center; font-family: Georgia, "Times New Roman", serif;
   }
-  .intro-line { opacity: 0; transition: opacity .36s ease; white-space: nowrap; text-shadow: 0 0 14px #ffc67773, 0 2px 12px #000; }
-  .intro-line.visible { opacity: 1; }
-  .intro-line.wish { font-size: clamp(19px, min(6.1vw, 6.25vh), 63px); font-weight: 400; line-height: 1.22; }
+  /* These elements supply the lettering layout and accessible text. */
+  .intro-line { opacity: 0; white-space: nowrap; }
+  .intro-line.wish { font-size: clamp(22px, min(6.8vw, 6.65vh), 64px); font-weight: 700; line-height: 1.22; }
   .intro-line.date { display: flex; align-items: baseline; gap: .24em; width: max-content; font-size: calc(clamp(18px, min(5.8vw, 5.5vh), 50px) * var(--intro-date-scale, 1)); font-weight: 700; line-height: 1.2; color: #fff5e7; }
   .intro-calendar { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; }
   #intro-day { display: inline-block; width: 1.12em; height: 1.2em; vertical-align: bottom; overflow: hidden; }
-  .intro-day-reel, .intro-day-reel > span { display: block; line-height: 1.2; }
-  .intro-line.age { font-size: clamp(15px, min(4.2vw, 4vh), 36px); font-weight: 400; line-height: 1.2; color: #ffdcaa; }
+  .intro-line.age { font-size: clamp(17px, min(4.5vw, 4.4vh), 36px); font-weight: 700; line-height: 1.2; }
   @media (prefers-reduced-motion: reduce) {
-    #birthday-intro, .intro-line { transition: none; }
+    #birthday-intro { transition: none; }
   }
   #scene-particles { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
   #cake-scene > img, #cheese-game { transition: opacity .55s; }
@@ -333,9 +332,9 @@
 <section id="birthday-intro" class="hide" aria-label="Lời chúc sinh nhật">
   <canvas id="intro-particles" aria-hidden="true"></canvas>
   <div id="intro-greeting">
-    <p class="intro-line wish"><span data-letter-part>Chúc mừng sinh nhật</span></p>
-    <p class="intro-line date"><span id="intro-name" data-letter-part>Diệp Chi</span><span class="intro-calendar"><span id="intro-day" data-letter-part aria-label="21"><span class="intro-day-reel" aria-hidden="true"><span>01</span><span>02</span></span></span><span data-letter-part>.12</span></span></p>
-    <p class="intro-line age"><span data-letter-part>20+</span></p>
+    <p class="intro-line wish" aria-hidden="true"><span data-letter-part>Chúc mừng sinh nhật</span></p>
+    <p class="intro-line date" aria-hidden="true"><span id="intro-name" data-letter-part>Diệp Chi</span><span class="intro-calendar"><span id="intro-day" data-letter-part>21</span><span data-letter-part>.12</span></span></p>
+    <p class="intro-line age" aria-hidden="true"><span data-letter-part>20+</span></p>
   </div>
 </section>
 
@@ -402,8 +401,8 @@
 <div id="answers"><button type="button" id="open">Có</button><button type="button" id="refuse">Đéo</button></div>
 <p id="refusal-note" role="status"></p>
 
-<script src="strawberry-plant.js?v=2"></script>
-<script src="birthday-intro.js?v=2"></script>
+<script src="strawberry-plant.js?v=3"></script>
+<script src="birthday-intro.js?v=3"></script>
 <script>
 // ================== TUỲ CHỈNH Ở ĐÂY ==================
 const NAME = new URLSearchParams(location.search).get("ten") || "Diệp Chi";

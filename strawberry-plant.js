@@ -1,31 +1,31 @@
 function createStrawberryPlant() {
   // A strawberry has separate leaf stalks and branching flower trusses rising from its crown.
   const leaves = [
-    { x: -121, y: -199, bow: -47, size:  .93, angle: -.95, at: .57, shade: 1 },
-    { x:  101, y: -201, bow:  36, size:  .91, angle:  .75, at: .86, shade: 1 },
-    { x:  -28, y: -214, bow: -20, size:  .78, angle: -.26, at: 1.19, shade: 1 },
-    { x: -146, y: -135, bow: -75, size:  .90, angle: -1.26, at: .42, shade: 0 },
-    { x:  144, y: -129, bow:  61, size:  .93, angle:  1.14, at: .71, shade: 0 },
-    { x:   42, y: -138, bow:  22, size:  .78, angle:  .59, at: 1.42, shade: 0 },
-    { x:  -80, y:  -72, bow: -38, size:  .79, angle: -1.44, at: .25, shade: 2 },
-    { x:   96, y:  -75, bow:  43, size:  .74, angle:  1.56, at: 1.02, shade: 2 },
-    { x:   -6, y:  -86, bow:   7, size:  .61, angle: -.32, at: 1.64, shade: 2 }
+    { x: -103, y: -131, bow: -47, size:  .88, angle: -.74, at: .51, shade: 1 },
+    { x:  105, y: -141, bow:  47, size:  .87, angle:  .76, at: .77, shade: 1 },
+    { x:  -25, y: -153, bow: -19, size:  .74, angle: -.19, at: 1.10, shade: 1 },
+    { x: -140, y:  -94, bow: -81, size:  .87, angle: -1.16, at: .42, shade: 0 },
+    { x:  141, y:  -84, bow:  71, size:  .89, angle:  1.26, at: .71, shade: 0 },
+    { x:   31, y: -129, bow:  19, size:  .77, angle:  .66, at: 1.29, shade: 0 },
+    { x:  -74, y:  -47, bow: -47, size:  .67, angle: -1.35, at: .25, shade: 2 },
+    { x:   88, y:  -47, bow:  49, size:  .69, angle:  1.49, at: .92, shade: 2 },
+    { x:   -7, y:  -60, bow:   7, size:  .62, angle: -.19, at: 1.45, shade: 2 }
   ];
   const trusses = [
-    { x: -69, y: -167, bow: -31, at: .98, flowers: [
-      { x: -125, y: -246, at: 3.86, ripeAt: 7.40, size: 1.01, angle: -.34 },
-      { x:  -42, y: -224, at: 4.63, ripeAt: 9.15, size:  .76, angle:  .26 },
-      { x: -155, y: -192, at: 5.08, ripeAt: 12.70, size: .77, angle: -.59 }
+    { x: -61, y: -105, bow: -33, at: .98, flowers: [
+      { x: -115, y: -181, at: 3.86, ripeAt: 7.40, size: 1.02, angle: -.33 },
+      { x:  -50, y: -160, at: 4.63, ripeAt: 9.15, size:  .79, angle:  .19 },
+      { x: -149, y: -123, at: 5.08, ripeAt: 12.70, size: .74, angle: -.56 }
     ] },
-    { x: 15, y: -216, bow: -14, at: .88, flowers: [
-      { x:   -5, y: -286, at: 3.78, ripeAt: 7.22, size: 1.18, angle: -.10 },
-      { x:   57, y: -253, at: 4.54, ripeAt: 8.93, size:  .88, angle:  .31 },
-      { x:  -60, y: -280, at: 5.36, ripeAt: 12.90, size: .76, angle: -.28 }
+    { x: 9, y: -143, bow: -11, at: .88, flowers: [
+      { x:    4, y: -209, at: 3.78, ripeAt: 7.22, size: 1.19, angle: -.06 },
+      { x:   57, y: -196, at: 4.54, ripeAt: 8.93, size:  .88, angle:  .28 },
+      { x:  -61, y: -207, at: 5.36, ripeAt: 12.90, size: .73, angle: -.32 }
     ] },
-    { x: 78, y: -156, bow: 24, at: 1.23, flowers: [
-      { x:  105, y: -238, at: 4.17, ripeAt: 8.27, size: 1.02, angle:  .29 },
-      { x:  155, y: -195, at: 4.96, ripeAt: 9.57, size:  .85, angle:  .57 },
-      { x:   53, y: -191, at: 5.60, ripeAt: 13.4, size: .73, angle: -.33 }
+    { x: 69, y: -101, bow: 29, at: 1.23, flowers: [
+      { x:  114, y: -174, at: 4.17, ripeAt: 8.27, size: 1.02, angle:  .29 },
+      { x:  151, y: -132, at: 4.96, ripeAt: 9.57, size:  .88, angle:  .51 },
+      { x:   67, y: -139, at: 5.60, ripeAt: 13.4, size: .72, angle: -.25 }
     ] }
   ];
   const clamp = value => Math.max(0, Math.min(1, value));
@@ -68,7 +68,7 @@ function createStrawberryPlant() {
 
   function makeLeaflet(colors, variant) {
     const edgeX = (t, right) => (right ? 1 : -1) * 33 *
-      Math.sin(Math.PI * t ** 1.11) ** .63 * (right ? .94 : 1.07) + 5 * Math.sin(Math.PI * t);
+      Math.sin(Math.PI * t ** 1.07) ** .59 * (right ? .94 : 1.07) + 5 * Math.sin(Math.PI * t);
     return sprite(78, 109, 38, 101, g => {
       const outline = new Path2D();
       outline.moveTo(0, 0);
@@ -252,7 +252,7 @@ function createStrawberryPlant() {
           g.fillRect(-4, -4, 8, 8);
           g.fillStyle = colors[3] + "b8";
           g.beginPath();
-          g.ellipse(-.38, -.24, .57 + noise(seed + 44) * .31, 1.35 + noise(seed + 2) * .4, 0, 0, Math.PI * 2);
+          g.ellipse(-.38, -.24, .67 + noise(seed + 44) * .34, 1.44 + noise(seed + 2) * .43, 0, 0, Math.PI * 2);
           g.fill();
           g.restore();
         }
@@ -267,7 +267,7 @@ function createStrawberryPlant() {
 
   function drawStem(g, x, y, endX, endY, bow, growth, width) {
     if (growth <= 0) return;
-    const controlX = mix(x, endX, .24) + bow, controlY = mix(y, endY, .93);
+    const controlX = mix(x, endX, .31) + bow, controlY = mix(y, endY, .91);
     // A partial quadratic keeps the growing tip on the same path as the mature stalk.
     const ax = mix(x, controlX, growth), ay = mix(y, controlY, growth);
     const bx = mix(controlX, endX, growth), by = mix(controlY, endY, growth);
@@ -302,7 +302,7 @@ function createStrawberryPlant() {
     g.translate(tip.x, tip.y);
     g.rotate(leaf.angle + .052 * Math.sin(time * 1.25 + index));
     const size = leaf.size * (.27 + .73 * opening);
-    const spread = mix(.24, 1.02, opening);
+    const spread = mix(.29, .92, opening);
     const art = leafletArt[leaf.shade];
     stamp(g, art, -2, 0, -spread, size * (.23 + .48 * opening), size * .75);
     stamp(g, art, 2, 0, spread * .90, size * (.29 + .46 * opening), size * .79);
@@ -314,7 +314,7 @@ function createStrawberryPlant() {
     const bend = ease((time - flower.ripeAt + 2.35) / 2.55);
     return {
       x: flower.x + Math.sin(time * 1.1 + flower.x) * 2.8 + flower.angle * 17 * bend,
-      y: flower.y + bend * (34 + flower.size * 17)
+      y: flower.y + bend * (22 + flower.size * 13)
     };
   }
 
@@ -388,7 +388,7 @@ function createStrawberryPlant() {
         size * (.32 + .68 * opening), size * (.26 + .74 * opening) * (1 - i % 3 * .072));
     }
     g.globalAlpha = (1 - closed) * (1 - ease((time - fallAt) / .58));
-    stamp(g, flowerCenter, 0, 0, angle, flower.size * (.28 + .72 * bloom));
+    stamp(g, flowerCenter, 0, 0, angle, flower.size * (.28 + .80 * bloom));
     g.restore();
   }
 
