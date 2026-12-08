@@ -1,33 +1,34 @@
 function createStrawberryPlant() {
   // A strawberry has separate leaf stalks and branching flower trusses rising from its crown.
   const leaves = [
-    { x: -103, y: -131, bow: -47, size:  .88, angle: -.74, at: .51, shade: 1 },
-    { x:  105, y: -141, bow:  47, size:  .87, angle:  .76, at: .77, shade: 1 },
-    { x:  -25, y: -153, bow: -19, size:  .74, angle: -.19, at: 1.10, shade: 1 },
-    { x: -140, y:  -94, bow: -81, size:  .87, angle: -1.16, at: .42, shade: 0 },
-    { x:  141, y:  -84, bow:  71, size:  .89, angle:  1.26, at: .71, shade: 0 },
-    { x:   31, y: -129, bow:  19, size:  .77, angle:  .66, at: 1.29, shade: 0 },
-    { x:  -74, y:  -47, bow: -47, size:  .67, angle: -1.35, at: .25, shade: 2 },
-    { x:   88, y:  -47, bow:  49, size:  .69, angle:  1.49, at: .92, shade: 2 },
-    { x:   -7, y:  -60, bow:   7, size:  .62, angle: -.19, at: 1.45, shade: 2 }
+    { x: -112, y: -131, z: -77, bow: -47, size:  .89, angle: -.76, tilt: .61, at: .51, shade: 1 },
+    { x:  105, y: -136, z: -57, bow:  47, size:  .88, angle:  .78, tilt: .54, at: .77, shade: 1 },
+    { x:  -34, y: -147, z: -108, bow: -19, size:  .83, angle: -.32, tilt: .69, at: 1.10, shade: 1 },
+    { x: -129, y:  -91, z:  -3, bow: -70, size:  .89, angle: -1.03, tilt: .32, at: .42, shade: 0 },
+    { x:  132, y:  -86, z:  13, bow:  66, size:  .85, angle: 1.13, tilt: .42, at: .71, shade: 0 },
+    { x:   29, y: -124, z:  24, bow:  19, size:  .77, angle:  .60, tilt: .43, at: 1.29, shade: 0 },
+    { x:  -71, y:  -59, z:  69, bow: -47, size:  .70, angle: -1.24, tilt: .26, at: .25, shade: 2 },
+    { x:   71, y:  -58, z:  81, bow:  47, size:  .71, angle: 1.36, tilt: .33, at: .92, shade: 2 },
+    { x:  -10, y:  -74, z:  99, bow:   7, size:  .64, angle: -.12, tilt: .62, at: 1.45, shade: 2 }
   ];
   const trusses = [
-    { x: -61, y: -105, bow: -33, at: .98, flowers: [
-      { x: -115, y: -181, at: 3.86, ripeAt: 7.40, size: 1.02, angle: -.33 },
-      { x:  -50, y: -160, at: 4.63, ripeAt: 9.15, size:  .79, angle:  .19 },
-      { x: -149, y: -123, at: 5.08, ripeAt: 12.70, size: .74, angle: -.56 }
+    { x: -63, y: -103, z: 15, bow: -28, at: .98, flowers: [
+      { x: -112, y: -167, z: 38, at: 3.86, ripeAt: 7.40, size: 1.03, angle: -.33, face: .50 },
+      { x:  -51, y: -159, z: 61, at: 4.63, ripeAt: 9.15, size:  .81, angle:  .19, face: .38 },
+      { x: -149, y: -132, z: 25, at: 5.08, ripeAt: 12.70, size: .70, angle: -.56, face: .70 }
     ] },
-    { x: 9, y: -143, bow: -11, at: .88, flowers: [
-      { x:    4, y: -209, at: 3.78, ripeAt: 7.22, size: 1.19, angle: -.06 },
-      { x:   57, y: -196, at: 4.54, ripeAt: 8.93, size:  .88, angle:  .28 },
-      { x:  -61, y: -207, at: 5.36, ripeAt: 12.90, size: .73, angle: -.32 }
+    { x: 7, y: -146, z: -25, bow: -12, at: .88, flowers: [
+      { x:    6, y: -205, z:  9, at: 3.78, ripeAt: 7.22, size: 1.18, angle: -.06, face: .47 },
+      { x:   57, y: -192, z: 16, at: 4.54, ripeAt: 8.93, size:  .90, angle:  .28, face: .72 },
+      { x:  -55, y: -193, z: -36, at: 5.36, ripeAt: 12.90, size: .78, angle: -.32, face: .27 }
     ] },
-    { x: 69, y: -101, bow: 29, at: 1.23, flowers: [
-      { x:  114, y: -174, at: 4.17, ripeAt: 8.27, size: 1.02, angle:  .29 },
-      { x:  151, y: -132, at: 4.96, ripeAt: 9.57, size:  .88, angle:  .51 },
-      { x:   67, y: -139, at: 5.60, ripeAt: 13.4, size: .72, angle: -.25 }
+    { x: 66, y: -104, z: 27, bow: 26, at: 1.23, flowers: [
+      { x:  105, y: -160, z: 52, at: 4.17, ripeAt: 8.27, size: 1.08, angle:  .29, face: .48 },
+      { x:  152, y: -113, z: 20, at: 4.96, ripeAt: 9.57, size:  .84, angle:  .51, face: .61 },
+      { x:   62, y: -132, z: 81, at: 5.60, ripeAt: 13.4, size: .70, angle: -.25, face: .54 }
     ] }
   ];
+
   const clamp = value => Math.max(0, Math.min(1, value));
   const mix = (a, b, t) => a + (b - a) * t;
   function ease(value) {
@@ -207,50 +208,58 @@ function createStrawberryPlant() {
     ["#344222", "#687b38", "#a4b96a", "#e0e2ac"],
     ["#7e574a", "#b69565", "#e5cbb4", "#fff2d3"],
     ["#8b2545", "#d35163", "#f38b88", "#fff0cc"],
-    ["#65142b", "#bc214a", "#f14f67", "#ffc2a1"]
+    ["#58132a", "#b52b50", "#fb7887", "#ffead3"]
   ];
 
   function makeBerry(colors) {
     return sprite(85, 97, 42, 8, g => {
       const edge = new Path2D();
       edge.moveTo(0, 4);
-      edge.bezierCurveTo(-16, -6, -39, 3, -38, 23);
-      edge.bezierCurveTo(-38, 43, -14, 69, -2, 73);
-      edge.bezierCurveTo(10, 77, 36, 46, 38, 26);
-      edge.bezierCurveTo(42, 5, 18, -5, 0, 4);
-      const color = g.createRadialGradient(-14, 19, 1, 3, 35, 56);
+      edge.bezierCurveTo(-18, -7, -41, 2, -40, 25);
+      edge.bezierCurveTo(-40, 48, -18, 68, -2, 73);
+      edge.bezierCurveTo(14, 77, 40, 49, 40, 26);
+      edge.bezierCurveTo(43, 5, 18, -5, 0, 4);
+      const color = g.createRadialGradient(-14, 18, 2, 8, 35, 55);
       color.addColorStop(0, colors[2]);
-      color.addColorStop(.31, colors[1]);
-      color.addColorStop(.70, colors[0]);
+      color.addColorStop(.42, colors[1]);
+      color.addColorStop(.84, colors[0]);
       color.addColorStop(1, colors[0]);
       g.fillStyle = color;
       g.fill(edge);
       g.save();
       g.clip(edge);
-      const shine = g.createRadialGradient(-12, 22, 0, -13, 25, 29);
-      shine.addColorStop(0, colors[3] + "d2");
-      shine.addColorStop(.17, colors[3] + "57");
+      const shine = g.createRadialGradient(-16, 18, 0, -14, 20, 24);
+      shine.addColorStop(0, colors[3] + "db");
+      shine.addColorStop(.32, colors[3] + "90");
       shine.addColorStop(1, colors[3] + "00");
       g.fillStyle = shine;
-      g.fillRect(-40, 0, 80, 88);
+      g.fillRect(-42, 0, 84, 87);
+      const bounce = g.createRadialGradient(28, 51, 0, 25, 50, 24);
+      bounce.addColorStop(0, colors[2] + "80");
+      bounce.addColorStop(1, colors[2] + "00");
+      g.fillStyle = bounce;
+      g.fillRect(1, 25, 42, 58);
       for (let row = 0; row < 9; row++) {
         const y = 8 + row * 7.35;
         const width = 36 * Math.sin(Math.PI * ((y + 8) / 83) ** .67) ** .53;
         const count = Math.floor(width / 4.7) * 2 + 1;
         for (let col = 0; col < count; col++) {
-          const seed = row * 61 + col, u = (col + (row % 2 ? .38 : .10)) / count * 2 - 1;
+          const seed = row * 61 + col;
+          const longitude = ((col + (row % 2 ? .38 : .10)) / count * 2 - 1) * 1.45;
+          const surface = Math.cos(longitude), u = Math.sin(longitude);
           const x = width * u + (noise(seed + 18) - .5) * 2.3;
-          const cy = y + 5 * u * u + (noise(seed - 22) - .5) * 2.7;
+          const cy = y + 7 * (1 - surface) + (noise(seed - 22) - .5) * 2.7;
           g.save();
           g.translate(x, cy);
           g.rotate(-u * .63 + .14);
+          g.scale(.40 + .60 * surface, .80 + .20 * surface);
           const pit = g.createRadialGradient(0, -.55, .15, 0, 0, 3.2);
           pit.addColorStop(0, "#39051a96");
           pit.addColorStop(.55, "#39051a51");
           pit.addColorStop(1, colors[3] + "00");
           g.fillStyle = pit;
           g.fillRect(-4, -4, 8, 8);
-          g.fillStyle = colors[3] + "b8";
+          g.fillStyle = colors[3] + (surface > .7 ? "d0" : "8c");
           g.beginPath();
           g.ellipse(-.38, -.24, .67 + noise(seed + 44) * .34, 1.44 + noise(seed + 2) * .43, 0, 0, Math.PI * 2);
           g.fill();
@@ -265,74 +274,121 @@ function createStrawberryPlant() {
     });
   }
 
-  function drawStem(g, x, y, endX, endY, bow, growth, width) {
-    if (growth <= 0) return;
-    const controlX = mix(x, endX, .31) + bow, controlY = mix(y, endY, .91);
-    // A partial quadratic keeps the growing tip on the same path as the mature stalk.
-    const ax = mix(x, controlX, growth), ay = mix(y, controlY, growth);
-    const bx = mix(controlX, endX, growth), by = mix(controlY, endY, growth);
-    const tipX = mix(ax, bx, growth), tipY = mix(ay, by, growth);
-    const tint = g.createLinearGradient(x, y, tipX, tipY);
-    tint.addColorStop(0, "#4b3827");
-    tint.addColorStop(.28, "#526c39");
-    tint.addColorStop(1, "#98b967");
-    g.beginPath();
-    g.moveTo(x - width * .49, y);
-    g.quadraticCurveTo(ax - width * .36, ay, tipX - width * .21, tipY);
-    g.lineTo(tipX + width * .21, tipY);
-    g.quadraticCurveTo(ax + width * .36, ay, x + width * .49, y);
-    g.fillStyle = tint;
-    g.fill();
-    g.lineWidth = Math.max(.4, width * .14);
-    g.strokeStyle = "#cfdb8988";
-    g.beginPath();
-    g.moveTo(x - width * .22, y);
-    g.quadraticCurveTo(ax - width * .19, ay, tipX - width * .11, tipY);
-    g.stroke();
-    return { x: tipX, y: tipY };
+  function viewAt(time) {
+    const yaw = -.29 + .55 * ease((time - .6) / 8.2) - .20 * ease((time - 9.2) / 6.3);
+    const cos = Math.cos(yaw), sin = Math.sin(yaw);
+    const up = Math.sin(.21), level = Math.cos(.21);
+    return ({ x, y, z }) => {
+      const side = x * cos - z * sin;
+      const forward = x * sin + z * cos;
+      const depth = forward * level - y * up;
+      const scale = 690 / (690 - depth);
+      return { x: side * scale, y: (y * level + forward * up) * scale, depth, scale };
+    };
   }
 
-  function drawLeaf(g, leaf, time, index) {
+  function between(a, b, fraction) {
+    return { x: mix(a.x, b.x, fraction), y: mix(a.y, b.y, fraction), z: mix(a.z, b.z, fraction) };
+  }
+
+  function drawStem(g, project, start, end, bow, growth, width) {
+    const control = between(start, end, .63);
+    control.x = mix(start.x, end.x, .35) + bow;
+    control.y = mix(start.y, end.y, .87);
+    control.z += bow * .20;
+    const mid = between(start, control, growth);
+    const tip = between(mid, between(control, end, growth), growth);
+    const a = project(start), b = project(mid), c = project(tip);
+    const tint = g.createLinearGradient(a.x, a.y, c.x, c.y);
+    tint.addColorStop(0, "#584431");
+    tint.addColorStop(.48, "#678443");
+    tint.addColorStop(1, "#b2cc73");
+    const base = width * .50 * a.scale, bend = width * .32 * b.scale, tipWidth = width * .19 * c.scale;
+    g.beginPath();
+    g.moveTo(a.x - base, a.y);
+    g.quadraticCurveTo(b.x - bend, b.y, c.x - tipWidth, c.y);
+    g.lineTo(c.x + tipWidth, c.y);
+    g.quadraticCurveTo(b.x + bend, b.y, a.x + base, a.y);
+    g.fillStyle = tint;
+    g.fill();
+    g.lineWidth = Math.max(.5, width * .18);
+    g.strokeStyle = "#d3e49b89";
+    g.beginPath();
+    g.moveTo(a.x - base * .45, a.y);
+    g.quadraticCurveTo(b.x - bend * .53, b.y, c.x - tipWidth * .64, c.y);
+    g.stroke();
+    return tip;
+  }
+
+  function leafSurface(project, base, angle, tilt, roll, sx, sy) {
+    const sin = Math.sin(angle), cos = Math.cos(angle);
+    const rise = Math.cos(tilt), forward = Math.sin(tilt);
+    const right = Math.cos(roll), turn = Math.sin(roll);
+    const edge = 30 * sx, length = 88 * sy;
+    const a = project(base);
+    const b = project({ x: base.x + edge * (cos * right + sin * forward * turn),
+      y: base.y + edge * (sin * right - cos * forward * turn), z: base.z - edge * rise * turn });
+    const c = project({ x: base.x + length * sin * rise, y: base.y - length * cos * rise,
+      z: base.z + length * forward });
+    return { a, b, c, depth: a.depth * .53 + c.depth * .47 };
+  }
+
+  function drawLeaf(g, project, surfaces, leaf, time, index) {
     const growth = ease((time - leaf.at) / 2.30);
+    if (!growth) return;
     const opening = ease((time - leaf.at - 1.06) / 1.78);
     const sway = Math.sin(time * 1.22 + index * 1.9) * 3.3 * growth;
-    const tip = drawStem(g, (index % 5 - 2) * 4.5, -1, leaf.x + sway, leaf.y, leaf.bow, growth, 7 - leaf.shade);
+    const root = { x: (index % 5 - 2) * 4.5, y: -1, z: (index % 3 - 1) * 6 };
+    const end = { x: leaf.x + sway, y: leaf.y, z: leaf.z };
+    const tip = drawStem(g, project, root, end, leaf.bow, growth, 7.4 - leaf.shade);
     if (!opening) return;
-    g.save();
-    g.translate(tip.x, tip.y);
-    g.rotate(leaf.angle + .052 * Math.sin(time * 1.25 + index));
+    const angle = leaf.angle + .052 * Math.sin(time * 1.25 + index);
     const size = leaf.size * (.27 + .73 * opening);
-    const spread = mix(.29, .92, opening);
+    const spread = mix(.29, .94, opening);
     const art = leafletArt[leaf.shade];
-    stamp(g, art, -2, 0, -spread, size * (.23 + .48 * opening), size * .75);
-    stamp(g, art, 2, 0, spread * .90, size * (.29 + .46 * opening), size * .79);
-    stamp(g, art, 0, -2, -.08, size * (.33 + .67 * opening), size);
-    g.restore();
+    for (const side of [-1, 0, 1]) {
+      const middle = side === 0;
+      const xScale = size * (middle ? .37 + .70 * opening : .29 + .53 * opening);
+      const yScale = size * (middle ? 1 : .76);
+      const { a, b, c, depth } = leafSurface(project, tip, angle + side * spread,
+        leaf.tilt + side * .17 + .19 * (1 - opening), side * .43 + .12 * sway, xScale, yScale);
+      surfaces.push({ depth, paint: () => {
+        g.save();
+        g.transform((b.x - a.x) / 30, (b.y - a.y) / 30, (a.x - c.x) / 88, (a.y - c.y) / 88, a.x, a.y);
+        g.globalAlpha = mix(.81, 1, clamp((depth + 100) / 190));
+        g.drawImage(art.canvas, -art.originX, -art.originY, art.width, art.height);
+        g.restore();
+      } });
+    }
   }
 
   function flowerPose(flower, time) {
     const bend = ease((time - flower.ripeAt + 2.35) / 2.55);
     return {
-      x: flower.x + Math.sin(time * 1.1 + flower.x) * 2.8 + flower.angle * 17 * bend,
-      y: flower.y + bend * (22 + flower.size * 13)
+      x: flower.x + Math.sin(time * 1.1 + flower.x) * 2.8 + flower.angle * 19 * bend,
+      y: flower.y + bend * (20 + flower.size * 14),
+      z: flower.z + bend * 13
     };
   }
 
-  function drawTruss(g, truss, time) {
+  function drawTruss(g, project, surfaces, truss, time) {
     const growth = ease((time - truss.at) / 1.92);
     if (!growth) return;
-    const fork = drawStem(g, truss.bow * .25, -2, truss.x, truss.y, truss.bow, growth, 5.8);
+    const root = { x: truss.bow * .22, y: -3, z: -9 };
+    const fork = drawStem(g, project, root, truss, truss.bow, growth, 6.2);
     for (const flower of truss.flowers) {
       const extension = ease((time - flower.at + 1.91) / 1.66);
       if (!extension) continue;
-      const { x, y } = flowerPose(flower, time);
-      const tip = drawStem(g, fork.x, fork.y, x, y, (x - truss.x) * -.23, extension, 3.5);
+      const end = flowerPose(flower, time);
+      const tip = drawStem(g, project, fork, end, (end.x - truss.x) * -.22, extension, 3.8);
       const bud = ease((extension - .61) / .28);
-      if (bud) drawFlower(g, flower, time, tip.x, tip.y, bud);
+      if (!bud) continue;
+      const spot = project(tip);
+      surfaces.push({ depth: spot.depth + 13, paint: () => drawFlower(g, flower, time, spot, bud) });
     }
   }
 
-  function drawFlower(g, flower, time, x, y, bud) {
+  function drawFlower(g, flower, time, spot, bud) {
     const bloom = ease((time - flower.at) / 1.06);
     const fallAt = flower.ripeAt - 2.55;
     const fruitSet = ease((time - fallAt - .12) / 1.48);
@@ -342,9 +398,9 @@ function createStrawberryPlant() {
     const calyx = leafletArt[0];
     const angle = flower.angle + Math.sin(time * 1.23 + flower.x) * .075;
     g.save();
-    g.translate(x, y);
+    g.translate(spot.x, spot.y);
     g.rotate(angle * (.4 + fruitSet * .6));
-    g.scale(bud, bud);
+    g.scale(bud * spot.scale, bud * spot.scale);
 
     const closed = 1 - ease(bloom * 2.2);
     if (closed) {
@@ -356,7 +412,7 @@ function createStrawberryPlant() {
     }
 
     if (fruitSet > 0) {
-      const size = flower.size * (.18 + .54 * fruitSet);
+      const size = flower.size * (.18 + .58 * fruitSet);
       const colors = [silver, blush, ripen];
       stamp(g, fruitArt[0], 0, 0, 0, size);
       colors.forEach((opacity, i) => {
@@ -374,6 +430,7 @@ function createStrawberryPlant() {
       stamp(g, calyx, Math.sin(a) * (1 - fruitSet) * 3, fruitSet * 4, rotation, sepal * .48, sepal);
     }
 
+    g.scale(1, mix(1, .68 + .38 * Math.cos(flower.face + .25), bloom));
     for (let i = 0; i < 5; i++) {
       const petalFall = Math.max(0, time - fallAt - i * .095);
       if (petalFall >= 1.04) continue;
@@ -382,7 +439,7 @@ function createStrawberryPlant() {
       const drift = petalFall * (17 * Math.sin(a) + 10 * Math.sin(i * 3));
       const drop = petalFall * (18 + petalFall * 69);
       const size = flower.size * (.28 + .72 * opening);
-      g.globalAlpha = (1 - closed) * (1 - ease(petalFall / 1.04));
+      g.globalAlpha = (1 - closed) * (1 - ease(petalFall / 1.04)) * (.88 + .12 * Math.cos(a + 1.1));
       stamp(g, petalArt[i % 2], Math.sin(a) * (1 + opening * 4) + drift,
         -Math.cos(a) * (1 + opening * 4) + drop, a + petalFall * (i - 2),
         size * (.32 + .68 * opening), size * (.26 + .74 * opening) * (1 - i % 3 * .072));
@@ -410,15 +467,18 @@ function createStrawberryPlant() {
     g.fillStyle = ground;
     g.fillRect(-39, -40, 78, 80);
     g.restore();
-    leaves.forEach((leaf, index) => { if (leaf.shade !== 2) drawLeaf(g, leaf, time, index); });
-    trusses.forEach(truss => drawTruss(g, truss, time));
-    leaves.forEach((leaf, index) => { if (leaf.shade === 2) drawLeaf(g, leaf, time, index); });
+    const project = viewAt(time);
+    const surfaces = [];
+    leaves.forEach((leaf, index) => drawLeaf(g, project, surfaces, leaf, time, index));
+    trusses.forEach(truss => drawTruss(g, project, surfaces, truss, time));
+    surfaces.sort((a, b) => a.depth - b.depth).forEach(surface => surface.paint());
   }
 
   function pollenSources(time) {
-    return trusses.flatMap(truss => truss.flowers
-      .filter(flower => flower.at + .6 < time && time < flower.ripeAt - 1.98)
-      .map(flower => flowerPose(flower, time)));
+    const flowers = trusses.flatMap(truss => truss.flowers);
+    const open = flowers.filter(flower => flower.at + .6 < time && time < flower.ripeAt - 1.98);
+    const project = viewAt(time);
+    return (open.length ? open : flowers).map(flower => project(flowerPose(flower, time)));
   }
 
   return { draw, pollenSources };

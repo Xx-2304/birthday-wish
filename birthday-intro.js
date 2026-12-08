@@ -23,14 +23,12 @@ function createBirthdayIntro({ name, reducedMotion }) {
     { release: 8.26, formed: 9.93 }
   ];
   const dateRollStarts = 9.42;
-  const dissolveAt = 11.32;
-  const centerAt = 12.27;
   const handoffAt = 15.65;
   const gold = ["#f9c476", "#ffe0a0", "#ffe9c1", "#fff1d8", "#fff9ed"];
 
   let width, height, pixels, scale, rootX, rootY, lowPosition;
   let pointGrid, dotKernels, glowImage;
-  let letterPoints, datePositions, dateParticles, dateBox, pollenPoints, plantDust, shownRows = 0;
+  let letterPoints, datePositions, dateParticles, dateBox, pollenPoints, shownRows = 0;
   let frameId = 0, began = 0, stillSince, active = false;
   let drawRain, onEnd;
 
@@ -115,21 +113,25 @@ function createBirthdayIntro({ name, reducedMotion }) {
       return measurePoints(line.getBoundingClientRect(), parts.map(textPart), null, row * 3100);
     });
 
-    const sources = plant.pollenSources(lettering[0].release);
     pollenPoints = [letterPoints[0], letterPoints[1].concat(dateParticles), letterPoints[2]];
-    pollenPoints.forEach((line, row) => line.forEach((point, i) => {
-      const seed = i + row * 3100;
-      const source = sources[seed % sources.length];
-      Object.assign(point, {
-        sx: rootX + (source.x + (random(seed + 61) - .5) * 18) * scale,
-        sy: rootY + (source.y + (random(seed + 32) - .5) * 13) * scale,
-        gatherX: rootX + (random(seed + 9) - .5) * 56 * scale,
-        gatherY: mix(rootY, point.y, .19 + .20 * random(seed + 12)),
-        delay: random(seed + 721) * .38,
-        arrival: lettering[row].formed - random(seed + 362) * .15,
-        drift: (random(seed + 81) - .5) * 74 * scale
+    pollenPoints.forEach((line, row) => {
+      const { release, formed } = lettering[row];
+      const sourceFrames = Array.from({ length: 5 }, (_, i) => plant.pollenSources(release + i * .09));
+      line.forEach((point, i) => {
+        const seed = i + row * 3100;
+        const delay = random(seed + 721) * .36;
+        const aim = (point.x - rootX) / scale + (random(seed + 406) - .5) * 26;
+        const sources = sourceFrames[Math.round(delay / .09)];
+        const source = sources.reduce((nearest, current) =>
+          Math.abs(current.x - aim) < Math.abs(nearest.x - aim) ? current : nearest);
+        Object.assign(point, {
+          sx: rootX + (source.x + (random(seed + 61) - .5) * 24) * scale,
+          sy: rootY + (source.y + (random(seed + 32) - .5) * 14) * scale,
+          arrange: .56 + random(seed + 81) * .17,
+          delay, arrival: formed - random(seed + 362) * .15
+        });
       });
-    }));
+    });
   }
 
   function fit() {
@@ -142,7 +144,6 @@ function createBirthdayIntro({ name, reducedMotion }) {
     rootX = width * .5;
     rootY = Math.min(height * .70, height * .56 + 88 * scale);
     fitPlantPoints();
-    plantDust = null;
     greeting.style.removeProperty("--intro-date-scale");
     const dateWidth = lines[1].offsetWidth;
     if (dateWidth > width - 30) greeting.style.setProperty("--intro-date-scale", (width - 30) / dateWidth);
@@ -189,7 +190,7 @@ function createBirthdayIntro({ name, reducedMotion }) {
     });
   }
 
-  function paintPlant(time, dust) {
+  function paintPlant(time) {
     const { width: cols, height: rows } = plantLayer;
     plantInk.setTransform(1, 0, 0, 1, 0, 0);
     plantInk.clearRect(0, 0, cols, rows);
@@ -222,54 +223,37 @@ function createBirthdayIntro({ name, reducedMotion }) {
         light[to + 2] = blue;
         light[to + 3] = intensity;
       }
-      if (dust && alpha > .4 && random(i + 18) > .37) {
-        dust.push({
-          x: point.x / pixels, y: point.y / pixels, phase: point.phase,
-          color: "rgb(" + (red | 0) + "," + (green | 0) + "," + (blue | 0) + ")",
-          delay: point.y / h * .72 + random(i + 71) * .24,
-          dx: (random(i + 28) - .5) * 167 * scale,
-          dy: (77 + random(i + 881) * 171) * scale,
-          size: .70 + point.size * .31, alpha
-        });
-      }
     }
     glowInk.putImageData(glowImage, 0, 0);
   }
 
+  function plantOrigin() {
+    return {
+      x: Math.round((rootX + plantBox.x * scale) * pixels) / pixels,
+      y: Math.round((rootY + plantBox.y * scale) * pixels) / pixels
+    };
+  }
+
   function drawPlant(time) {
-    if (time > dissolveAt + 2.22) return;
-    const x = Math.round((rootX + plantBox.x * scale) * pixels) / pixels;
-    const y = Math.round((rootY + plantBox.y * scale) * pixels) / pixels;
-    const w = glowLayer.width / pixels;
-    const h = glowLayer.height / pixels;
-    if (time < dissolveAt) {
-      paintPlant(time);
-      ctx.drawImage(glowLayer, x, y, w, h);
-      return;
+    const { x, y } = plantOrigin();
+    paintPlant(time);
+    ctx.drawImage(glowLayer, x, y, glowLayer.width / pixels, glowLayer.height / pixels);
+  }
+
+  function plantTransitionPoints() {
+    const origin = plantOrigin();
+    const { data, width: w } = glowImage;
+    const from = [];
+    for (const point of pointGrid) {
+      const at = (point.y * w + point.x) * 4;
+      if (data[at + 3] < 80) continue;
+      from.push({
+        x: origin.x + (point.x + .5) / pixels, y: origin.y + (point.y + .5) / pixels,
+        size: Math.max(.76, (1 + .20 * point.size) / pixels), alpha: data[at + 3] / 255,
+        color: "rgb(" + data[at] + "," + data[at + 1] + "," + data[at + 2] + ")"
+      });
     }
-    if (!plantDust) {
-      plantDust = [];
-      paintPlant(dissolveAt, plantDust);
-    }
-    const elapsed = time - dissolveAt;
-    const bands = 24;
-    for (let i = 0; i < bands; i++) {
-      const sy = Math.round(i * glowLayer.height / bands);
-      const end = Math.round((i + 1) * glowLayer.height / bands);
-      const band = end - sy;
-      if (!band) continue;
-      ctx.globalAlpha = 1 - ease((elapsed - i / bands * .81) / .55);
-      ctx.drawImage(glowLayer, 0, sy, glowLayer.width, band, x, y + sy / pixels, w, band / pixels);
-    }
-    for (const dot of plantDust) {
-      const t = (elapsed - dot.delay) / 1.24;
-      if (t <= 0 || t >= 1) continue;
-      ctx.globalAlpha = Math.sin(t * Math.PI) ** .85 * dot.alpha;
-      ctx.fillStyle = dot.color;
-      ctx.fillRect(x + dot.x + dot.dx * t + Math.sin(dot.phase + t * 7) * t * 9,
-        y + dot.y + dot.dy * t ** 1.56, dot.size, dot.size * (1 + .8 * t));
-    }
-    ctx.globalAlpha = 1;
+    return from;
   }
 
   function drawLetterPoint(dot, x, y, time, gain = 1) {
@@ -292,13 +276,11 @@ function createBirthdayIntro({ name, reducedMotion }) {
     for (const dot of pollenPoints[row]) {
       const t = clamp((time - release - dot.delay) / (dot.arrival - release - dot.delay));
       if (t <= 0) continue;
-      const fall = clamp(t / .64);
-      const settle = ease((t - .58) / .42);
-      const curl = Math.sin(dot.phase + t * 11) * Math.sin(Math.PI * t);
-      const x = mix(mix(dot.sx, dot.gatherX, ease(fall)), dot.x, settle) + dot.drift * curl * .45;
-      const y = mix(mix(dot.sy, dot.gatherY, fall ** 1.35), dot.y, settle);
-      if (fall < 1) {
-        ctx.globalAlpha = (1 - fall) * Math.min(1, t * 8) * .25;
+      const settle = ease((t - dot.arrange) / (1 - dot.arrange));
+      const x = mix(dot.sx, dot.x, settle);
+      const y = mix(dot.sy, dot.y, t ** 1.22);
+      if (t < dot.arrange) {
+        ctx.globalAlpha = (1 - t / dot.arrange) * Math.min(1, t * 8) * .34;
         ctx.fillStyle = dot.color;
         ctx.fillRect(x, y - dot.size, dot.size * .72, dot.size * 1.8);
       }
@@ -356,7 +338,7 @@ function createBirthdayIntro({ name, reducedMotion }) {
     const time = (now - began) / 1000;
     ctx.setTransform(pixels, 0, 0, pixels, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    const position = still ? .50 : mix(lowPosition, .50, ease((time - centerAt) / 1.39));
+    const position = still ? .50 : lowPosition;
     const shift = (position - lowPosition) * height;
     setGreetingPosition(position);
 
@@ -372,11 +354,14 @@ function createBirthdayIntro({ name, reducedMotion }) {
     }
 
     if (still ? now - stillSince >= 950 : time >= handoffAt) {
-      const source = still ? [] : letterPoints.flat().map(({ x, y, color, size }) => ({ x, y: y + shift, color, size }));
-      if (!still) dateParticles.forEach(({ color, size }, i) => {
-        const { x, y } = datePositions[20][i];
-        source.push({ x, y: y + shift, color, size });
-      });
+      const source = still ? [] : plantTransitionPoints();
+      if (!still) {
+        letterPoints.flat().forEach(({ x, y, color, size, brightness }) => source.push({ x, y, color, size, alpha: brightness }));
+        dateParticles.forEach(({ color, size, brightness }, i) => {
+          const { x, y } = datePositions[20][i];
+          source.push({ x, y, color, size, alpha: brightness });
+        });
+      }
       active = false;
       frameId = 0;
       onEnd(source);
@@ -390,7 +375,6 @@ function createBirthdayIntro({ name, reducedMotion }) {
     cancelAnimationFrame(frameId);
     frameId = 0;
     scene.classList.add("hide");
-    scene.classList.remove("fading");
     lines.forEach(line => line.setAttribute("aria-hidden", "true"));
     shownRows = 0;
   }
@@ -410,5 +394,5 @@ function createBirthdayIntro({ name, reducedMotion }) {
   addEventListener("resize", () => {
     if (active) fit();
   });
-  return { start, stop, fade() { scene.classList.add("fading"); } };
+  return { start, stop };
 }

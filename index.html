@@ -16,8 +16,7 @@
     content: ""; position: fixed; inset: 0; pointer-events: none;
     background: var(--welcome-image, none) center / cover no-repeat;
   }
-  #birthday-intro { position: fixed; inset: 0; z-index: 5; pointer-events: none; transition: opacity .75s ease; }
-  #birthday-intro.fading { opacity: 0; }
+  #birthday-intro { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
   body.intro-on #title { display: none; }
   #intro-particles { position: absolute; inset: 0; width: 100%; height: 100%; }
   #intro-greeting {
@@ -33,9 +32,6 @@
   .intro-calendar { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; }
   #intro-day { display: inline-block; width: 1.12em; height: 1.2em; vertical-align: bottom; overflow: hidden; }
   .intro-line.age { font-size: clamp(17px, min(4.5vw, 4.4vh), 36px); font-weight: 700; line-height: 1.2; }
-  @media (prefers-reduced-motion: reduce) {
-    #birthday-intro { transition: none; }
-  }
   #scene-particles { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
   #cake-scene > img, #cheese-game { transition: opacity .55s; }
   body.cake-forming #cake, body.cake-forming #cake-scene > img,
@@ -401,8 +397,8 @@
 <div id="answers"><button type="button" id="open">Có</button><button type="button" id="refuse">Đéo</button></div>
 <p id="refusal-note" role="status"></p>
 
-<script src="strawberry-plant.js?v=3"></script>
-<script src="birthday-intro.js?v=3"></script>
+<script src="strawberry-plant.js?v=4"></script>
+<script src="birthday-intro.js?v=4"></script>
 <script>
 // ================== TUỲ CHỈNH Ở ĐÂY ==================
 const NAME = new URLSearchParams(location.search).get("ten") || "Diệp Chi";
@@ -457,13 +453,13 @@ function typeText(text, el, speed = 45) {
 const rain = (() => {
   const cv = $("rain"), c = cv.getContext("2d"), TEXT = "HAPPY BIRTHDAY ", N = TEXT.length, LET = "HAPYBIRTD";
   let W, H, DPR, layers = [], last = 0, age = 0, frameId = 0, running = false;
-  let introTime = null;
+  let introTime = null, rainRevealedAt = null;
+  const introRainOpacity = .71;
   const introStreams = Array.from({ length: 34 }, (_, i) => ({
     x: (i + Math.random() * .85) / 34 - .5,
     length: 6 + Math.floor(Math.random() * 12),
     speed: .33 + Math.random() * .69,
-    offset: Math.random() * .62,
-    phase: Math.random() * Math.PI * 2
+    offset: Math.random() * .62
   }));
   const clamp = value => Math.max(0, Math.min(1, value));
   function smooth(value) {
@@ -536,27 +532,6 @@ const rain = (() => {
       }
     });
   }
-  function drawIntroWave(time) {
-    const progress = (time - 14.24) / 1.08;
-    if (progress <= 0 || progress >= 1.46) return;
-    const fs = Math.max(5, Math.min(10, H * .013));
-    const spacing = Math.max(7, fs * 1.22);
-    c.font = "600 " + fs + 'px Consolas, "Courier New", monospace';
-    for (let col = 0; col * spacing < W; col++) {
-      const x = col * spacing + spacing * .5;
-      const t = progress - x / W * .74;
-      if (t <= 0 || t >= .72) continue;
-      const stream = introStreams[col % introStreams.length];
-      const y = H * (.58 + .15 * Math.sin(x / W * 8.9 - 1.09) + .026 * Math.sin(stream.phase));
-      const glow = Math.sin(Math.PI * t / .72) * (.50 + .50 * stream.speed);
-      const rows = 2 + col % 4;
-      for (let j = 0; j < rows; j++) {
-        c.globalAlpha = glow * (1 - j / rows);
-        c.fillStyle = j ? "#c74861" : "#ffe1c9";
-        c.fillText(TEXT[(col + rows - j) % N], x, y + H * .18 * t - (fs + 1) * j);
-      }
-    }
-  }
   function drawIntro(time) {
     if (running) return;
     if (introTime === null || W !== innerWidth || H !== innerHeight) {
@@ -570,12 +545,11 @@ const rain = (() => {
     c.textAlign = "center";
     c.textBaseline = "middle";
     drawIntroStreams(time);
-    drawIntroWave(time);
-    const regularRain = smooth((time - 14.65) / 1.0);
+    const regularRain = smooth((time - 11.23) / 1.64);
     if (regularRain) {
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.shadowColor = "#ff2a44";
-      for (const L of layers) { L.DPRfs = DPR; drawLayer(L, dt, regularRain); }
+      for (const L of layers) { L.DPRfs = DPR; drawLayer(L, dt, regularRain * introRainOpacity); }
     }
     c.globalAlpha = 1;
   }
@@ -590,7 +564,9 @@ const rain = (() => {
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
     c.textAlign = "center"; c.textBaseline = "middle"; c.shadowColor = "#ff2a44";
     const fall = reducedMotion.matches ? 0 : dt * (.54 + .46 * Math.min(1, age / 3));
-    for (const L of layers) { L.DPRfs = DPR; drawLayer(L, fall); }
+    const reveal = rainRevealedAt === null ? 1 : smooth((now - rainRevealedAt) / 1700);
+    const opacity = introRainOpacity + (1 - introRainOpacity) * reveal;
+    for (const L of layers) { L.DPRfs = DPR; drawLayer(L, fall, opacity); }
     c.globalAlpha = 1;
     if (!reducedMotion.matches) frameId = requestAnimationFrame(frame);
   }
@@ -618,6 +594,7 @@ const rain = (() => {
     if (!continuing) build(!reducedMotion.matches);
     document.body.classList.add("rain-on");
     last = performance.now();
+    rainRevealedAt = continuing ? last : null;
     frameId = requestAnimationFrame(frame);
   }
   function stop() {
@@ -1536,7 +1513,8 @@ const particles = (() => {
     canvas.classList.remove("hide"); document.body.classList.add("particle-transition");
     ctx.setTransform(dpr,0,0,dpr,0,0);
     const began = performance.now(), t0 = began * .001, book = to.some(p => p.u !== undefined);
-    const count = exit ? from.length : snapshot || assemble ? Math.min(W<620 ? 4100 : 6500,Math.max(2400,from.length,to.length)) :
+    const fromIntro = assemble && from.length > 0;
+    const count = exit || fromIntro ? from.length : snapshot || assemble ? Math.min(W<620 ? 4100 : 6500,Math.max(2400,from.length,to.length)) :
       book ? to.length : Math.min(W < 620 ? 2100 : 3700,Math.max(1350,to.length));
     const destinationMix = Math.min(1,to.length/Math.max(1,count));
     const backdrop = snapshot?.backdrop || [];
@@ -1549,7 +1527,8 @@ const particles = (() => {
       const ambientPoint = {x:ax,y:ay,color:colors[i%5],size:ambient.radius};
       const source = background ? backdrop[(i*11)%backdrop.length] || ambientPoint :
         from.length ? from[exit ? i : Math.floor(i*from.length/count)] : ambientPoint;
-      const target = to.length ? to[Math.floor(i * to.length / count)] : {
+      const targetPosition = fromIntro ? (i * .61803398875) % 1 : i / count;
+      const target = to.length ? to[Math.floor(targetPosition * to.length)] : {
         x: W * (1.03 - 1.15 * ambient.x), y: H * (-.12 + 1.24 * ambient.y),
         size: ambient.radius * 1.7, color: colors[(lane + 1) % 5]
       };
@@ -1583,6 +1562,12 @@ const particles = (() => {
       for (const p of fleet) {
         const {source:a,target:b} = p;
         const u = clamp((t-p.lag)/(assemble ? assemblyTravel : 1-p.lag));
+        if (fromIntro && !u) {
+          ctx.globalAlpha = a.alpha ?? 1;
+          ctx.fillStyle = a.color;
+          ctx.fillRect(a.x - a.size * .5, a.y - a.size * .5, a.size, a.size);
+          continue;
+        }
         const q = snapshot ? u*u*(3-2*u) : ease(u), swell = Math.sin(Math.PI*q);
         let x = mix(a.x,b.x,q), y = mix(a.y,b.y,q);
         if (exit) {
@@ -1591,7 +1576,7 @@ const particles = (() => {
           y += Math.sin(p.lane*.68 + q*3.7 + p.jitter) * short*.26 * swell;
         } else if (from.length) {
           const angle = p.lane*tau/7 + q*(snapshot ? 4.55 : 3.15) + p.jitter;
-          const radius = short*(.26+.34*p.orbit)*swell*(assemble ? .72 : 1);
+          const radius = short*(.26+.34*p.orbit)*swell*(fromIntro ? .39 : assemble ? .72 : 1);
           x += Math.cos(angle)*radius*1.27;
           y += Math.sin(angle)*radius*.72;
         } else {
@@ -1603,7 +1588,8 @@ const particles = (() => {
         const size = mix(a.size,b.size,q) + swell * p.depth;
         const alpha = exit ? .92*(1-ease(clamp((u-.58)/.42))) :
           snapshot ? mix(0,.96,clamp((t-p.lag+.027)/.11))*mix(1,destinationMix,q*q) :
-          assemble ? .94 * clamp(u * 6) * (1 - ease(clamp((t - p.lag - assemblyTravel + .05) / .16))) :
+          assemble ? (fromIntro ? mix(a.alpha ?? 1, .94, ease(u * 2.9)) : .94 * clamp(u * 6)) *
+            (1 - ease(clamp((t - p.lag - assemblyTravel + .05) / .16))) :
           mix(from.length ? .74 : .43,.92,q);
         const hot = a.hot || b.hot || p.depth > 1.28;
         const dx = x-p.previousX, dy = y-p.previousY;
@@ -2389,10 +2375,9 @@ $("open").onclick = () => {
   birthdayIntro.start({ background: rain.drawIntro, end: showCake });
 };
 
-function showCake(pollen) {
+function showCake(introPoints) {
   document.body.classList.remove("intro-on");
   rain.start();
-  birthdayIntro.fade();
   const title = $("title");
   title.textContent = "🎉 Chúc mừng sinh nhật ";
   const suffix = NAME.match(/^(.*\s)(thân)$/iu);
@@ -2424,13 +2409,13 @@ function showCake(pollen) {
     while (next < stages.length && t >= stages[next][0]) document.body.classList.add(stages[next++][1]);
   }
   const target = reducedMotion.matches ? [] : particles.sampleParty();
-  particles.play(pollen,target,3450,() => {
-    birthdayIntro.stop();
+  particles.play(introPoints,target,3450,() => {
     document.body.classList.remove("cake-forming", "cake-visible", "photo-visible", "cheese-visible");
     if (!swap) return;
     const fade = document.querySelector("#cake-scene > img").getAnimations();
     Promise.allSettled(fade.map(animation => animation.finished)).then(() => scheduleCakeTitleDrop(swap));
   },{assemble:true, progress:reveal});
+  birthdayIntro.stop();
 }
 
 cake.onTap = () => {                                  // bấm vào bánh: thổi nến
