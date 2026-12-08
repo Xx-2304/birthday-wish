@@ -10,7 +10,9 @@ function createBirthdayIntro({ name, reducedMotion }) {
 
   const plant = createStrawberryPlant();
   const plantLayer = document.createElement("canvas");
-  const plantInk = plantLayer.getContext("2d");
+  const plantInk = plantLayer.getContext("2d", { willReadFrequently: true });
+  const glowLayer = document.createElement("canvas");
+  const glowInk = glowLayer.getContext("2d");
   const mask = document.createElement("canvas");
   const ink = mask.getContext("2d", { willReadFrequently: true });
   const plantBox = { x: -275, y: -383, width: 550, height: 410 };
@@ -28,6 +30,7 @@ function createBirthdayIntro({ name, reducedMotion }) {
   const gold = ["#dfac59", "#efcb78", "#ffe0a4", "#fff0c4", "#fff7e8"];
 
   let width, height, pixels, scale, rootX, rootY, lowPosition;
+  let pointGrid, dotKernels, glowImage;
   let letterPoints, plantDust, shownRows = 0;
   let frameId = 0, began = 0, stillSince, active = false, lastDay;
   let drawRain, onEnd;
@@ -113,8 +116,7 @@ function createBirthdayIntro({ name, reducedMotion }) {
     rootX = width * .5;
     rootY = Math.min(height * .70, height * .56 + 88 * scale);
     lowPosition = width < height ? .774 : .827;
-    plantLayer.width = Math.ceil(plantBox.width * scale * pixels);
-    plantLayer.height = Math.ceil(plantBox.height * scale * pixels);
+    fitPlantPoints();
     plantDust = null;
     greeting.style.removeProperty("--intro-date-scale");
     const dateWidth = lines[1].offsetWidth;
@@ -123,67 +125,119 @@ function createBirthdayIntro({ name, reducedMotion }) {
     letterPoints = measureLetters(true);
   }
 
-  function paintPlant(time) {
-    plantInk.setTransform(1, 0, 0, 1, 0, 0);
-    plantInk.clearRect(0, 0, plantLayer.width, plantLayer.height);
-    const resolution = scale * pixels;
-    plantInk.setTransform(resolution, 0, 0, resolution, -plantBox.x * resolution, -plantBox.y * resolution);
-    plant.draw(plantInk, time);
+  function fitPlantPoints() {
+    const spacing = Math.min(4.35, Math.max(2.2, scale * 3.4));
+    plantLayer.width = Math.max(1, Math.ceil(plantBox.width * scale / spacing));
+    plantLayer.height = Math.max(1, Math.ceil(plantBox.height * scale / spacing));
+    glowLayer.width = Math.max(1, Math.ceil(plantBox.width * scale * pixels));
+    glowLayer.height = Math.max(1, Math.ceil(plantBox.height * scale * pixels));
+    glowImage = glowInk.createImageData(glowLayer.width, glowLayer.height);
+    const colWidth = glowLayer.width / plantLayer.width;
+    const rowHeight = glowLayer.height / plantLayer.height;
+
+    // Give each cell a steady position and brightness so growth reads as a field of lights.
+    const dotRadii = [.32, .39, .46].map(radius => radius * Math.min(colWidth, rowHeight));
+    const margin = Math.ceil(dotRadii[2] + .66);
+    dotKernels = dotRadii.map(radius => {
+      const patch = [];
+      for (let y = -margin; y <= margin; y++) {
+        for (let x = -margin; x <= margin; x++) {
+          const distance = Math.hypot(x, y);
+          const alpha = distance === 0 ? 1 : .43 * clamp(radius + .66 - distance) ** 1.43;
+          if (alpha > .025) patch.push({ x, y, alpha });
+        }
+      }
+      return patch;
+    });
+    pointGrid = Array.from({ length: plantLayer.width * plantLayer.height }, (_, i) => {
+      const col = i % plantLayer.width, row = Math.floor(i / plantLayer.width);
+      return {
+        x: Math.floor((col + .5 + (random(i + 133) - .5) * .25) * colWidth),
+        y: Math.floor((row + .5 + (random(i + 721) - .5) * .22) * rowHeight),
+        brightness: .73 + .27 * random(i + 47),
+        size: Math.floor(random(i + 532) * dotKernels.length),
+        phase: random(i - 21) * 2 * Math.PI,
+        flicker: random(i + 860) > .91
+      };
+    });
   }
 
-  function samplePlant() {
-    paintPlant(dissolveAt);
-    const { width: w, height: h } = plantLayer;
-    const { data } = plantInk.getImageData(0, 0, w, h);
-    const dots = [];
-    const step = Math.max(2, Math.round(2.7 * pixels * Math.max(.75, scale)));
-    for (let row = 0; row < h; row += step) {
-      for (let col = 0; col < w; col += step) {
-        const seed = row * w + col;
-        const px = Math.min(w - 1, col + Math.floor(random(seed) * step));
-        const py = Math.min(h - 1, row + Math.floor(random(seed + 58) * step));
-        const at = (py * w + px) * 4;
-        if (data[at + 3] < 110 || random(seed + 18) < .31) continue;
-        const color = "rgb(" + Math.min(255, data[at] + 31) + "," +
-          Math.min(255, data[at + 1] + 24) + "," + Math.min(255, data[at + 2] + 12) + ")";
-        dots.push({
-          x: px / pixels, y: py / pixels, color, phase: random(seed + 324) * 6.28,
-          delay: py / h * .64 + random(seed + 71) * .32,
-          dx: (random(seed + 28) - .5) * 175 * scale,
-          dy: (78 + random(seed + 881) * 173) * scale,
-          size: .66 + random(seed + 79) * 1.42
+  function paintPlant(time, dust) {
+    const { width: cols, height: rows } = plantLayer;
+    plantInk.setTransform(1, 0, 0, 1, 0, 0);
+    plantInk.clearRect(0, 0, cols, rows);
+    const sx = cols / plantBox.width, sy = rows / plantBox.height;
+    plantInk.setTransform(sx, 0, 0, sy, -plantBox.x * sx, -plantBox.y * sy);
+    plant.draw(plantInk, time);
+
+    const source = plantInk.getImageData(0, 0, cols, rows).data;
+    const light = glowImage.data;
+    const { width: w, height: h } = glowImage;
+    light.fill(0);
+    for (let i = 0; i < pointGrid.length; i++) {
+      const from = i * 4;
+      const coverage = source[from + 3] / 255;
+      if (coverage < .12) continue;
+      const point = pointGrid[i];
+      const twinkle = point.flicker ? .21 * Math.sin(time * 4.8 + point.phase) : 0;
+      const alpha = clamp(coverage ** .64 * (point.brightness + twinkle));
+      const red = Math.min(255, source[from] * 1.52 + 43);
+      const green = Math.min(255, source[from + 1] * 1.60 + 48);
+      const blue = Math.min(255, source[from + 2] * 1.31 + 31);
+      for (const pixel of dotKernels[point.size]) {
+        const x = point.x + pixel.x, y = point.y + pixel.y;
+        if (x < 0 || y < 0 || x >= w || y >= h) continue;
+        const to = (y * w + x) * 4;
+        const intensity = 255 * alpha * pixel.alpha;
+        if (light[to + 3] >= intensity) continue;
+        light[to] = red;
+        light[to + 1] = green;
+        light[to + 2] = blue;
+        light[to + 3] = intensity;
+      }
+      if (dust && alpha > .4 && random(i + 18) > .37) {
+        dust.push({
+          x: point.x / pixels, y: point.y / pixels, phase: point.phase,
+          color: "rgb(" + (red | 0) + "," + (green | 0) + "," + (blue | 0) + ")",
+          delay: point.y / h * .72 + random(i + 71) * .24,
+          dx: (random(i + 28) - .5) * 167 * scale,
+          dy: (77 + random(i + 881) * 171) * scale,
+          size: .70 + point.size * .31, alpha
         });
       }
     }
-    return dots;
+    glowInk.putImageData(glowImage, 0, 0);
   }
 
   function drawPlant(time) {
     if (time > dissolveAt + 2.22) return;
-    const x = rootX + plantBox.x * scale;
-    const y = rootY + plantBox.y * scale;
-    const w = plantLayer.width / pixels;
-    const h = plantLayer.height / pixels;
+    const x = Math.round((rootX + plantBox.x * scale) * pixels) / pixels;
+    const y = Math.round((rootY + plantBox.y * scale) * pixels) / pixels;
+    const w = glowLayer.width / pixels;
+    const h = glowLayer.height / pixels;
     if (time < dissolveAt) {
       paintPlant(time);
-      ctx.drawImage(plantLayer, x, y, w, h);
+      ctx.drawImage(glowLayer, x, y, w, h);
       return;
     }
-    plantDust ??= samplePlant();
+    if (!plantDust) {
+      plantDust = [];
+      paintPlant(dissolveAt, plantDust);
+    }
     const elapsed = time - dissolveAt;
     const bands = 24;
     for (let i = 0; i < bands; i++) {
-      const sy = Math.round(i * plantLayer.height / bands);
-      const end = Math.round((i + 1) * plantLayer.height / bands);
+      const sy = Math.round(i * glowLayer.height / bands);
+      const end = Math.round((i + 1) * glowLayer.height / bands);
       const band = end - sy;
       if (!band) continue;
       ctx.globalAlpha = 1 - ease((elapsed - i / bands * .81) / .55);
-      ctx.drawImage(plantLayer, 0, sy, plantLayer.width, band, x, y + sy / pixels, w, band / pixels);
+      ctx.drawImage(glowLayer, 0, sy, glowLayer.width, band, x, y + sy / pixels, w, band / pixels);
     }
     for (const dot of plantDust) {
       const t = (elapsed - dot.delay) / 1.24;
       if (t <= 0 || t >= 1) continue;
-      ctx.globalAlpha = Math.sin(t * Math.PI) ** .85 * .82;
+      ctx.globalAlpha = Math.sin(t * Math.PI) ** .85 * dot.alpha;
       ctx.fillStyle = dot.color;
       ctx.fillRect(x + dot.x + dot.dx * t + Math.sin(dot.phase + t * 7) * t * 9,
         y + dot.y + dot.dy * t ** 1.56, dot.size, dot.size * (1 + .8 * t));

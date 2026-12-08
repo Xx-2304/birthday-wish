@@ -1,31 +1,31 @@
 function createStrawberryPlant() {
   // A strawberry has separate leaf stalks and branching flower trusses rising from its crown.
   const leaves = [
-    { x: -126, y: -220, bow: -34, size: 1.04, angle: -.87, at: .57, shade: 1 },
-    { x:   94, y: -231, bow:  24, size: 1.14, angle:  .65, at: .86, shade: 1 },
-    { x:  -45, y: -247, bow: -19, size:  .78, angle:  .08, at: 1.19, shade: 1 },
-    { x: -155, y: -148, bow: -58, size: 1.13, angle: -1.07, at: .42, shade: 0 },
-    { x:  150, y: -143, bow:  45, size: 1.12, angle:  1.02, at: .71, shade: 0 },
-    { x:   55, y: -174, bow:  15, size:  .87, angle:  .32, at: 1.42, shade: 0 },
-    { x:  -89, y:  -80, bow: -29, size:  .89, angle: -1.42, at: .25, shade: 2 },
-    { x:   93, y:  -70, bow:  37, size:  .91, angle:  1.50, at: 1.02, shade: 2 },
-    { x:    1, y: -102, bow:   7, size:  .56, angle: -.21, at: 1.64, shade: 2 }
+    { x: -121, y: -199, bow: -47, size:  .93, angle: -.95, at: .57, shade: 1 },
+    { x:  101, y: -201, bow:  36, size:  .91, angle:  .75, at: .86, shade: 1 },
+    { x:  -28, y: -214, bow: -20, size:  .78, angle: -.26, at: 1.19, shade: 1 },
+    { x: -146, y: -135, bow: -75, size:  .90, angle: -1.26, at: .42, shade: 0 },
+    { x:  144, y: -129, bow:  61, size:  .93, angle:  1.14, at: .71, shade: 0 },
+    { x:   42, y: -138, bow:  22, size:  .78, angle:  .59, at: 1.42, shade: 0 },
+    { x:  -80, y:  -72, bow: -38, size:  .79, angle: -1.44, at: .25, shade: 2 },
+    { x:   96, y:  -75, bow:  43, size:  .74, angle:  1.56, at: 1.02, shade: 2 },
+    { x:   -6, y:  -86, bow:   7, size:  .61, angle: -.32, at: 1.64, shade: 2 }
   ];
   const trusses = [
-    { x: -73, y: -193, bow: -24, at: .98, flowers: [
-      { x: -123, y: -287, at: 3.86, ripeAt: 7.40, size: .97, angle: -.34 },
-      { x:  -44, y: -265, at: 4.63, ripeAt: 9.15, size: .75, angle:  .26 },
-      { x: -151, y: -218, at: 5.08, ripeAt: 12.70, size: .73, angle: -.59 }
+    { x: -69, y: -167, bow: -31, at: .98, flowers: [
+      { x: -125, y: -246, at: 3.86, ripeAt: 7.40, size: 1.01, angle: -.34 },
+      { x:  -42, y: -224, at: 4.63, ripeAt: 9.15, size:  .76, angle:  .26 },
+      { x: -155, y: -192, at: 5.08, ripeAt: 12.70, size: .77, angle: -.59 }
     ] },
-    { x: 16, y: -255, bow: -8, at: .88, flowers: [
-      { x:  -9, y: -324, at: 3.78, ripeAt: 7.22, size: 1.07, angle: -.10 },
-      { x:  51, y: -300, at: 4.54, ripeAt: 8.93, size:  .83, angle:  .31 },
-      { x: -57, y: -309, at: 5.36, ripeAt: 12.90, size:  .63, angle: -.28 }
+    { x: 15, y: -216, bow: -14, at: .88, flowers: [
+      { x:   -5, y: -286, at: 3.78, ripeAt: 7.22, size: 1.18, angle: -.10 },
+      { x:   57, y: -253, at: 4.54, ripeAt: 8.93, size:  .88, angle:  .31 },
+      { x:  -60, y: -280, at: 5.36, ripeAt: 12.90, size: .76, angle: -.28 }
     ] },
-    { x: 89, y: -181, bow: 17, at: 1.23, flowers: [
-      { x:  97, y: -264, at: 4.17, ripeAt: 8.27, size: .95, angle:  .29 },
-      { x: 154, y: -222, at: 4.96, ripeAt: 9.57, size: .83, angle:  .57 },
-      { x:  57, y: -232, at: 5.60, ripeAt: 13.4, size: .63, angle: -.33 }
+    { x: 78, y: -156, bow: 24, at: 1.23, flowers: [
+      { x:  105, y: -238, at: 4.17, ripeAt: 8.27, size: 1.02, angle:  .29 },
+      { x:  155, y: -195, at: 4.96, ripeAt: 9.57, size:  .85, angle:  .57 },
+      { x:   53, y: -191, at: 5.60, ripeAt: 13.4, size: .73, angle: -.33 }
     ] }
   ];
   const clamp = value => Math.max(0, Math.min(1, value));
@@ -60,15 +60,15 @@ function createStrawberryPlant() {
   }
 
   const leafColors = [
-    ["#183b22", "#397538", "#62994a", "#a1bf66"],
-    ["#142f20", "#2e6033", "#50803e", "#7fa751"],
-    ["#24462a", "#52863e", "#82ad50", "#bad47a"]
+    ["#173a27", "#37773d", "#74a44d", "#bfd67a"],
+    ["#193528", "#34724d", "#5e9558", "#a1c473"],
+    ["#294727", "#578c3d", "#9bb852", "#d8e58d"]
   ];
   let leafletArt, petalArt, flowerCenter, fruitArt;
 
   function makeLeaflet(colors, variant) {
-    const edgeX = (t, right) => (right ? 1 : -1) * 29 *
-      Math.sin(Math.PI * t ** 1.14) ** .79 * (right ? .94 : 1.07) + 5 * Math.sin(Math.PI * t);
+    const edgeX = (t, right) => (right ? 1 : -1) * 33 *
+      Math.sin(Math.PI * t ** 1.11) ** .63 * (right ? .94 : 1.07) + 5 * Math.sin(Math.PI * t);
     return sprite(78, 109, 38, 101, g => {
       const outline = new Path2D();
       outline.moveTo(0, 0);
@@ -148,14 +148,14 @@ function createStrawberryPlant() {
     return sprite(44, 46, 22, 39, g => {
       const edge = new Path2D();
       edge.moveTo(0, 4);
-      edge.bezierCurveTo(-8, 0, -19, -10, -17, -22);
-      edge.bezierCurveTo(-17, -32, -8, -36, -1, -34);
-      edge.bezierCurveTo(8, -38, 19, -30, 18, -21);
-      edge.bezierCurveTo(18, -10, 8, -2, 0, 4);
+      edge.bezierCurveTo(-12, 1, -20, -11, -20, -21);
+      edge.bezierCurveTo(-19, -33, -10, -36, -1, -34);
+      edge.bezierCurveTo(9, -38, 20, -31, 20, -21);
+      edge.bezierCurveTo(20, -10, 12, 0, 0, 4);
       const tint = g.createLinearGradient(6, 4, -8, -34);
       tint.addColorStop(0, "#a3a678");
       tint.addColorStop(.24, "#d6d6b8");
-      tint.addColorStop(.55, variation ? "#f5eee6" : "#f3f4df");
+      tint.addColorStop(.55, variation ? "#ffdce5" : "#fff6e0");
       tint.addColorStop(1, "#fffdf5");
       g.fillStyle = tint;
       g.fill(edge);
@@ -206,18 +206,18 @@ function createStrawberryPlant() {
   const berryColors = [
     ["#344222", "#687b38", "#a4b96a", "#e0e2ac"],
     ["#7e574a", "#b69565", "#e5cbb4", "#fff2d3"],
-    ["#7b1429", "#bc4241", "#e98266", "#fff1cc"],
-    ["#4e0c22", "#9d102a", "#dc3543", "#ffb18a"]
+    ["#8b2545", "#d35163", "#f38b88", "#fff0cc"],
+    ["#65142b", "#bc214a", "#f14f67", "#ffc2a1"]
   ];
 
   function makeBerry(colors) {
     return sprite(85, 97, 42, 8, g => {
       const edge = new Path2D();
-      edge.moveTo(0, 5);
-      edge.bezierCurveTo(-14, -3, -38, 3, -36, 23);
-      edge.bezierCurveTo(-34, 41, -14, 79, -1, 83);
-      edge.bezierCurveTo(12, 87, 35, 46, 37, 24);
-      edge.bezierCurveTo(41, 4, 14, -1, 0, 5);
+      edge.moveTo(0, 4);
+      edge.bezierCurveTo(-16, -6, -39, 3, -38, 23);
+      edge.bezierCurveTo(-38, 43, -14, 69, -2, 73);
+      edge.bezierCurveTo(10, 77, 36, 46, 38, 26);
+      edge.bezierCurveTo(42, 5, 18, -5, 0, 4);
       const color = g.createRadialGradient(-14, 19, 1, 3, 35, 56);
       color.addColorStop(0, colors[2]);
       color.addColorStop(.31, colors[1]);
@@ -234,8 +234,8 @@ function createStrawberryPlant() {
       g.fillStyle = shine;
       g.fillRect(-40, 0, 80, 88);
       for (let row = 0; row < 9; row++) {
-        const y = 10 + row * 8.1;
-        const width = 35 * Math.sin(Math.PI * ((y + 8) / 94) ** .69) ** .65;
+        const y = 8 + row * 7.35;
+        const width = 36 * Math.sin(Math.PI * ((y + 8) / 83) ** .67) ** .53;
         const count = Math.floor(width / 4.7) * 2 + 1;
         for (let col = 0; col < count; col++) {
           const seed = row * 61 + col, u = (col + (row % 2 ? .38 : .10)) / count * 2 - 1;
@@ -356,7 +356,7 @@ function createStrawberryPlant() {
     }
 
     if (fruitSet > 0) {
-      const size = flower.size * (.17 + .47 * fruitSet);
+      const size = flower.size * (.18 + .54 * fruitSet);
       const colors = [silver, blush, ripen];
       stamp(g, fruitArt[0], 0, 0, 0, size);
       colors.forEach((opacity, i) => {
