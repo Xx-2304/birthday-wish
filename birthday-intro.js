@@ -2,126 +2,63 @@ function createBirthdayIntro({ name, reducedMotion }) {
   const scene = document.getElementById("birthday-intro");
   const canvas = document.getElementById("intro-particles");
   const ctx = canvas.getContext("2d");
-  const lines = [...scene.querySelectorAll(".intro-line")];
-  const nameText = document.getElementById("intro-name");
+  const greeting = document.getElementById("intro-greeting");
+  const lines = [...greeting.querySelectorAll(".intro-line")];
   const day = document.getElementById("intro-day");
   const reel = day.firstElementChild;
-  nameText.textContent = name;
+  document.getElementById("intro-name").textContent = name;
 
+  const plant = createStrawberryPlant();
+  const plantLayer = document.createElement("canvas");
+  const plantInk = plantLayer.getContext("2d");
   const mask = document.createElement("canvas");
   const ink = mask.getContext("2d", { willReadFrequently: true });
-  const clamp = t => Math.max(0, Math.min(1, t));
-  const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+  const plantBox = { x: -275, y: -383, width: 550, height: 410 };
+
+  // These are elapsed seconds from the opening of the scene.
+  const lettering = [
+    { release: 7.16, formed: 8.74 },
+    { release: 7.65, formed: 9.38 },
+    { release: 8.26, formed: 9.93 }
+  ];
+  const dateRollStarts = 8.62;
+  const dissolveAt = 11.32;
+  const centerAt = 12.27;
+  const handoffAt = 15.65;
+  const gold = ["#dfac59", "#efcb78", "#ffe0a4", "#fff0c4", "#fff7e8"];
+
+  let width, height, pixels, scale, rootX, rootY, lowPosition;
+  let letterPoints, plantDust, shownRows = 0;
+  let frameId = 0, began = 0, stillSince, active = false, lastDay;
+  let drawRain, onEnd;
+
+  const clamp = value => Math.max(0, Math.min(1, value));
   const mix = (a, b, t) => a + (b - a) * t;
+  function ease(value) {
+    const t = clamp(value);
+    return t * t * (3 - 2 * t);
+  }
   function random(seed) {
     const n = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
     return n - Math.floor(n);
   }
 
-  const stalks = [
-    { end: [-142, -224], bend: -52, at: .44, leaf: -.92, size: .84, flower: 2.70 },
-    { end: [ 137, -264], bend:  49, at: .60, leaf:  .98, size: .93, flower: 2.96 },
-    { end: [ -92, -326], bend: -32, at: .28, leaf: -.72, size: 1.1, flower: 2.42 },
-    { end: [  79, -340], bend:  29, at: .38, leaf:  .71, size: 1.05, flower: 2.55 },
-    { end: [  -9, -383], bend:  -7, at: .08, leaf: -.35, size: 1.13, flower: 2.25 },
-    { end: [ 187, -137], bend:  61, at: .29, leaf: 1.45, size: 1.03 },
-    { end: [-181, -114], bend: -66, at: .36, leaf: -1.37, size: 1.04 }
-  ];
-  const fruiting = stalks.filter(stalk => stalk.flower);
-  const colors = {
-    stem: ["#305942", "#3d774b", "#619950", "#86b45c", "#b6d978"],
-    leaf: ["#254a3e", "#3e6d46", "#5d964f", "#83b456", "#a9cc72", "#d1e396"],
-    petal: ["#c48691", "#deb3ad", "#f5daca", "#fff0db", "#fff7e8"],
-    pollen: ["#e9aa73", "#efc379", "#f7d999", "#fff0be", "#fff3db"],
-    greenFruit: ["#52653a", "#779347", "#a9b85f", "#dce196"],
-    redFruit: ["#6f2035", "#aa344a", "#d84b60", "#f37481", "#ffad9f"]
-  };
-
-  function stalkPoint(stalk, t) {
-    const [x, y] = stalk.end;
-    return [t * (2 * (1 - t) * stalk.bend + t * x),
-      t * (2 * (1 - t) * y * .54 + t * y)];
-  }
-  function leaflet(x, y, angle, length, width) {
-    const points = [];
-    const sin = Math.sin(angle), cos = Math.cos(angle);
-    for (let i = 0; i < 300; i++) {
-      const t = random(i + 7), side = random(i + 521) * 2 - 1;
-      const teeth = .87 + .13 * Math.cos(t * 110);
-      const u = Math.pow(Math.sin(Math.PI * t), .83) * width * teeth * side;
-      const v = t * length;
-      const shade = Math.abs(side) < .11 ? 4 : Math.floor(
-        clamp(.18 + .43 * t + .19 * side + .22 * random(i + 91)) * 5);
-      points.push([x + u * cos + v * sin, y + u * sin - v * cos,
-        shade, .60 + random(i + 202) * 1.14, .1 + .9 * t]);
-    }
-    return points;
-  }
-  for (const stalk of stalks) {
-    stalk.twig = Array.from({ length: 230 }, (_, i) => {
-      const t = i / 229, [x, y] = stalkPoint(stalk, t);
-      const offset = (random(i + stalk.bend) - .5) * (6 - 4 * t);
-      return [x + offset, y, i % 11 === 0 ? 4 : 1 + i % 3, 1.1 + random(i + 39) * 1.1, t];
-    });
-    const at = stalk.flower ? .54 : .96, [x, y] = stalkPoint(stalk, at);
-    stalk.leafPoints = leaflet(x, y, stalk.leaf, 83 * stalk.size, 23 * stalk.size)
-      .concat(leaflet(x, y, stalk.leaf - .74, 65 * stalk.size, 19 * stalk.size),
-        leaflet(x, y, stalk.leaf + .74, 63 * stalk.size, 18 * stalk.size));
-  }
-  const petals = Array.from({ length: 540 }, (_, i) => {
-    const a = Math.floor(i / 108) * Math.PI * 2 / 5 - Math.PI / 2;
-    const theta = random(i + 77) * Math.PI * 2, r = Math.sqrt(random(i + 630));
-    const x = 10 * r * Math.cos(theta), y = 12 * r * Math.sin(theta) - 14;
-    return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a),
-      Math.min(4, Math.floor(1 + (1 - r) * 3.3 + random(i + 910))),
-      .70 + random(i + 438) * 1.22, random(i + 49)];
-  });
-  const flowerCenter = Array.from({ length: 120 }, (_, i) => {
-    const a = random(i + 386) * Math.PI * 2, r = Math.sqrt(random(i + 181)) * 8;
-    return [r * Math.cos(a), r * Math.sin(a), i % 5, .9 + random(i + 591), r / 9];
-  });
-  const fruit = Array.from({ length: 860 }, (_, i) => {
-    const t = random(i + 91), side = random(i + 372) * 2 - 1;
-    const width = Math.pow(Math.sin(Math.PI * Math.pow(t, .65)), .62) * 23;
-    const shade = Math.floor(clamp(.57 - .29 * side - .25 * t + .26 * random(i + 61)) * 4.99);
-    return [side * width, 3 + t * 59, shade, .65 + random(i + 294) * 1.37, .1 + .9 * t];
-  });
-  const seeds = Array.from({ length: 44 }, (_, i) => {
-    const t = .12 + Math.floor(i / 8) * .146;
-    const span = Math.pow(Math.sin(Math.PI * Math.pow(t, .65)), .62) * 21;
-    const x = ((i % 8 + (Math.floor(i / 8) % 2) * .47) / 7.5 * 2 - 1) * span;
-    return [x, 3 + t * 59, (i + 2) % 5, 1.15 + random(i + 197) * .6, t];
-  });
-  const calyx = leaflet(0, 5, -1.16, 24, 4).concat(
-    leaflet(0, 5, .96, 23, 4), leaflet(0, 6, -.12, 19, 4));
-
-  const timings = [
-    { start: 6.45, end: 8.45 },
-    { start: 7.40, end: 9.35 },
-    { start: 9.80, end: 11.74 }
-  ];
-  const greetingAt = 12.15, handoffAt = 13.35;
-  const pollenColors = ["#f6bf76", "#ffce83", "#ffe1a3", "#ffe9cb", "#fff4dc"];
-  const ambient = Array.from({ length: 64 }, (_, i) => ({
-    x: random(i + 133), y: random(i + 366), phase: random(i + 671) * 6.28,
-    radius: .6 + random(i + 444) * 1.15, color: pollenColors[i % pollenColors.length]
-  }));
-
-  let width, height, dpr, scale, rootX, rootY, letterPoints;
-  let frameId = 0, began = 0, stillSince, active = false, sentGreeting = false, lastDay = -1;
-  let onGreeting, onEnd, shown = [false, false, false];
-
   function setDay(value) {
-    const n = Math.min(31, Math.floor(value));
+    const n = Math.floor(value);
     if (lastDay !== n) {
       reel.children[0].textContent = String(n).padStart(2, "0");
       reel.children[1].textContent = String(Math.min(n + 1, 31)).padStart(2, "0");
       lastDay = n;
     }
-    reel.style.transform = `translateY(${-50 * (value - n)}%)`;
+    reel.style.transform = "translateY(" + (-50 * (value - n)) + "%)";
   }
 
-  function measureLetters(dayText = "01") {
+  function setGreetingPosition(position) {
+    greeting.style.top = position * 100 + "%";
+  }
+
+  function measureLetters(withSources) {
+    const sources = withSources ? plant.pollenSources(lettering[0].release) : [];
     return lines.map((line, row) => {
       const box = line.getBoundingClientRect();
       mask.width = Math.max(1, Math.ceil(box.width));
@@ -129,28 +66,37 @@ function createBirthdayIntro({ name, reducedMotion }) {
       ink.fillStyle = "#fff";
       ink.textAlign = "center";
       for (const part of line.querySelectorAll("[data-letter-part]")) {
-        const bounds = part.getBoundingClientRect(), style = getComputedStyle(part);
-        ink.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const bounds = part.getBoundingClientRect();
+        const style = getComputedStyle(part);
+        ink.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
         const metrics = ink.measureText("Mg");
-        const y = (box.height + (metrics.fontBoundingBoxAscent ?? bounds.height * .75) -
+        const baseline = bounds.top - box.top + (bounds.height +
+          (metrics.fontBoundingBoxAscent ?? bounds.height * .75) -
           (metrics.fontBoundingBoxDescent ?? bounds.height * .25)) / 2;
-        ink.fillText(part === day ? dayText : part.textContent, bounds.left + bounds.width / 2 - box.left, y);
+        ink.fillText(part === day ? "21" : part.textContent, bounds.left + bounds.width / 2 - box.left, baseline);
       }
       const { data } = ink.getImageData(0, 0, mask.width, mask.height);
-      const step = Math.max(1.45, Math.min(width, height) / 420), points = [];
+      const step = Math.max(1.55, Math.min(width, height) / 358);
+      const points = [];
       for (let y = step / 2; y < box.height; y += step) {
         for (let x = step / 2; x < box.width; x += step) {
-          if (data[(Math.floor(y) * mask.width + Math.floor(x)) * 4 + 3] < 105) continue;
-          const i = points.length + row * 2000;
-          const source = fruiting[i % fruiting.length].end;
-          points.push({
-            x: box.left + x, y: box.top + y,
-            sx: rootX + source[0] * scale + (random(i + 2261) - .5) * 24 * scale,
-            sy: Math.min(rootY + source[1] * scale, box.top - 30) + random(i + 987) * 17 * scale,
-            lag: random(i + 12) * .49, phase: random(i + 144) * Math.PI * 2,
-            drift: (random(i + 688) - .5) * width * .20, size: step * (.48 + random(i + 71) * .42),
-            color: pollenColors[i % pollenColors.length]
-          });
+          if (data[(Math.floor(y) * mask.width + Math.floor(x)) * 4 + 3] < 108) continue;
+          const seed = points.length + row * 2400;
+          const point = {
+            x: box.left + x, y: box.top + y, size: step * (.44 + random(seed + 401) * .50),
+            color: gold[seed % gold.length]
+          };
+          if (withSources) {
+            const source = sources[seed % sources.length];
+            point.sx = rootX + source.x * scale + (random(seed + 61) - .5) * 18 * scale;
+            point.sy = rootY + source.y * scale + (random(seed + 32) - .5) * 13 * scale;
+            point.gatherX = rootX + (random(seed + 9) - .5) * 56 * scale;
+            point.gatherY = mix(rootY, point.y, .19 + .20 * random(seed + 12));
+            point.delay = random(seed + 721) * .38;
+            point.phase = random(seed + 441) * Math.PI * 2;
+            point.drift = (random(seed + 81) - .5) * 74 * scale;
+          }
+          points.push(point);
         }
       }
       return points;
@@ -160,103 +106,110 @@ function createBirthdayIntro({ name, reducedMotion }) {
   function fit() {
     width = scene.clientWidth;
     height = scene.clientHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 1.8);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    scale = Math.min(width / 580, height / 550, 1.65);
+    pixels = Math.min(window.devicePixelRatio || 1, 1.8);
+    canvas.width = Math.round(width * pixels);
+    canvas.height = Math.round(height * pixels);
+    scale = Math.min(width / (width < height ? 570 : 970), height / 530, 2.25);
     rootX = width * .5;
-    rootY = Math.min(height * .83, height * .50 + 174 * scale);
-    letterPoints = measureLetters();
+    rootY = Math.min(height * .70, height * .56 + 88 * scale);
+    lowPosition = width < height ? .774 : .827;
+    plantLayer.width = Math.ceil(plantBox.width * scale * pixels);
+    plantLayer.height = Math.ceil(plantBox.height * scale * pixels);
+    plantDust = null;
+    greeting.style.removeProperty("--intro-date-scale");
+    const dateWidth = lines[1].offsetWidth;
+    if (dateWidth > width - 30) greeting.style.setProperty("--intro-date-scale", (width - 30) / dateWidth);
+    setGreetingPosition(lowPosition);
+    letterPoints = measureLetters(true);
   }
 
-  function drawDots(points, palette, x, y, size, progress, alpha, sway = 0) {
-    if (alpha <= 0 || progress <= 0) return;
-    for (const [px, py, color, radius, at] of points) {
-      if (at > progress) continue;
-      const r = radius * Math.max(.68, size);
-      ctx.globalAlpha = alpha * (.55 + .45 * smooth((progress - at) * 8));
-      ctx.fillStyle = palette[color];
-      ctx.fillRect(x + (px + sway) * size - r / 2, y + py * size - r / 2, r, r);
+  function paintPlant(time) {
+    plantInk.setTransform(1, 0, 0, 1, 0, 0);
+    plantInk.clearRect(0, 0, plantLayer.width, plantLayer.height);
+    const resolution = scale * pixels;
+    plantInk.setTransform(resolution, 0, 0, resolution, -plantBox.x * resolution, -plantBox.y * resolution);
+    plant.draw(plantInk, time);
+  }
+
+  function samplePlant() {
+    paintPlant(dissolveAt);
+    const { width: w, height: h } = plantLayer;
+    const { data } = plantInk.getImageData(0, 0, w, h);
+    const dots = [];
+    const step = Math.max(2, Math.round(2.7 * pixels * Math.max(.75, scale)));
+    for (let row = 0; row < h; row += step) {
+      for (let col = 0; col < w; col += step) {
+        const seed = row * w + col;
+        const px = Math.min(w - 1, col + Math.floor(random(seed) * step));
+        const py = Math.min(h - 1, row + Math.floor(random(seed + 58) * step));
+        const at = (py * w + px) * 4;
+        if (data[at + 3] < 110 || random(seed + 18) < .31) continue;
+        const color = "rgb(" + Math.min(255, data[at] + 31) + "," +
+          Math.min(255, data[at + 1] + 24) + "," + Math.min(255, data[at + 2] + 12) + ")";
+        dots.push({
+          x: px / pixels, y: py / pixels, color, phase: random(seed + 324) * 6.28,
+          delay: py / h * .64 + random(seed + 71) * .32,
+          dx: (random(seed + 28) - .5) * 175 * scale,
+          dy: (78 + random(seed + 881) * 173) * scale,
+          size: .66 + random(seed + 79) * 1.42
+        });
+      }
     }
+    return dots;
   }
 
   function drawPlant(time) {
-    const visibility = 1 - smooth((time - 7.05) / 2.12);
-    if (visibility <= 0) return;
-    ctx.globalCompositeOperation = "lighter";
-    const halo = ctx.createRadialGradient(rootX, rootY - 155 * scale, 0,
-      rootX, rootY - 155 * scale, 220 * scale);
-    halo.addColorStop(0, "#456c3134");
-    halo.addColorStop(.54, "#263f271f");
-    halo.addColorStop(1, "#263f2700");
-    ctx.globalAlpha = visibility * smooth(time / 1.2);
-    ctx.fillStyle = halo;
-    ctx.fillRect(0, 0, width, height);
-    for (const p of ambient) {
-      ctx.fillStyle = p.color;
-      ctx.globalAlpha = visibility * smooth(time / .85) * (.11 + .30 * Math.sin(p.phase + time) ** 2);
-      const x = rootX + (p.x - .5) * 490 * scale, y = rootY - p.y * 390 * scale;
-      ctx.fillRect(x + Math.sin(p.phase + time * .6) * scale * 7, y, p.radius * scale, p.radius * scale);
+    if (time > dissolveAt + 2.22) return;
+    const x = rootX + plantBox.x * scale;
+    const y = rootY + plantBox.y * scale;
+    const w = plantLayer.width / pixels;
+    const h = plantLayer.height / pixels;
+    if (time < dissolveAt) {
+      paintPlant(time);
+      ctx.drawImage(plantLayer, x, y, w, h);
+      return;
     }
-
-    ctx.save();
-    ctx.translate(rootX, rootY);
-    ctx.scale(scale, scale);
-    ctx.globalCompositeOperation = "source-over";
-    for (const stalk of stalks) {
-      const growth = smooth((time - stalk.at) / 2.15);
-      const sway = Math.sin(time * 1.22 + stalk.bend) * 2.9 * growth;
-      drawDots(stalk.twig, colors.stem, 0, 0, 1, growth, visibility, sway * .5);
-      drawDots(stalk.leafPoints, colors.leaf, 0, 0, 1,
-        smooth((time - stalk.at - 1.20) / 1.47), visibility, sway);
-      if (!stalk.flower) continue;
-      const [endX, endY] = stalk.end;
-      const x = endX + sway * 1.2;
-      const bloom = smooth((time - stalk.flower) / 1.05);
-      const ripenAt = stalk.flower + 1.65 + Math.abs(endX) / 280;
-      const drop = smooth((time - ripenAt) / .58);
-      const berry = smooth((time - ripenAt - .16) / 1.18);
-      const red = smooth((time - ripenAt - .7) / .96);
-      if (bloom > 0) {
-        const size = stalk.size * (.28 + .72 * bloom);
-        drawDots(petals, colors.petal, x, endY, size, bloom, visibility * (1 - drop));
-        drawDots(flowerCenter, colors.pollen, x, endY, size, bloom, visibility * (1 - drop * .86));
-      }
-      if (berry > 0) {
-        const size = stalk.size * (.20 + .80 * berry);
-        drawDots(fruit, colors.greenFruit, x, endY, size, 1, visibility * berry * (1 - red));
-        drawDots(fruit, colors.redFruit, x, endY, size, 1, visibility * berry * red);
-        drawDots(calyx, colors.leaf, x, endY, size, 1, visibility * berry);
-        drawDots(seeds, colors.pollen, x, endY, size, 1, visibility * berry * red * .84);
-      }
+    plantDust ??= samplePlant();
+    const elapsed = time - dissolveAt;
+    const bands = 24;
+    for (let i = 0; i < bands; i++) {
+      const sy = Math.round(i * plantLayer.height / bands);
+      const end = Math.round((i + 1) * plantLayer.height / bands);
+      const band = end - sy;
+      if (!band) continue;
+      ctx.globalAlpha = 1 - ease((elapsed - i / bands * .81) / .55);
+      ctx.drawImage(plantLayer, 0, sy, plantLayer.width, band, x, y + sy / pixels, w, band / pixels);
     }
-    ctx.restore();
+    for (const dot of plantDust) {
+      const t = (elapsed - dot.delay) / 1.24;
+      if (t <= 0 || t >= 1) continue;
+      ctx.globalAlpha = Math.sin(t * Math.PI) ** .85 * .82;
+      ctx.fillStyle = dot.color;
+      ctx.fillRect(x + dot.x + dot.dx * t + Math.sin(dot.phase + t * 7) * t * 9,
+        y + dot.y + dot.dy * t ** 1.56, dot.size, dot.size * (1 + .8 * t));
+    }
     ctx.globalAlpha = 1;
   }
 
   function drawPollen(time) {
-    ctx.globalCompositeOperation = "lighter";
-    for (let row = 0; row < letterPoints.length; row++) {
-      const { start, end } = timings[row];
-      if (time < start || time >= end + .25) continue;
-      for (const p of letterPoints[row]) {
-        const elapsed = time - start - p.lag;
-        if (elapsed < 0) continue;
-        const t = clamp(elapsed / (end - start - p.lag)), soft = smooth(t);
-        const flutter = Math.sin(p.phase + t * 9) * (1 - soft);
-        const x = mix(p.sx, p.x, soft) + p.drift * Math.sin(Math.PI * soft) + flutter * 6;
-        const y = mix(p.sy, p.y, 1 - (1 - t * t) ** 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = smooth(elapsed / .18) * (1 - .78 * smooth((time - end) / .25));
-        ctx.fillRect(x - p.size / 2, y - p.size / 2, p.size, p.size);
-        if (t < .83 && p.size > 1.1) {
-          ctx.globalAlpha *= .17;
-          ctx.fillRect(x - p.size / 3, y - 4 - 10 * t, p.size * .66, 4 + 10 * t);
-        }
+    for (let row = 0; row < lettering.length; row++) {
+      const { release, formed } = lettering[row];
+      if (time < release || time > formed + .28) continue;
+      const seal = 1 - ease((time - formed + .07) / .35);
+      for (const dot of letterPoints[row]) {
+        const t = clamp((time - release - dot.delay) / (formed - release - dot.delay));
+        if (t <= 0) continue;
+        const fall = clamp(t / .65);
+        const settle = ease((t - .59) / .41);
+        const curl = Math.sin(dot.phase + t * 11) * Math.sin(Math.PI * t);
+        const x = mix(mix(dot.sx, dot.gatherX, ease(fall)), dot.x, settle) + dot.drift * curl * .45;
+        const y = mix(mix(dot.sy, dot.gatherY, fall ** 1.35), dot.y, settle);
+        ctx.globalAlpha = Math.min(1, t * 8) * seal * (.77 + .23 * settle);
+        ctx.fillStyle = dot.color;
+        ctx.fillRect(x - dot.size / 2, y - dot.size / 2, dot.size, dot.size * (1.8 - .8 * settle));
       }
     }
     ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = "source-over";
   }
 
   function render(now) {
@@ -265,30 +218,28 @@ function createBirthdayIntro({ name, reducedMotion }) {
     if (still) stillSince ??= now;
     else stillSince = undefined;
     const time = (now - began) / 1000;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(pixels, 0, 0, pixels, 0, 0);
     ctx.clearRect(0, 0, width, height);
+    setGreetingPosition(still ? .50 : mix(lowPosition, .50, ease((time - centerAt) / 1.39)));
 
     if (!still) {
+      drawRain(time);
       drawPlant(time);
       drawPollen(time);
     }
-    for (let i = 0; i < lines.length; i++) {
-      const visible = still || time >= timings[i].end - .11;
-      if (visible !== shown[i]) {
-        shown[i] = visible;
-        lines[i].classList.toggle("visible", visible);
-      }
-    }
-    if (still || time >= 11.52) setDay(21);
-    else if (time >= 10.72) setDay(mix(31, 21, smooth((time - 10.72) / .80)));
-    else if (time >= 9.32) setDay(mix(1, 31, 1 - (1 - clamp((time - 9.32) / 1.09)) ** 1.5));
 
-    if (!sentGreeting && (still || time >= greetingAt)) {
-      sentGreeting = true;
-      onGreeting();
+    const daySweep = ease((time - dateRollStarts) / .49);
+    const dayReturn = ease((time - dateRollStarts - .53) / .36);
+    const displayDay = time >= dateRollStarts + .9 || still ? 21 : mix(1 + 30 * daySweep, 21, dayReturn);
+    setDay(displayDay);
+    const visibleRows = still ? lines.length : lettering.filter(({ formed }) => time >= formed - .08).length;
+    if (visibleRows !== shownRows) {
+      shownRows = visibleRows;
+      lines.forEach((line, i) => line.classList.toggle("visible", i < shownRows));
     }
+
     if (still ? now - stillSince >= 950 : time >= handoffAt) {
-      const source = still ? [] : measureLetters("21").flat().map(({ x, y, size, color }) => ({ x, y, size, color }));
+      const source = still ? [] : measureLetters(false).flat();
       active = false;
       frameId = 0;
       onEnd(source);
@@ -304,15 +255,14 @@ function createBirthdayIntro({ name, reducedMotion }) {
     scene.classList.add("hide");
     scene.classList.remove("fading");
     lines.forEach(line => line.classList.remove("visible"));
-    shown = [false, false, false];
+    shownRows = 0;
   }
 
-  function start({ greeting, end }) {
+  function start({ background, end }) {
     stop();
     scene.classList.remove("hide");
-    onGreeting = greeting;
+    drawRain = background;
     onEnd = end;
-    sentGreeting = false;
     stillSince = undefined;
     setDay(1);
     fit();
@@ -321,6 +271,8 @@ function createBirthdayIntro({ name, reducedMotion }) {
     frameId = requestAnimationFrame(render);
   }
 
-  addEventListener("resize", () => { if (active) fit(); });
+  addEventListener("resize", () => {
+    if (active) fit();
+  });
   return { start, stop, fade() { scene.classList.add("fading"); } };
 }
